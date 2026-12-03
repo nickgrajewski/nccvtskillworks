@@ -1382,6 +1382,7 @@ a.btn{text-decoration:none}
 .dsline .cc{color:var(--ink2)}
 .sjw{flex-basis:100%;color:var(--muted)}
 .sjban{margin-top:14px}
+.wcard .wnote{margin:0 0 16px}
 
 </style>
 </head>
@@ -5293,7 +5294,7 @@ async function dsSync(interactive){if(!dsReady()||DS.busy)return;const st=getSta
     ds.at=Date.now();saveD();
     const n=files.length;UI.flash=!n?'Checked Google Drive: no student work is shared with you yet. Students join with your class link (Invite Students), then select Join Class.'
       :`Checked Google Drive: ${n} student file${n===1?'':'s'} shared with you. ${changed.size?`New work from ${changed.size} student${changed.size===1?'':'s'}`:'No new work since the last check'}${joined?`, and ${joined} new student${joined===1?'':'s'} added to your classes`:''}.${outside?` ${outside} file${outside===1?' is':'s are'} from students who aren’t in any of your classes.`:''}`;
-    await dsDocs(changed);DS.busy=false;render()}
+    DS.docErr='';await dsDocs(changed);if(DS.docErr){UI.flash+=` Note for support: Google wouldn’t update a takeaway doc in place (${DS.docErr}), so SkillWorks replaced it and moved the old copy to the trash.`;DS.docErr=''}DS.busy=false;render()}
   catch(e){DS.busy=false;DS.status=e.message==='token'?'':'error';DS.msg=e.message==='who'?`Choose ${st.email} when Google asks.`:e.message==='scope'?'Google didn’t grant all the Drive permissions SkillWorks needs. Check that drive.file and drive.readonly were added in Google Cloud, then select Update Now.':/http 403/.test(e.message)?'Google blocked access to Drive. Check the SkillWorks permissions with IT.':'Couldn’t reach Google Drive.';dsPaint()}}
 /* one Google Doc per student per class, rebuilt only when something changed */
 async function dsDocs(only){const ds=dsSet(),rev=aliasRev();
@@ -5301,11 +5302,24 @@ async function dsDocs(only){const ds=dsSet(),rev=aliasRev();
     if(!ds.root)ds.root=await gdFolder({sw:'root'},'SkillWorks');
     if(!ds.folders[c.id])ds.folders[c.id]=await gdFolder({sw:'class',cid:c.id},`${c.name}${c.period?` (Period ${c.period})`:''}`,ds.root);
     for(const s of people){const key=c.id+'|'+s.email,html=dsDoc(c,course,s,repFor(s.email,rev)),h=cyrb53(html),cur=ds.docs[key];if(cur&&cur.h===h)continue;
-      const name=`${s.name} (${c.name}${c.period?`, Period ${c.period}`:''})`;let id=cur&&cur.id;
-      try{if(id)await gdUpdate(id,html,'text/html',{name})}catch(e){id=null}
-      if(!id)id=await gdCreate({name,mimeType:GD_DOC,parents:[ds.folders[c.id]],appProperties:{sw:'take',cid:c.id}},html,'text/html');
-      ds.docs[key]={id,h}}}
+      const name=`${s.name} (${c.name}${c.period?`, Period ${c.period}`:''})`;
+      ds.docs[key]={id:await dsWriteDoc(cur&&cur.id,html,name,ds.folders[c.id],{sw:'take',cid:c.id,em:s.email}),h}}
+    await dsTidy(c,ds)}
   saveD()}
+/* replace a doc's contents in place so its link never changes; three ways, in order */
+async function dsWriteDoc(id,html,name,folder,props){
+  if(id){let err='';
+    try{await gdUpdate(id,html,'text/html',{name,appProperties:props});return id}catch(e){err='update: '+e.message}
+    try{const b='swb'+Math.random().toString(36).slice(2);
+      await gdFetch(`${GD_UP}/files/${id}?uploadType=multipart`,{method:'PATCH',headers:{'Content-Type':'multipart/related; boundary='+b},body:`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name,appProperties:props})}\r\n--${b}\r\nContent-Type: text/html\r\n\r\n${html}\r\n--${b}--`});return id}
+    catch(e){DS.docErr=err+' / multipart: '+e.message}}
+  const nid=await gdCreate({name,mimeType:GD_DOC,parents:[folder],appProperties:props},html,'text/html');
+  if(id){try{await gdFetch(`${GD_API}/files/${id}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})})}catch(e){}}
+  return nid}
+/* one doc per student per class: move any extra copies to the trash */
+async function dsTidy(c,ds){try{const keep=new Set(Object.entries(ds.docs).filter(([k])=>k.startsWith(c.id+'|')).map(([k,v])=>v.id));
+  const all=await gdList(gdAppQ({sw:'take',cid:c.id},true),'id,name,appProperties');
+  for(const f of all){if(keep.has(f.id))continue;await gdFetch(`${GD_API}/files/${f.id}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})})}}catch(e){}}
 function dsDoc(c,course,s,r){const e=x=>mpEsc(String(x??'')),now=new Date().toLocaleString([],{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
   const sk=skillsFor(course,'all'),done=sk.filter(k=>r.p[k.id]),mast=done.filter(k=>r.p[k.id][0]>=100).length,ans=done.reduce((a,k)=>a+(r.p[k.id][1]||0),0),cor=done.reduce((a,k)=>a+(r.p[k.id][2]||0),0);
   let h=`<html><body style="font-family:Arial,sans-serif;font-size:11pt"><h1>${e(s.name)}</h1><p>${e(c.name)}${c.period?`, Period ${e(c.period)}`:''}. ${e(course.name)}. Updated ${e(now)}.</p>
