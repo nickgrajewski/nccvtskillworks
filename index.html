@@ -4105,7 +4105,8 @@ const MP_EMAIL=/^[^\s@,;<>]+@[^\s@,;<>]+\.[a-z]{2,}$/i;
 
 
 /* when published as a website (GitHub Pages), the two apps sit side by side */
-const appUrlOf=()=>(typeof D!=='undefined'&&D.settings&&D.settings.appUrl)||(window.SW_SITE?new URL(SW_SITE.app,location.href).href:'');
+/* on the website, links always use the site's own address; a saved link is used only for the uploaded-file versions, and only if it's a real web address */
+const appUrlOf=()=>{if(window.SW_SITE)return new URL(SW_SITE.app,location.href).href;const u=typeof D!=='undefined'&&D.settings&&D.settings.appUrl;return u&&/^https?:\/\/\S+$/i.test(u)?u:''};
 
 /* school email domains, set for the website in tools/site-config.json (exact match) */
 const SITE_CFG=window.SW_SITE||{};

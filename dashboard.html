@@ -4531,7 +4531,8 @@ const MP_EMAIL=/^[^\s@,;<>]+@[^\s@,;<>]+\.[a-z]{2,}$/i;
 
 
 /* when published as a website (GitHub Pages), the two apps sit side by side */
-const appUrlOf=()=>(typeof D!=='undefined'&&D.settings&&D.settings.appUrl)||(window.SW_SITE?new URL(SW_SITE.app,location.href).href:'');
+/* on the website, links always use the site's own address; a saved link is used only for the uploaded-file versions, and only if it's a real web address */
+const appUrlOf=()=>{if(window.SW_SITE)return new URL(SW_SITE.app,location.href).href;const u=typeof D!=='undefined'&&D.settings&&D.settings.appUrl;return u&&/^https?:\/\/\S+$/i.test(u)?u:''};
 
 /* school email domains, set for the website in tools/site-config.json (exact match) */
 const SITE_CFG=window.SW_SITE||{};
@@ -4738,7 +4739,7 @@ function asgView(c,course){c.assignments=c.assignments||[];const rev=aliasRev(),
    <div class="agrid"><label class="fld">Title<input id="as-t" maxlength="80" value="${mpEsc(ct?ct.short+' Practice':'Practice')}"></label><label class="fld">Goal Score<select id="as-g">${[60,70,80,90,100].map(v=>`<option value="${v}" ${v===80?'selected':''}>${v}${v===100?' (mastery)':''}</option>`).join('')}</select></label><label class="fld">Due Date (Optional)<input id="as-d" type="date"></label></div>
    <fieldset class="lessons"><legend>Lessons</legend>${course.topics.map(t=>`<div class="lt"><p class="ltn"><b>${mpEsc(t.name)}</b> <button class="linkbtn small" data-act="as-all" data-t="${mpEsc(t.id)}">Select All</button></p>${t.skills.map(k=>`<label class="chk"><input type="checkbox" value="${k[0]}" data-t="${mpEsc(t.id)}" ${t.id===cur?'checked':''}> <span><b>${k[1]}</b> ${mpEsc(k[2])}</span></label>`).join('')}</div>`).join('')}</fieldset>
    <p id="as-w" class="warn" role="alert"></p><div class="act"><button class="btn" data-act="as-create">Create Assignment</button></div></div>`;
-  h+=`<details class="key"><summary>Optional: One-Click Student Links</summary><p class="small muted">If students open SkillWorks from a web address, paste it here and each assignment also gets a link that adds the assignment automatically. If students open an uploaded file, use the code instead.</p><div class="row"><input id="set-url" class="grow" placeholder="https://…" value="${mpEsc(url)}"><button class="btn small ghost" data-act="set-url">Save Link</button></div></details>`;
+  if(!window.SW_SITE)h+=`<details class="key"><summary>Optional: One-Click Student Links</summary><p class="small muted">If students open SkillWorks from a web address, paste it here and each assignment also gets a link that adds the assignment automatically. If students open an uploaded file, use the code instead.</p><div class="row"><input id="set-url" class="grow" placeholder="https://…" value="${mpEsc(url)}"><button class="btn small ghost" data-act="set-url">Save Link</button></div></details>`;
   if(!c.assignments.length)return h+`<p class="muted">No assignments yet for this class.</p>`;
   for(const a of c.assignments){const code=asgCode(a,course),link=url?url.replace(/#.*$/,'')+'#a='+code:'',ids=a.s.map(x=>course.id+':'+x),sk=skillsFor(course,'all').filter(k=>ids.includes(k.id));
     const rows=c.students.map(s=>{const r=repFor(s.email,rev),p=r?r.p:{},done=ids.filter(id=>p[id]&&p[id][0]>=a.g).length;return{s,r,p,done}}).sort((x,y)=>y.done-x.done||x.s.name.localeCompare(y.s.name));
@@ -4797,7 +4798,7 @@ document.addEventListener('click',async e=>{
     c.assignments=c.assignments||[];c.assignments.unshift({id:uid(),title:ti.slice(0,80),s:sk.slice(0,60),g,d,created:Date.now()});UI.flash=`Created “${mpEsc(ti)}”. Copy its code below and post it for students.`;saveD();render()}
   else if(a==='as-copy'){const box=document.getElementById(t.dataset.box);box.select();let ok=false;try{await navigator.clipboard.writeText(box.value);ok=true}catch(err){}t.textContent=ok?'Copied':'Select and Copy';setTimeout(()=>{if(t.isConnected)t.textContent=t.dataset.label},2000)}
   else if(a==='as-del'){if(t.dataset.armed){c.assignments=(c.assignments||[]).filter(x=>x.id!==t.dataset.id);saveD();render()}else{t.dataset.armed='1';t.textContent='Click Again to Delete';setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent='Delete'}},4000)}}
-  else if(a==='set-url'){D.settings=D.settings||{};D.settings.appUrl=document.getElementById('set-url').value.trim().slice(0,400);UI.flash='Saved the student app link.';saveD();render()}
+  else if(a==='set-url'){const v=document.getElementById('set-url').value.trim().slice(0,400);if(v&&!/^https?:\/\/\S+$/i.test(v)){UI.flash='That isn’t a web address. Paste the link students use to open SkillWorks, starting with https://.';render();return}D.settings=D.settings||{};D.settings.appUrl=v;UI.flash=v?'Saved the student app link.':'Removed the student app link.';saveD();render()}
   else if(a==='restore-go'){D={alias:{},...UI.restore};UI.restore=null;UI.cls=D.classes[0]?D.classes[0].id:null;UI.topic=null;saveD();dlg.close();UI.flash='Backup restored.';render()}
 });
 document.addEventListener('change',async e=>{
