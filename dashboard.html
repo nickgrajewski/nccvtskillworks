@@ -5279,20 +5279,21 @@ function dsInvite(){const c=cls();if(!c||!dsReady())return;const code=dsCode(c),
 async function dsSync(interactive){if(!dsReady()||DS.busy)return;const st=getStaff(),ds=dsSet();DS.busy=true;DS.status='';dsPaint();
   try{if(!gdHasToken()){if(!interactive)throw new Error('token');await gdAsk(st.email)}
     const who=await gdWho();if(who&&who!==st.email){gdForget();throw new Error('who')}
-    const files=await gdList("appProperties has { key='sw' and value='progress' } and trashed=false and not 'me' in owners",'id,modifiedTime,owners(emailAddress)');
-    const changed=new Set();let joined=0;
+    const files=await gdList("appProperties has { key='sw' and value='progress' } and trashed=false",'id,modifiedTime,owners(emailAddress)');
+    const changed=new Set();let joined=0,outside=0;
     for(const f of files){if(ds.seen[f.id]===f.modifiedTime)continue;const owner=String(((f.owners||[])[0]||{}).emailAddress||'').toLowerCase();
       let j=null;try{j=JSON.parse(await gdRead(f.id))}catch(e){}
       const o=j&&j.payload;if(!o||String(o.email||'').toLowerCase()!==owner){ds.seen[f.id]=f.modifiedTime;continue}
       for(const k of(j.classes||[])){if(String(k.t).toLowerCase()!==st.email)continue;const c=D.classes.find(x=>x.id===k.c);
         if(c&&!c.students.some(s=>s.email===owner)){c.students.push({name:String(o.name||owner).slice(0,80),email:owner});joined++;changed.add(owner)}}
-      if(!D.classes.some(c=>c.students.some(s=>s.email===owner))){ds.seen[f.id]=f.modifiedTime;continue}
+      if(!D.classes.some(c=>c.students.some(s=>s.email===owner))){outside++;ds.seen[f.id]=f.modifiedTime;continue}
       const r=await importItems([{text:JSON.stringify(o)}]);if(D.reports[owner]){D.reports[owner].via='drive'}
       if(r.added||r.updated)changed.add(owner);ds.seen[f.id]=f.modifiedTime}
     ds.at=Date.now();saveD();
-    if(changed.size||joined)UI.flash=`Updated work from ${changed.size} student${changed.size===1?'':'s'}${joined?`, and added ${joined} new student${joined===1?'':'s'} to your classes`:''}.`;
+    const n=files.length;UI.flash=!n?'Checked Google Drive: no student work is shared with you yet. Students join with your class link (Invite Students), then select Join Class.'
+      :`Checked Google Drive: ${n} student file${n===1?'':'s'} shared with you. ${changed.size?`New work from ${changed.size} student${changed.size===1?'':'s'}`:'No new work since the last check'}${joined?`, and ${joined} new student${joined===1?'':'s'} added to your classes`:''}.${outside?` ${outside} file${outside===1?' is':'s are'} from students who aren’t in any of your classes.`:''}`;
     await dsDocs(changed);DS.busy=false;render()}
-  catch(e){DS.busy=false;DS.status=e.message==='token'?'':'error';DS.msg=e.message==='who'?`Choose ${st.email} when Google asks.`:/http 403/.test(e.message)?'Google blocked access to Drive. Check the SkillWorks permissions with IT.':'Couldn’t reach Google Drive.';dsPaint()}}
+  catch(e){DS.busy=false;DS.status=e.message==='token'?'':'error';DS.msg=e.message==='who'?`Choose ${st.email} when Google asks.`:e.message==='scope'?'Google didn’t grant all the Drive permissions SkillWorks needs. Check that drive.file and drive.readonly were added in Google Cloud, then select Update Now.':/http 403/.test(e.message)?'Google blocked access to Drive. Check the SkillWorks permissions with IT.':'Couldn’t reach Google Drive.';dsPaint()}}
 /* one Google Doc per student per class, rebuilt only when something changed */
 async function dsDocs(only){const ds=dsSet(),rev=aliasRev();
   for(const c of D.classes){const course=courseById(c.course);if(!course)continue;const people=c.students.filter(s=>repFor(s.email,rev)&&(!only||only.has(s.email)||!ds.docs[c.id+'|'+s.email]));if(!people.length)continue;

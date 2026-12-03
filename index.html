@@ -4909,13 +4909,13 @@ async function sjPush(force){const m=getMe(),list=sjList();if(!m||!list.length||
     if(!fid){const folder=await gdFolder({sw:'sfolder'},'SkillWorks');
       fid=await gdCreate({name:`SkillWorks progress (${m.name}).json`,parents:[folder],mimeType:'application/json',appProperties:{sw:'progress'},description:'Your SkillWorks progress, shared with your teachers. SkillWorks updates this file for you.'},body,'application/json');
       list.forEach(x=>x.ok=false)}
-    for(const x of list){x.fid=fid;if(!x.ok){await gdShareWith(fid,x.t);x.ok=true}}
+    for(const x of list){x.fid=fid;if(!x.ok){if(x.t!==m.email)await gdShareWith(fid,x.t);x.ok=true}}
     list.forEach(x=>x.h=h);list.forEach(x=>x.at=Date.now());sjSave(list);SJ.status='';SJ.msg=''}
   catch(e){SJ.status='error';SJ.msg=/http 403/.test(e.message)?'Google wouldn’t let SkillWorks share your progress. Ask your teacher to check with IT.':'Couldn’t update your shared progress. It will try again.'}
   finally{sjBusy=false;sjPaint()}}
 async function sjConnect(){const m=getMe();if(!m||!gdOn())return false;
   try{if(!gdHasToken())await gdAsk(m.email);const who=await gdWho();if(who&&who!==m.email){gdForget();SJ.status='error';SJ.msg=`Choose ${m.email} when Google asks.`;sjPaint();return false}
-    await sjPush(true);return true}catch(e){SJ.status='error';SJ.msg='Couldn’t connect to Google Drive. Select Try Again.';sjPaint();return false}}
+    await sjPush(true);return true}catch(e){SJ.status='error';SJ.msg=e.message==='scope'?'Google didn’t grant the Drive permission SkillWorks needs. Select Try Again and allow it.':'Couldn’t connect to Google Drive. Select Try Again.';sjPaint();return false}}
 async function sjJoin(text){const k=sjParse(text);if(!k)return'That class code didn’t work. Copy the whole code your teacher posted, starting with SW1.';
   const m=getMe();if(!m)return'Sign in first, then enter the class code again.';
   const list=sjList();if(!list.some(x=>x.t===k.t&&x.c===k.c))list.push({...k,me:m.email,ok:false,joined:Date.now()});sjSave(list);
