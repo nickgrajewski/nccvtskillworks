@@ -1526,6 +1526,14 @@ a.btn{text-decoration:none}
 .roster.adm td.go{text-align:right;white-space:nowrap}
 .ctrl .admq{flex:1 1 18rem;flex-wrap:nowrap}.ctrl .admq input{min-height:44px}
 .ronote{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:14px 0 0;padding:10px 14px;border-radius:var(--r-md);background:var(--gold-tint);border:1.5px solid rgba(195,162,58,.6);color:var(--ink);font-weight:600}
+.sclass .sleave{min-height:0;padding:0 0 0 6px;font-size:.8125rem;font-weight:600;color:var(--muted)}
+.sclass .sleave:hover,.sclass .sleave[data-armed]{color:var(--bad,#B3261E)}
+/* which course a class is viewed in */
+.cbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:0 0 18px;padding:12px 14px;border-radius:var(--r-md);background:var(--wash)}
+.cbar label{display:flex;align-items:center;gap:10px;font-weight:700;font-size:.875rem;color:var(--ink2)}
+.cbar select{min-height:40px;max-width:100%}
+.cbar p{margin:0}.cbar .linkbtn{padding:0;min-height:0}
+.cohead{border-top:2px solid var(--ink);padding-top:14px}
 
 </style>
 </head>
@@ -4814,11 +4822,24 @@ function render(){if(typeof staffGateOn==='function'&&staffGateOn()&&!getStaff()
   app.innerHTML=h+`</section></main>`;UI.flash='';
   const rs=document.getElementById('restore');if(rs)rs.addEventListener('change',restore);
 }
-function classView(c){const course=courseById(c.course);if(UI.topic===null)UI.topic=currentTopicId(course);
-  let h=`<div class="chead"><div><h2>${mpEsc(c.name)}</h2><p class="muted">${course.name}${c.period?`, Period ${mpEsc(c.period)}`:''}. ${c.students.length} student${c.students.length===1?'':'s'}.</p>${typeof dsLine==='function'?dsLine(c):''}</div>
+/* a class can be viewed in any course: its own course by default, or any course its students practiced */
+function practicedCourses(c){const rev=aliasRev(),reps=c.students.map(s=>repFor(s.email,rev)).filter(Boolean),out=[];
+  for(const co of CAT){const ids=new Set(skillsFor(co,'all').map(k=>k.id)),n=reps.filter(r=>Object.keys(r.p||{}).some(k=>ids.has(k)&&r.p[k][1]>0)).length;if(n){const pk=new Set();reps.forEach(r=>Object.keys(r.p||{}).forEach(k=>{if(ids.has(k)&&r.p[k][1]>0)pk.add(k)}));out.push({co,n,sig:[...pk].sort().join()})}}return out}
+function viewCourse(c){const v=UI.vcs&&UI.vcs[c.id];return(v&&courseById(v))||courseById(c.course)}
+function courseBar(c,course){const pr=practicedCourses(c),home=courseById(c.course),cnt=new Map(pr.map(x=>[x.co.id,x.n]));
+  const opt=co=>`<option value="${co.id}" ${co.id===course.id?'selected':''}>${mpEsc(co.name)}${co.id===home.id?' (class course)':''}${cnt.get(co.id)?` (${cnt.get(co.id)} student${cnt.get(co.id)===1?'':'s'})`:''}</option>`;
+  const used=CAT.filter(co=>co.id===home.id||cnt.has(co.id)),rest=CAT.filter(co=>!used.includes(co));
+  const curSig=(pr.find(x=>x.co.id===course.id)||{}).sig,others=pr.filter((x,i)=>x.sig!==curSig&&!pr.slice(0,i).some(y=>y.sig===x.sig));
+  return`<div class="cbar"><label>Course <select id="f-course"><optgroup label="This class">${used.map(opt).join('')}</optgroup>${rest.length?`<optgroup label="Other courses">${rest.map(opt).join('')}</optgroup>`:''}</select></label>${course.id!==home.id?`<button class="linkbtn small" data-vc="${home.id}">Back to ${mpEsc(home.name)}</button>`:''}${others.length?`<p class="small muted">Also practiced: ${others.map(x=>`<button class="linkbtn" data-vc="${x.co.id}">${mpEsc(x.co.name)}</button> (${x.n})`).join(', ')}</p>`:''}</div>`}
+/* in another course, open on the topic the class practiced most */
+function busiestTopic(c,course){const rev=aliasRev(),reps=c.students.map(s=>repFor(s.email,rev)).filter(Boolean);let best=null,bn=0;
+  for(const t of course.topics){const n=reps.reduce((a,r)=>a+t.skills.filter(k=>r.p[k[0]]&&r.p[k[0]][1]>0).length,0);if(n>bn){bn=n;best=t.id}}return best}
+function classView(c){const home=courseById(c.course),course=viewCourse(c);if(UI.topic===null||(UI.topic!=='all'&&!course.topics.some(t=>t.id===UI.topic)))UI.topic=course.id===home.id?currentTopicId(course):(busiestTopic(c,course)||currentTopicId(course));
+  let h=`<div class="chead"><div><h2>${mpEsc(c.name)}</h2><p class="muted">${home.name}${c.period?`, Period ${mpEsc(c.period)}`:''}. ${c.students.length} student${c.students.length===1?'':'s'}.</p>${typeof dsLine==='function'?dsLine(c):''}</div>
    <div class="row"><button class="btn small ghost" data-act="csv">Export CSV</button><button class="btn small ghost" data-act="edit">Edit Class</button><button class="btn small ghost danger" data-act="del">Delete Class</button></div></div>
-   <div class="tabs" role="tablist">${[['progress','Progress'],['std','Standards'],['assign','Assignments'],...(course.subject==='ela'?[['rsets','Reading Sets']]:[]),['roster','Class List']].map(([k,l])=>`<button class="tab" data-tab="${k}" aria-pressed="${UI.tab===k}">${l}</button>`).join('')}</div>`;
-  return h+(UI.tab==='rsets'&&course.subject==='ela'?rsView(c):UI.tab==='roster'?rosterView(c):UI.tab==='assign'?asgView(c,course):UI.tab==='std'?stdView(c,course):progressView(c,course))}
+   <div class="tabs" role="tablist">${[['progress','Progress'],['std','Standards'],['assign','Assignments'],...(home.subject==='ela'?[['rsets','Reading Sets']]:[]),['roster','Class List']].map(([k,l])=>`<button class="tab" data-tab="${k}" aria-pressed="${UI.tab===k}">${l}</button>`).join('')}</div>`;
+  if(['progress','std','assign'].includes(UI.tab)&&c.students.length)h+=courseBar(c,course);
+  return h+(UI.tab==='rsets'&&home.subject==='ela'?rsView(c):UI.tab==='roster'?rosterView(c):UI.tab==='assign'?asgView(c,course):UI.tab==='std'?stdView(c,course):progressView(c,course))}
 function skillsFor(course,topic){const out=[],seen=new Set();course.topics.forEach(t=>{if(topic==='all'||t.id===topic)t.skills.forEach(s=>{if(seen.has(s[0]))return;seen.add(s[0]);out.push({id:s[0],label:s[1],name:s[2],opt:s[3],topic:t})})});return out}
 function progressView(c,course){
   if(!c.students.length)return`<div class="panel empty"><h3>No Students Yet</h3><p>Add your class list to start tracking.</p><button class="btn" data-tab="roster">Add Students</button></div>`;
@@ -4866,9 +4887,11 @@ function classForm(c){openDialog(`<h2>${c?'Edit Class':'New Class'}</h2>
   <p id="c-w" class="warn" role="alert"></p><div class="act"><button class="btn" data-act="c-save" data-id="${c?c.id:''}">${c?'Save Changes':'Create Class'}</button></div>`);document.getElementById('c-n').focus()}
 function studentDialog(email){const c=cls(),course=courseById(c.course),s=c.students.find(x=>x.email===email),r=repFor(email,aliasRev());
   let h=`<h2>${mpEsc(s.name)}</h2><p class="muted">${mpEsc(s.email)}${r?`. Turned in ${fdate(r.at)} (${ago(r.at)})${r.email!==s.email?`, from ${mpEsc(r.email)}`:''}.`:'. No progress turned in yet.'}</p>${r&&!r.ok?'<p class="warn">This file changed after the app saved it, so these scores may not be accurate.</p>':''}`;
-  if(r){course.topics.forEach(t=>{const ks=t.skills.filter(k=>r.p[k[0]]);if(!ks.length)return;
-      h+=`<h3 class="mt">${mpEsc(t.name)}</h3><table class="roster det"><thead><tr><th scope="col">Lesson</th><th scope="col" class="num">Score</th><th scope="col" class="num">Answered</th><th scope="col" class="num">Correct</th><th scope="col">Last Practiced</th><th scope="col">Top Mistake</th></tr></thead><tbody>${ks.map(k=>{const v=r.p[k[0]];return`<tr><td><b>${k[1]}</b> ${mpEsc(k[2])}</td><td class="num"><span class="pill b${bucket(v[0])}">${v[0]}</span></td><td class="num">${v[1]}</td><td class="num">${v[1]?Math.round(v[2]/v[1]*100)+'%':'—'}</td><td>${fdate(v[3])}</td><td class="small">${topMistake(v[4])}</td></tr>`}).join('')}</tbody></table>`});
-    const inC=new Set(skillsFor(courseById(c.course),'all').map(k=>k.id)),other=Object.keys(r.p).filter(k=>!inC.has(k));if(other.length)h+=`<p class="muted mt">Also practiced ${other.length} lesson${other.length>1?'s':''} from other courses or SAT-style questions.</p>`;
+  const seenL=new Set(),cos=r?[courseById(c.course),...CAT.filter(co=>co.id!==c.course)].filter(co=>co.topics.some(t=>t.skills.some(k=>r.p[k[0]]&&!seenL.has(k[0])))):[];
+  if(r){cos.forEach(co=>{const tops=co.topics.map(t=>{const ks=t.skills.filter(k=>r.p[k[0]]&&r.p[k[0]][1]>0&&!seenL.has(k[0]));ks.forEach(k=>seenL.add(k[0]));return{t,ks}}).filter(x=>x.ks.length);if(!tops.length)return;
+    if(cos.length>1)h+=`<h3 class="mt cohead">${mpEsc(co.name)}${co.id===c.course?' <span class="muted">(class course)</span>':''}</h3>`;
+    tops.forEach(({t,ks})=>{
+      h+=`<h3 class="mt">${mpEsc(t.name)}</h3><table class="roster det"><thead><tr><th scope="col">Lesson</th><th scope="col" class="num">Score</th><th scope="col" class="num">Answered</th><th scope="col" class="num">Correct</th><th scope="col">Last Practiced</th><th scope="col">Top Mistake</th></tr></thead><tbody>${ks.map(k=>{const v=r.p[k[0]];return`<tr><td><b>${k[1]}</b> ${mpEsc(k[2])}</td><td class="num"><span class="pill b${bucket(v[0])}">${v[0]}</span></td><td class="num">${v[1]}</td><td class="num">${v[1]?Math.round(v[2]/v[1]*100)+'%':'—'}</td><td>${fdate(v[3])}</td><td class="small">${topMistake(v[4])}</td></tr>`}).join('')}</tbody></table>`})});
     if(r.sat&&r.sat.length)h+=`<h3 class="mt">SAT Practice</h3><ul class="satl">${r.sat.slice(-10).reverse().map(x=>`<li><b>${SATK[x[4]]||'Quick Set'}</b>, ${fdate(Number(x[0]))}: ${Number(x[1])} of ${Number(x[2])} correct${x[6]?` <span class="muted">(Module 2: ${x[6]==='harder'?'harder':'easier'})</span>`:''}${x[3]&&typeof x[3]==='object'?`<br><span class="small muted">${SAT_DOMS_D.filter(d=>Array.isArray(x[3][d])).map(d=>`${DOM_SHORT[d]} ${Number(x[3][d][0])}/${Number(x[3][d][1])}`).join(' · ')}</span>`:''}</li>`).join('')}</ul>`}
   if(r&&typeof elaStudentHTML==='function')h+=elaStudentHTML(r);
   openDialog(h,true)}
@@ -4926,8 +4949,9 @@ function mistakesHTML(c,skills,rev){const blocks=[];
 
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{
-  const t=e.target.closest('[data-cls],[data-tab],[data-stu],[data-act]');if(!t)return;
+  const t=e.target.closest('[data-cls],[data-tab],[data-stu],[data-act],[data-vc]');if(!t)return;
   if(t.dataset.cls){UI.cls=t.dataset.cls;UI.topic=null;UI.tab='progress';render();return}
+  if(t.dataset.vc){const c=cls();if(c){UI.vcs=UI.vcs||{};UI.vcs[c.id]=t.dataset.vc;UI.topic=null;render()}return}
   if(t.dataset.tab){UI.tab=t.dataset.tab;render();return}
   if(t.dataset.stu){studentDialog(t.dataset.stu);return}
   const a=t.dataset.act,c=cls();
@@ -4943,7 +4967,7 @@ document.addEventListener('click',async e=>{
   else if(a==='del'){if(t.dataset.armed){D.classes=D.classes.filter(x=>x.id!==c.id);UI.cls=D.classes[0]?D.classes[0].id:null;UI.topic=null;UI.flash=`Deleted ${mpEsc(c.name)}. Student turn-ins are kept in case they’re on another class list.`;saveD();render()}else{t.dataset.armed='1';t.textContent='Click Again to Delete';setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent='Delete Class'}},4000)}}
   else if(a==='r-prev')preview(document.getElementById('r-t').value);
   else if(a==='r-add'){const fresh=UI.pending||[];c.students.push(...fresh);UI.pending=null;UI.flash=`Added ${fresh.length} student${fresh.length===1?'':'s'} to ${mpEsc(c.name)}.`;saveD();render()}
-  else if(a==='rm'){if(t.dataset.armed){c.students=c.students.filter(s=>s.email!==t.dataset.email);saveD();render()}else{t.dataset.armed='1';t.textContent='Click Again to Remove';setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent='Remove'}},4000)}}
+  else if(a==='rm'){if(t.dataset.armed){c.students=c.students.filter(s=>s.email!==t.dataset.email);c.removed=c.removed||{};c.removed[t.dataset.email]=Date.now();saveD();UI.flash='Removed. Their new work won’t come into this class, even if they still have your class link. To add them back, paste their name and email under Add Students.';render()}else{t.dataset.armed='1';t.textContent='Click Again to Remove';setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent='Remove'}},4000)}}
   else if(a==='rn'){const s=c.students.find(x=>x.email===t.dataset.email);openDialog(`<h2>Rename Student</h2><label class="fld">Name<input id="rn-n" maxlength="80" value="${mpEsc(s.name)}"></label><div class="act"><button class="btn" data-act="rn-save" data-email="${mpEsc(s.email)}">Save</button></div>`);document.getElementById('rn-n').focus()}
   else if(a==='rn-save'){const s=c.students.find(x=>x.email===t.dataset.email),v=document.getElementById('rn-n').value.trim();if(v)s.name=v;saveD();dlg.close();render()}
   else if(a==='alias'){D.alias[t.dataset.from]=t.dataset.to;saveD();t.closest('li').innerHTML=`<span>Matched to ${mpEsc(t.dataset.to)}.</span>`;render()}
@@ -4961,6 +4985,7 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('change',async e=>{
   if(e.target.id==='f-topic'){UI.topic=e.target.value;render()}
+  if(e.target.id==='f-course'){const c=cls();if(c){UI.vcs=UI.vcs||{};UI.vcs[c.id]=e.target.value;UI.topic=null;render()}}
   else if(e.target.id==='f-sort'){UI.sort=e.target.value;render()}
   else if(e.target.id==='r-f'){const f=e.target.files[0];if(f){const txt=await f.text();document.getElementById('r-t').value=txt;preview(txt)}}
 });
@@ -5380,6 +5405,8 @@ async function gdOwnOne(props,keep){const l=(await gdList(gdAppQ(props,true),'id
   const k=(keep&&l.find(f=>f.id===keep))||l[0];for(const f of l)if(f!==k)await gdTrash(f.id);return k?k.id:''}
 /* one tab at a time for steps that create files */
 const gdLock=(name,fn)=>navigator.locks&&navigator.locks.request?navigator.locks.request(name,fn):fn();
+async function gdUnshare(id,email){const r=await gdFetch(`${GD_API}/files/${id}/permissions?fields=permissions(id,emailAddress)`),j=await r.json();
+  for(const p of j.permissions||[])if(String(p.emailAddress||'').toLowerCase()===email)await gdFetch(`${GD_API}/files/${id}/permissions/${p.id}`,{method:'DELETE'})}
 
 /* ---------- teachers: keep the dashboard in their own Google Drive (website only) ----------
    One file holds the whole dashboard. When this computer and Drive differ, the newer one wins.
@@ -5457,8 +5484,10 @@ async function dsSync(interactive){if(!dsReady()||DS.busy)return;const st=getSta
       let j=null;try{j=JSON.parse(await gdRead(f.id))}catch(e){}
       const o=j&&j.payload;if(!o||String(o.email||'').toLowerCase()!==owner){ds.seen[f.id]=f.modifiedTime;continue}
       for(const k of(j.classes||[])){if(String(k.t).toLowerCase()!==st.email)continue;const c=D.classes.find(x=>x.id===k.c);
+        /* a student the teacher removed stays out, unless they joined again after being removed */
+        const gone=c&&c.removed&&c.removed[owner];if(gone&&!(Number(k.j)>gone))continue;if(gone)delete c.removed[owner];
         if(c&&!c.students.some(s=>s.email===owner)){c.students.push({name:String(o.name||owner).slice(0,80),email:owner});joined++;changed.add(owner)}}
-      if(!D.classes.some(c=>c.students.some(s=>s.email===owner))){outside++;ds.seen[f.id]=f.modifiedTime;continue}
+      if(!D.classes.some(c=>c.students.some(s=>s.email===owner))){if(!D.classes.some(c=>c.removed&&c.removed[owner]))outside++;ds.seen[f.id]=f.modifiedTime;continue}
       const r=await importItems([{text:JSON.stringify(o)}]);if(D.reports[owner]){D.reports[owner].via='drive'}
       if(r.added||r.updated)changed.add(owner);ds.seen[f.id]=f.modifiedTime}
     ds.at=Date.now();saveD();
@@ -5499,6 +5528,10 @@ function dsDoc(c,course,s,r){const e=x=>mpEsc(String(x??'')),now=new Date().toLo
   for(const t of tps){const rows=sk.filter(k=>k.topic===t&&r.p[k.id]);if(!rows.length)continue;
     h+=`<h3>${e(t.name)}</h3><table border="1" cellpadding="5" style="border-collapse:collapse"><tr><th>Lesson</th><th>Score</th><th>Answered</th><th>Correct</th><th>Last practiced</th></tr>${rows.map(k=>{const v=r.p[k.id];return`<tr><td>${e(k.label)} ${e(k.name)}</td><td>${v[0]>=100?'Mastered (100)':e(v[0])}</td><td>${e(v[1])}</td><td>${e(v[2])}</td><td>${v[3]?e(fdate(v[3])):''}</td></tr>`}).join('')}</table>`}
   if(!done.length)h+=`<p>No lessons practiced in this course yet.</p>`;
+  /* work in other courses, so nothing a student practiced is missing from the doc */
+  const inC=new Set(sk.map(k=>k.id)),seenO=new Set();
+  for(const co of CAT){if(co.id===course.id)continue;const ks=skillsFor(co,'all').filter(k=>!inC.has(k.id)&&!seenO.has(k.id)&&r.p[k.id]&&r.p[k.id][1]>0);if(!ks.length)continue;ks.forEach(k=>seenO.add(k.id));
+    h+=`<h2>Also Practiced: ${e(co.name)}</h2><table border="1" cellpadding="5" style="border-collapse:collapse"><tr><th>Lesson</th><th>Score</th><th>Answered</th><th>Correct</th><th>Last practiced</th></tr>${ks.map(k=>{const v=r.p[k.id];return`<tr><td>${e(k.label)} ${e(k.name)}</td><td>${v[0]>=100?'Mastered (100)':e(v[0])}</td><td>${e(v[1])}</td><td>${e(v[2])}</td><td>${v[3]?e(fdate(v[3])):''}</td></tr>`}).join('')}</table>`}
   const mis=[];done.forEach(k=>{const m=r.p[k.id][4];if(m)for(const key in m){const[n,q,a,cc]=m[key];mis.push({k,lab:labelOf(key),n,q,a,cc})}});
   if(mis.length){h+=`<h2>Common Mistakes</h2><ul>${mis.sort((x,y)=>y.n-x.n).slice(0,8).map(x=>`<li><b>${e(x.k.name)}</b>: ${e(x.lab)} (${x.n} time${x.n===1?'':'s'}).${x.q?` Example: ${e(x.q)} Chose ${e(x.a)}; correct answer ${e(x.cc)}.`:''}</li>`).join('')}</ul>`}
   if(course.subject==='ela'){const crs=(r.cr||[]).slice().sort((a,b)=>b[0]-a[0]);

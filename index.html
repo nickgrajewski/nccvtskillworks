@@ -1104,6 +1104,14 @@ a.btn{text-decoration:none}
 .roster.adm td.go{text-align:right;white-space:nowrap}
 .ctrl .admq{flex:1 1 18rem;flex-wrap:nowrap}.ctrl .admq input{min-height:44px}
 .ronote{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:14px 0 0;padding:10px 14px;border-radius:var(--r-md);background:var(--gold-tint);border:1.5px solid rgba(195,162,58,.6);color:var(--ink);font-weight:600}
+.sclass .sleave{min-height:0;padding:0 0 0 6px;font-size:.8125rem;font-weight:600;color:var(--muted)}
+.sclass .sleave:hover,.sclass .sleave[data-armed]{color:var(--bad,#B3261E)}
+/* which course a class is viewed in */
+.cbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:0 0 18px;padding:12px 14px;border-radius:var(--r-md);background:var(--wash)}
+.cbar label{display:flex;align-items:center;gap:10px;font-weight:700;font-size:.875rem;color:var(--ink2)}
+.cbar select{min-height:40px;max-width:100%}
+.cbar p{margin:0}.cbar .linkbtn{padding:0;min-height:0}
+.cohead{border-top:2px solid var(--ink);padding-top:14px}
 
 </style>
 </head>
@@ -4909,6 +4917,8 @@ async function gdOwnOne(props,keep){const l=(await gdList(gdAppQ(props,true),'id
   const k=(keep&&l.find(f=>f.id===keep))||l[0];for(const f of l)if(f!==k)await gdTrash(f.id);return k?k.id:''}
 /* one tab at a time for steps that create files */
 const gdLock=(name,fn)=>navigator.locks&&navigator.locks.request?navigator.locks.request(name,fn):fn();
+async function gdUnshare(id,email){const r=await gdFetch(`${GD_API}/files/${id}/permissions?fields=permissions(id,emailAddress)`),j=await r.json();
+  for(const p of j.permissions||[])if(String(p.emailAddress||'').toLowerCase()===email)await gdFetch(`${GD_API}/files/${id}/permissions/${p.id}`,{method:'DELETE'})}
 
 /* ---------- welcome page: the SkillWorks front door for students and staff ---------- */
 const DASH_URL=(window.SW_SITE&&SW_SITE.dash)||'https://claude.ai/artifact/URirc4Rdw7GMAYDAEvcxeL';
@@ -5070,15 +5080,15 @@ let sjBusy=false,sjTidied=false;
 const SF_KEY='sw-sfile';
 const sfGet=()=>{const m=getMe();try{const o=JSON.parse(localStorage.getItem(SF_KEY))||{};return m&&o.me===m.email?o:{}}catch(e){return{}}};
 const sfSet=o=>{const m=getMe();try{localStorage.setItem(SF_KEY,JSON.stringify({...sfGet(),...o,me:m&&m.email}))}catch(e){}};
-const sjTags=list=>{const t={sw:'progress'};list.forEach(x=>t[teacherTag(x.t)]='1');return t};
+const sjTags=(list,prev)=>{const t={};String(prev||'').split(',').filter(k=>k.startsWith('tk')).forEach(k=>t[k]=null);t.sw='progress';list.forEach(x=>t[teacherTag(x.t)]='1');return t};
 async function sjPush(force){const m=getMe(),list=sjList();if(!m||(!list.length&&!ADMINS.length)||!gdHasToken()||sjBusy)return;const o=sjPayload(),h=sjHash(o),sf=sfGet();
   const adm=ADMINS.filter(a=>a!==m.email&&!list.some(x=>x.t===a)),tagKey=Object.keys(sjTags(list)).sort().join(',');
   const fresh=h===(sf.h||sjMeta().h||'')&&list.every(x=>x.ok)&&adm.every(a=>(sf.adm||[]).includes(a))&&sf.tags===tagKey;
   if(!force&&fresh)return;sjBusy=true;if(list.length){SJ.status='saving';sjPaint()}
-  try{const body=JSON.stringify({v:1,app:'skillworks-share',email:m.email,name:m.name,t:Date.now(),classes:list.map(x=>({t:x.t,c:x.c})),payload:o});
+  try{const body=JSON.stringify({v:1,app:'skillworks-share',email:m.email,name:m.name,t:Date.now(),classes:list.map(x=>({t:x.t,c:x.c,j:x.joined||0})),payload:o});
     let fid=sjMeta().fid||sf.fid;
     if(!sjTidied){sjTidied=true;const own=await gdLock('sw-sjpush',()=>gdOwnOne({sw:'progress'},fid));if(own&&own!==fid){fid=own;sf.adm=[];sf.tags='';list.forEach(x=>x.ok=false)}}
-    if(fid){try{await gdUpdate(fid,body,'application/json',sf.tags!==tagKey?{appProperties:sjTags(list)}:null)}catch(e){if(/http 404/.test(e.message))fid='';else throw e}}
+    if(fid){try{await gdUpdate(fid,body,'application/json',sf.tags!==tagKey?{appProperties:sjTags(list,sf.tags)}:null)}catch(e){if(/http 404/.test(e.message))fid='';else throw e}}
     if(!fid)await gdLock('sw-sjpush',async()=>{fid=await gdOwnOne({sw:'progress'});if(fid){await gdUpdate(fid,body,'application/json',{appProperties:sjTags(list)});sf.adm=[];list.forEach(x=>x.ok=false)}});
     if(!fid){const folder=await gdFolder({sw:'sfolder'},'SkillWorks');
       fid=await gdCreate({name:`SkillWorks progress (${m.name}).json`,parents:[folder],mimeType:'application/json',appProperties:sjTags(list),description:'Your SkillWorks progress, shared view-only with your teachers and the school’s SkillWorks administrators. SkillWorks updates this file for you.'},body,'application/json');
@@ -5126,6 +5136,15 @@ Object.assign(ES,{'Updating your teacher…':'Actualizando a tu maestro…','You
 ES_RX.push([/^My classes: (.+)$/,'Mis clases: $1']);
 if(gdOn())setTimeout(()=>{if(getMe())gsiLoad().catch(()=>{})},1200);
 
+/* leaving a class: stop sharing with that teacher (unless another class or the admin list still needs it) */
+async function sjLeave(t,c){const m=getMe();if(!m)return;const list=sjList(),gone=list.find(x=>x.t===t&&x.c===c);if(!gone)return;const rest=list.filter(x=>x!==gone);sjSave(rest);
+  const fid=gone.fid||sfGet().fid;
+  if(fid&&gdHasToken()&&t!==m.email&&!rest.some(x=>x.t===t)&&!ADMINS.includes(t)){try{await gdUnshare(fid,t)}catch(e){}}
+  flash=`You left ${mpEsc(gone.cn)}${gone.n?` with ${mpEsc(gone.n)}`:''}. Your teacher no longer gets your work for that class.`;sjPush(true);S={view:'home'};home()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="sj-leave"]');if(!b)return;
+  if(!b.dataset.armed){b.dataset.armed='1';b.textContent=LANG==='es'?'¿Salir? Haz clic otra vez':'Leave? Click again';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=LANG==='es'?'Salir':'Leave'}},4000);return}
+  sjLeave(b.dataset.t,b.dataset.c)});
+
 /* ---------- students: account menu (top right) and the "Your progress" status panel ---------- */
 const initials=n=>String(n||'?').trim().split(/\s+/).filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'?';
 function acctMenu(compact){const m=getMe();
@@ -5147,7 +5166,7 @@ function driveTile(){if(!getMe())return'';
   if(cloudDirty())return tile('cloudchip','warn','Not saved to Google Drive yet','Your newest work is only on this computer.','<button class="btn small" data-act="cloud-go">Save Now</button>');
   return tile('cloudchip','ok','Saved to Google Drive',`Updated ${c.at?gdAgo(c.at):'recently'}. Your progress follows you to any computer.`,'')}
 function teacherTile(){if(!getMe())return'';const list=typeof sjList==='function'?sjList():[];
-  const who=list.map(x=>`<span class="sclass">${mpEsc(x.cn)}${x.n?` <span class="muted">with ${mpEsc(x.n)}</span>`:''}</span>`).join('');
+  const who=list.map(x=>`<span class="sclass">${mpEsc(x.cn)}${x.n?` <span class="muted">with ${mpEsc(x.n)}</span>`:''} <button class="linkbtn sleave" data-act="sj-leave" data-t="${mpEsc(x.t)}" data-c="${mpEsc(x.c)}">${LANG==='es'?'Salir':'Leave'}</button></span>`).join('');
   if(!gdOn())return tile('sjchip','neutral','Share with your teacher','Use Turn In My Progress when your teacher asks.','<button class="btn small ghost" data-act="turnin">Turn In</button>');
   if(!list.length)return tile('sjchip','neutral','Not in a class yet','Open the class link from your teacher, or enter their class code. Then your work goes to them automatically.','<button class="btn small" data-act="asg-add">Enter Class Code</button>');
   if(SJ.status==='saving')return tile('sjchip','busy','Updating your teacher…',who,'');
