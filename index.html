@@ -962,6 +962,47 @@ a.btn{text-decoration:none}
 .sjban{margin-top:14px}
 .wcard .wnote{margin:0 0 16px}
 
+/* ---------- account menu (top right) ---------- */
+.acct{position:relative;display:inline-flex}
+.acct-btn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:4px 12px 4px 4px;border-radius:999px;border:1.5px solid rgba(255,255,255,.45);background:rgba(255,255,255,.08);color:#fff;font:700 .9375rem/1 var(--text);cursor:pointer}
+.acct-btn:hover{background:rgba(255,255,255,.16);border-color:#fff}
+.acct-btn .avatar{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--gold);color:var(--on-gold);font:800 .875rem/1 var(--display);font-stretch:87.5%;letter-spacing:.02em}
+.acct-btn .caret{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid currentColor;opacity:.8;margin-left:2px}
+.acct-btn[aria-expanded="true"] .caret{transform:rotate(180deg)}
+.acct-btn:not(:has(.avatar)){padding-left:14px}
+.acct.compact .acct-btn{border-color:var(--line);background:var(--card);color:var(--ink)}
+.acct.compact .acct-btn:hover{border-color:var(--blue);background:var(--blue-tint)}
+.acct-menu{position:absolute;top:calc(100% + 8px);right:0;z-index:60;min-width:260px;max-width:calc(100vw - 32px);background:var(--card);color:var(--ink);border-radius:14px;box-shadow:0 2px 6px rgba(11,29,53,.12),0 18px 44px rgba(11,29,53,.24);padding:8px;display:flex;flex-direction:column}
+.acct-menu[hidden]{display:none}
+.acct-who{display:flex;flex-direction:column;gap:2px;padding:10px 12px 12px;border-bottom:1px solid var(--rule);margin-bottom:6px}
+.acct-who b{font-size:1rem}.acct-who span{font-size:.8125rem;color:var(--muted);word-break:break-all}
+.acct-menu [role="menuitem"]{all:unset;box-sizing:border-box;display:block;width:100%;padding:10px 12px;border-radius:9px;font:600 .9375rem/1.3 var(--text);color:var(--ink);cursor:pointer;position:relative}
+.acct-menu [role="menuitem"]:hover,.acct-menu [role="menuitem"]:focus-visible{background:var(--wash);outline:none}
+.acct-menu [role="menuitem"]:focus-visible{box-shadow:inset 0 0 0 2px var(--blue)}
+.acct-menu hr{margin:6px 4px;border:0;border-top:1px solid var(--rule)}
+.acct-file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.minibar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:16px}
+.minibar .mini{padding-top:0}
+.bandside{flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:760px){.acct-name{display:none}.acct-btn{padding-right:10px}.bandside .acct{margin-left:auto}.acct-menu{right:0}}
+
+/* ---------- status panel: saving and teacher ---------- */
+.stiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:14px;margin:22px 0 0}
+.stiles.one{grid-template-columns:1fr}
+.stile{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:6px 16px;padding:18px 20px;border-radius:var(--r-lg);background:var(--wash);border:1.5px solid transparent}
+.stile .sdot{width:14px;height:14px;border-radius:50%;background:var(--muted);margin-top:4px;box-shadow:0 0 0 4px color-mix(in srgb,var(--muted) 18%,transparent)}
+.stile.s-ok{background:var(--ok-bg)}.stile.s-ok .sdot{background:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 20%,transparent)}
+.stile.s-warn{background:var(--gold-tint);border-color:color-mix(in srgb,var(--gold) 45%,transparent)}.stile.s-warn .sdot{background:var(--gold);box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 25%,transparent)}
+.stile.s-busy .sdot{background:var(--blue);box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 20%,transparent)}
+@media (prefers-reduced-motion:no-preference){.stile.s-busy .sdot{animation:swpulse 1.1s ease-in-out infinite}@keyframes swpulse{50%{opacity:.35}}}
+.st-body{min-width:0}
+.st-t{margin:0;font:750 1.125rem/1.25 var(--display);font-stretch:87.5%;color:var(--ink)}
+.st-d{margin:4px 0 0;font-size:.9375rem;line-height:1.45;color:var(--ink2)}
+.st-d .sclass{display:inline-block;margin:2px 14px 0 0}
+.stile>.btn{justify-self:end;align-self:center;white-space:nowrap}
+@media (max-width:560px){.stile{grid-template-columns:auto minmax(0,1fr)}.stile>.btn{grid-column:2;justify-self:start;margin-top:6px}}
+.intro .stiles{max-width:none}
+
 </style>
 </head>
 <body>
@@ -4215,7 +4256,7 @@ const ES={
  'In Class Now':'En clase ahora','Coming Up Next':'Próximamente','SAT Practice Set':'Práctica para el SAT','Start SAT Set':'Comenzar práctica del SAT','Warm-Up':'Calentamiento','Start Warm-Up':'Comenzar calentamiento',
  'Ten mixed questions at test difficulty from Algebra 1, Geometry, Algebra 2, and Statistics, plus SAT-style problems.':'Diez preguntas mixtas al nivel del examen, de Álgebra 1, Geometría, Álgebra 2 y Estadística, más problemas estilo SAT.',
  'Five quick questions from earlier topics to keep your skills fresh. They don’t change your scores.':'Cinco preguntas rápidas de temas anteriores para mantener tus habilidades. No cambian tus puntajes.',
- 'My Assignments':'Mis tareas','Enter Assignment Code':'Escribir código de tarea','Have an assignment code from your teacher?':'¿Tienes un código de tarea de tu maestro?','Start':'Comenzar','Continue':'Continuar','Remove':'Quitar','Assignment complete':'Tarea completa','Not started':'Sin empezar','See Assignment':'Ver tarea',
+ 'My Assignments':'Mis tareas','Enter Code':'Escribir código','Have a class or assignment code from your teacher?':'¿Tienes un código de clase o de tarea de tu maestro?','Enter a Code':'Escribir un código','Code or Link':'Código o enlace','Add':'Agregar','Enter Assignment Code':'Escribir código de tarea','Have an assignment code from your teacher?':'¿Tienes un código de tarea de tu maestro?','Start':'Comenzar','Continue':'Continuar','Remove':'Quitar','Assignment complete':'Tarea completa','Not started':'Sin empezar','See Assignment':'Ver tarea',
  'Submit':'Enviar','Next Question':'Siguiente pregunta','Keep Practicing':'Seguir practicando','Go to the Next Skill':'Ir a la siguiente lección','Next Assignment Lesson':'Siguiente lección de la tarea','See Results':'Ver resultados','Start Another Set':'Comenzar otra práctica',
  'Correct!':'¡Correcto!','Correct':'Correctas','Not Quite':'Todavía no','Correct answer':'Respuesta correcta','How to Solve It':'Cómo resolverlo','Skill Mastered':'¡Lección dominada!','Goal Reached':'¡Meta alcanzada!',
  'Mastery Score':'Puntaje de dominio','Mastered':'Dominado','Challenge Zone':'Zona de reto','Proficient':'Competente','Building Skill':'En desarrollo','Answered':'Respondidas','Correct So Far':'Correctas hasta ahora',
@@ -4342,7 +4383,7 @@ function scoreChart(h){const W=268,H=120,L=26,B=18,n=Math.max(h.length-1,12),sx=
   s+=`<polyline class="sl" points="${h.map((v,i)=>sx(i).toFixed(1)+','+sy(v).toFixed(1)).join(' ')}"/><circle class="sd" cx="${sx(h.length-1)}" cy="${sy(h[h.length-1])}" r="4"/></svg>`;return s}
 const ORG='New Castle County Vocational-Technical School District';
 const brandRow=t=>`<div class="wrap brand"><img class="seal" src="${SEAL}" alt="${ORG} seal" width="76" height="76"><div><p class="org">${ORG}</p><h1>${t}</h1></div></div>`;
-const brandMini=()=>`<div class="mini"><img src="${SEAL}" alt="" width="34" height="34"><span>NCCVT SkillWorks</span></div>`;
+const brandMini=()=>`<div class="minibar"><div class="mini"><img src="${SEAL}" alt="" width="34" height="34"><span>NCCVT SkillWorks</span></div>${typeof acctMenu==='function'?acctMenu(true):''}</div>`;
 const isSat=s=>s.course.id==='sat';
 const satPool=()=>ALL.filter(s=>s.dom&&!isSat(s));
 const strip=s=>String(s??'').replace(/<span class="fr[^"]*"><span>(.*?)<\/span><span>(.*?)<\/span><\/span>/g,(m,a,b)=>{const w=x=>/^[\w.−-]+$/.test(x.replace(/<[^>]+>/g,''))?x:'('+x+')';return w(a)+'/'+w(b)}).replace(/<sup>(.*?)<\/sup>/g,'^$1').replace(/<sub>(.*?)<\/sub>/g,'_$1').replace(/<\/?(i|em|b|strong|span|var|small|u)\b[^>]*>/g,'').replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/\s+/g,' ').replace(/\s+([.,?;:!)])/g,'$1').replace(/\(\s+/g,'(').trim();
@@ -4374,10 +4415,10 @@ function asgCard(a){const ids=asgIds(a),done=asgDone(a).length,c=COURSES.find(x=
    <ul class="achips">${ids.map(id=>{const s=REG[id],p=prog[id],sc=p&&p.n?p.score:null,ok=sc!=null&&sc>=a.g;return`<li><button class="achip${ok?' ok':''}" data-sk="${id}" data-asg="${mpEsc(a.i)}"><span class="code">${s.label||s.code}</span><span class="nm">${s.name}</span><span class="st">${ok?'✓ '+sc:sc==null?'Not started':sc+' of '+a.g}</span></button></li>`}).join('')}</ul>
    <div class="act">${complete?'<span class="okmsg">Assignment complete</span>':`<button class="btn small" data-act="asg-go" data-i="${mpEsc(a.i)}">${done||ids.some(id=>(prog[id]||{}).n)?'Continue':'Start'}</button>`}<button class="linkbtn danger" data-act="asg-rm" data-i="${mpEsc(a.i)}">Remove</button></div></article>`}
 function asgSection(){const list=asgList();
-  if(!list.length)return`<div class="asgbar"><span>Have an assignment code from your teacher?</span><button class="btn small ghost" data-act="asg-add">Enter Assignment Code</button></div>`;
-  return`<section class="asgs"><div class="th"><h2>My Assignments</h2><button class="btn small ghost" data-act="asg-add">Enter Assignment Code</button></div><div class="asg-grid">${list.map(asgCard).join('')}</div></section>`}
-function asgDialog(prefill){openDialog(`<h2>Enter Assignment Code</h2><p class="muted">Paste the code or link your teacher posted. Assignment codes start with AS1. Reading set codes start with RS.</p>
-  <label class="fld">Assignment Code<textarea id="asg-t" rows="3" spellcheck="false">${mpEsc(prefill||'')}</textarea></label><p id="asg-w" class="warn" role="alert"></p><div class="act"><button class="btn" data-act="asg-save">Add Assignment</button></div>`)}
+  if(!list.length)return`<div class="asgbar"><span>Have a class or assignment code from your teacher?</span><button class="btn small ghost" data-act="asg-add">Enter Code</button></div>`;
+  return`<section class="asgs"><div class="th"><h2>My Assignments</h2><button class="btn small ghost" data-act="asg-add">Enter Code</button></div><div class="asg-grid">${list.map(asgCard).join('')}</div></section>`}
+function asgDialog(prefill){openDialog(`<h2>Enter a Code</h2><p class="muted">Paste the class code, assignment code, or link your teacher posted. Class codes start with SW1, assignment codes with AS1, and reading set codes with RS.</p>
+  <label class="fld">Code or Link<textarea id="asg-t" rows="3" spellcheck="false">${mpEsc(prefill||'')}</textarea></label><p id="asg-w" class="warn" role="alert"></p><div class="act"><button class="btn" data-act="asg-save">Add</button></div>`)}
 function asgBanner(){const a=S.asg&&asgById(S.asg);if(!a||!asgIds(a).includes(S.skill.id))return'';const ids=asgIds(a),d=asgDone(a).length;
   return`<div class="asgban" id="asgban"><span><b>${mpEsc(a.t)}</b>: ${d} of ${ids.length} lessons at ${a.g} or higher.</span><button class="linkbtn" data-act="home">See Assignment</button></div>`}
 
@@ -4385,8 +4426,8 @@ function asgBanner(){const a=S.asg&&asgById(S.asg);if(!a||!asgIds(a).includes(S.
 function home(){
   const c=cobj(),cur=currentTopic(c);
   const subj=c.subject,ela=subj==='ela';
-  let h=`<header class="band"><div class="wrap brandbar"><div class="brand"><img class="seal" src="${SEAL}" alt="${ORG} seal" width="68" height="68"><div><p class="org">${ORG}</p><h1>SkillWorks</h1></div></div><div class="bandside"><nav class="seg" aria-label="Subject">${[['math','Math'],['ela','ELA']].map(([k,l])=>`<button class="tab" data-subj="${k}" aria-pressed="${subj===k}">${l}</button>`).join('')}</nav><button class="tab langbtn" data-act="lang" lang="${LANG==='es'?'en':'es'}">Español</button></div></div><div class="wrap"><nav class="tabs ctabs" aria-label="Course">${COURSES.filter(x=>x.subject===subj).map(x=>`<button class="tab" data-course="${x.id}" aria-pressed="${x.id===course}">${x.name}</button>`).join('')}</nav></div></header>
-   <div class="wrap intro"><p>${ela?'Practice the reading, writing, and language skills in your ELA units. Questions rotate through passages and examples, and your mastery score rises as you answer correctly.':'Practice every lesson in the 2026–2027 pacing guides. Questions change every time, and your mastery score rises as you answer correctly.'}</p>${meBar()}${typeof sjPendingBanner==='function'&&getMe()?sjPendingBanner():''}${flash?`<p class="flash" role="status">${flash}</p>`:''}</div><main class="wrap">`;
+  let h=`<header class="band"><div class="wrap brandbar"><div class="brand"><img class="seal" src="${SEAL}" alt="${ORG} seal" width="68" height="68"><div><p class="org">${ORG}</p><h1>SkillWorks</h1></div></div><div class="bandside"><nav class="seg" aria-label="Subject">${[['math','Math'],['ela','ELA']].map(([k,l])=>`<button class="tab" data-subj="${k}" aria-pressed="${subj===k}">${l}</button>`).join('')}</nav><button class="tab langbtn" data-act="lang" lang="${LANG==='es'?'en':'es'}">Español</button>${typeof acctMenu==='function'?acctMenu(false):''}</div></div><div class="wrap"><nav class="tabs ctabs" aria-label="Course">${COURSES.filter(x=>x.subject===subj).map(x=>`<button class="tab" data-course="${x.id}" aria-pressed="${x.id===course}">${x.name}</button>`).join('')}</nav></div></header>
+   <div class="wrap intro"><p>${ela?'Practice the reading, writing, and language skills in your ELA units. Questions rotate through passages and examples, and your mastery score rises as you answer correctly.':'Practice every lesson in the 2026–2027 pacing guides. Questions change every time, and your mastery score rises as you answer correctly.'}</p>${typeof statusPanel==='function'?statusPanel():meBar()}${typeof sjPendingBanner==='function'&&getMe()?sjPendingBanner():''}${flash?`<p class="flash" role="status">${flash}</p>`:''}</div><main class="wrap">`;
   flash='';
   h+=asgSection();
   h+=`<div class="lead">`;
@@ -4952,6 +4993,55 @@ document.addEventListener('click',async e=>{if(!e.target.closest('[data-act="sj-
 Object.assign(ES,{'Updating your teacher…':'Actualizando a tu maestro…','Your teacher has your latest work':'Tu maestro tiene tu trabajo más reciente','Your teacher doesn’t have your latest work yet.':'Tu maestro aún no tiene tu trabajo más reciente.','Update Now':'Actualizar ahora','Join Class':'Unirse a la clase'});
 ES_RX.push([/^My classes: (.+)$/,'Mis clases: $1']);
 if(gdOn())setTimeout(()=>{if(getMe())gsiLoad().catch(()=>{})},1200);
+
+/* ---------- students: account menu (top right) and the "Your progress" status panel ---------- */
+const initials=n=>String(n||'?').trim().split(/\s+/).filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'?';
+function acctMenu(compact){const m=getMe();
+  if(!m)return`<div class="acct"><button class="btn small ${compact?'ghost':'onband'}" data-act="w-signin">Sign In</button></div>`;
+  return`<div class="acct${compact?' compact':''}"><button class="acct-btn" data-acct aria-expanded="false" aria-haspopup="true"><span class="avatar" aria-hidden="true">${mpEsc(initials(m.name))}</span><span class="acct-name">${mpEsc(m.name.split(/\s+/)[0])}</span><span class="caret" aria-hidden="true"></span></button>
+   <div class="acct-menu" role="menu" hidden><div class="acct-who"><b>${mpEsc(m.name)}</b><span>${mpEsc(m.email)}</span></div>
+    <button role="menuitem" data-act="turnin">Turn In My Progress</button><button role="menuitem" data-act="restore">Restore My Progress</button><button role="menuitem" data-act="asg-add">Enter a Class or Assignment Code</button><button role="menuitem" data-act="me">Change My Name</button>
+    <hr><button role="menuitem" data-act="signout">Sign Out</button></div></div>`}
+/* status tiles: one for saving, one for the teacher */
+function tile(id,state,title,detail,action){return`<div class="stile s-${state}" id="${id}" role="status"><span class="sdot" aria-hidden="true"></span><div class="st-body"><p class="st-t">${title}</p>${detail?`<p class="st-d">${detail}</p>`:''}</div>${action||''}</div>`}
+function driveTile(){if(!getMe())return'';
+  if(!gdOn())return tile('cloudchip','neutral','Saved in this browser','Your progress stays on this computer. Turn it in when your teacher asks.','');
+  const c=cloudCfg();
+  if(CS.status==='saving')return tile('cloudchip','busy','Saving to Google Drive…','','');
+  if(CS.status==='error')return tile('cloudchip','warn','Couldn’t reach Google Drive','Your progress is still on this computer.','<button class="btn small ghost" data-act="cloud-go">Try Again</button>');
+  if(CS.status==='mismatch')return tile('cloudchip','warn','Wrong Google account',mpEsc(CS.msg),'<button class="btn small ghost" data-act="cloud-go">Try Again</button>');
+  if(!cloudOn())return tile('cloudchip','neutral','Saved on this computer only','Save to Google Drive so your progress follows you to any computer.','<button class="btn small" data-act="cloud-go">Save to Google Drive</button>');
+  if(cloudDirty())return tile('cloudchip','warn','Not saved to Google Drive yet','Your newest work is only on this computer.','<button class="btn small" data-act="cloud-go">Save Now</button>');
+  return tile('cloudchip','ok','Saved to Google Drive',`Updated ${c.at?gdAgo(c.at):'recently'}. Your progress follows you to any computer.`,'')}
+function teacherTile(){if(!getMe())return'';const list=typeof sjList==='function'?sjList():[];
+  const who=list.map(x=>`<span class="sclass">${mpEsc(x.cn)}${x.n?` <span class="muted">with ${mpEsc(x.n)}</span>`:''}</span>`).join('');
+  if(!gdOn())return tile('sjchip','neutral','Share with your teacher','Use Turn In My Progress when your teacher asks.','<button class="btn small ghost" data-act="turnin">Turn In</button>');
+  if(!list.length)return tile('sjchip','neutral','Not in a class yet','Open the class link from your teacher, or enter their class code. Then your work goes to them automatically.','<button class="btn small" data-act="asg-add">Enter Class Code</button>');
+  if(SJ.status==='saving')return tile('sjchip','busy','Updating your teacher…',who,'');
+  if(SJ.status==='error')return tile('sjchip','warn',mpEsc(SJ.msg)||'Couldn’t update your teacher',who,'<button class="btn small ghost" data-act="sj-go">Try Again</button>');
+  if(list.some(x=>!x.ok)||sjDirty())return tile('sjchip','warn','Your teacher doesn’t have your latest work yet',who,'<button class="btn small" data-act="sj-go">Update Now</button>');
+  return tile('sjchip','ok',`Your teacher${list.length>1?'s have':' has'} your latest work`,who,'')}
+function statusPanel(){const m=getMe();
+  if(!m)return`<section class="stiles one" aria-label="Your progress">${tile('guestchip','neutral','You’re practicing without signing in','Your progress stays on this computer and can’t go to your teacher.','<button class="btn small" data-act="w-signin">Sign In</button>')}</section>`;
+  return`<section class="stiles" aria-label="Your progress">${driveTile()}${teacherTile()}</section>`}
+const repaint=(id,html)=>{const el=document.getElementById(id);if(!el||!html)return;const t=document.createElement('div');t.innerHTML=html;el.replaceWith(t.firstElementChild)};
+/* the status functions in scloud.js and sjoin.js now repaint these tiles */
+cloudStatus=function(s,msg){CS.status=s;CS.msg=msg||'';repaint('cloudchip',driveTile())};
+sjPaint=function(){repaint('sjchip',teacherTile())};
+/* menu behavior */
+function acctClose(){document.querySelectorAll('.acct-menu:not([hidden])').forEach(m=>{m.hidden=true;const b=m.parentElement.querySelector('[data-acct]');if(b)b.setAttribute('aria-expanded','false')})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-acct]');
+  if(b){const m=b.parentElement.querySelector('.acct-menu'),open=m.hidden;acctClose();if(open){m.hidden=false;b.setAttribute('aria-expanded','true');const f=m.querySelector('[role="menuitem"]');if(f)f.focus()}return}
+  if(!e.target.closest('.acct-menu label'))acctClose();
+  const a=e.target.closest('[data-act="w-signin"]');if(a){try{sessionStorage.removeItem(GUEST_KEY)}catch(x){}welcome()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')acctClose()});
+Object.assign(ES,{'Sign In':'Iniciar sesión','Turn In My Progress':'Entregar mi progreso','Restore My Progress':'Recuperar mi progreso','Enter a Class or Assignment Code':'Escribir un código de clase o tarea','Change My Name':'Cambiar mi nombre','Sign Out':'Cerrar sesión',
+ 'Saved in this browser':'Guardado en este navegador','Saved on this computer only':'Guardado solo en esta computadora','Save to Google Drive':'Guardar en Google Drive','Not saved to Google Drive yet':'Aún no se guardó en Google Drive','Saved to Google Drive':'Guardado en Google Drive',
+ 'Couldn’t reach Google Drive':'No se pudo conectar con Google Drive','Wrong Google account':'Cuenta de Google incorrecta','Share with your teacher':'Comparte con tu maestro','Turn In':'Entregar','Not in a class yet':'Aún no estás en una clase','Enter Class Code':'Escribir código de clase',
+ 'Your teacher has your latest work':'Tu maestro tiene tu trabajo más reciente','Your teachers have your latest work':'Tus maestros tienen tu trabajo más reciente','Your teacher doesn’t have your latest work yet':'Tu maestro aún no tiene tu trabajo más reciente',
+ 'You’re practicing without signing in':'Estás practicando sin iniciar sesión','Your newest work is only on this computer.':'Tu trabajo más reciente solo está en esta computadora.','Save to Google Drive so your progress follows you to any computer.':'Guarda en Google Drive para usar tu progreso en cualquier computadora.',
+ 'Open the class link from your teacher, or enter their class code. Then your work goes to them automatically.':'Abre el enlace de clase de tu maestro o escribe su código. Así tu trabajo le llegará automáticamente.','Your progress stays on this computer and can’t go to your teacher.':'Tu progreso se queda en esta computadora y no puede llegar a tu maestro.'});
+ES_RX.push([/^Updated (.+)\. Your progress follows you to any computer\.$/,(m,a)=>`Actualizado ${a.replace('just now','ahora mismo').replace(/(\d+) min ago/,'hace $1 min')}. Tu progreso te acompaña en cualquier computadora.`]);
 
 /* ---------- SAT practice: quick sets, 35-minute modules, and a full two-module practice test ---------- */
 const TEST_KEY='mp-test',MOD_SEC=35*60,MOD_N=22;
