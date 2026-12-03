@@ -960,6 +960,7 @@ a.btn{text-decoration:none}
 .dsline .cc{color:var(--ink2)}
 .sjw{flex-basis:100%;color:var(--muted)}
 .sjban{margin-top:14px}
+.wcard .wnote{margin:0 0 16px}
 
 </style>
 </head>
@@ -4762,7 +4763,7 @@ function welcome(note){S={view:'welcome'};const m=getMe()||{name:'',email:''};
      <ul class="wfacts"><li><b>${total}</b><span>lessons</span></li><li><b>${COURSES.length}</b><span>courses</span></li><li><b>New</b><span>questions every time</span></li></ul></div>
     <section class="wcard" aria-labelledby="w-st"><h2 id="w-st">Students</h2><p>${gdOn()?'Sign in with your school Google account to save your progress to your own Google Drive, so it follows you to any computer. Or type your name and school email to keep it on this device.':gsiOn()?'Sign in with your school Google account, or type your name and school email. Your progress is saved on this device until you turn it in.':'Sign in with your name and school email. There’s no password. Your progress is saved on this device until you turn it in.'}</p>
      ${gsiOn()?'<div class="wg"><div id="w-gbtn" class="wgbtn"></div><p id="w-gstat" class="small muted" role="status"></p></div><p class="wor"><span>or type it in</span></p>':''}
-     <form id="w-form" novalidate><label class="fld">Full Name<input id="w-n" autocomplete="name" maxlength="80" value="${mpEsc(m.name)}" required></label>
+     ${typeof sjWelcomeNote==='function'?sjWelcomeNote():''}<form id="w-form" novalidate><label class="fld">Full Name<input id="w-n" autocomplete="name" maxlength="80" value="${mpEsc(m.name)}" required></label>
      <label class="fld">School Email<input id="w-e" type="email" autocomplete="email" inputmode="email" maxlength="120" value="${mpEsc(m.email)}" placeholder="${STUDENT_DOMAINS.length?'name@'+STUDENT_DOMAINS[0]:''}" required></label>
      <fieldset class="wsubj"><legend>Start in</legend><div class="seg seg-light">${[['math','Math'],['ela','ELA']].map(([k,l])=>`<label><input type="radio" name="w-s" value="${k}" ${(cobj().subject||'math')===k?'checked':''}><span>${l}</span></label>`).join('')}</div></fieldset>
      <div id="w-msg" role="alert">${note||''}</div><button class="btn wgo" type="submit">Start Practicing</button></form>
@@ -4939,7 +4940,11 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-act="sj-go"]'))
 document.addEventListener('click',async e=>{const a=e.target.closest('[data-act="asg-save"]');if(!a)return;const ta=document.getElementById('asg-t');if(!ta||!/SW1\./.test(ta.value))return;
   e.stopImmediatePropagation();const err=await sjJoin(ta.value);if(err){document.getElementById('asg-w').textContent=err;return}dlg.close();S={view:'home'};home()},true);
 /* a class link: index.html#j=SW1.… — keep it until the student signs in, then join */
-(()=>{const m=location.hash.match(/^#j=(SW1\.[A-Za-z0-9_-]+)/);if(!m)return;try{sessionStorage.setItem('sw-join',m[1]);history.replaceState(null,'',location.pathname+location.search)}catch(e){}})();
+function sjReadHash(){const m=location.hash.match(/^#j=(SW1\.[A-Za-z0-9_-]+)/);if(!m)return false;try{sessionStorage.setItem('sw-join',m[1]);history.replaceState(null,'',location.pathname+location.search)}catch(e){}return true}
+sjReadHash();
+/* the link was opened in a tab that already had SkillWorks open: the page doesn't reload, so react here */
+window.addEventListener('hashchange',()=>{if(!sjReadHash())return;if(S.view==='welcome')welcome();else{S={view:'home'};home()}scrollTo(0,0)});
+function sjWelcomeNote(){let code='';try{code=sessionStorage.getItem('sw-join')||''}catch(e){}const k=code&&sjParse(code);return k?`<p class="wnote">You’re joining <b>${mpEsc(k.cn)}</b>${k.n?` with ${mpEsc(k.n)}`:''}. Sign in with Google, then select <b>Join Class</b>.</p>`:''}
 function sjPendingBanner(){let code='';try{code=sessionStorage.getItem('sw-join')||''}catch(e){}const k=code&&sjParse(code);if(!k)return'';
   return`<div class="asgban sjban"><span><b>Join ${mpEsc(k.cn)}</b>${k.n?` with ${mpEsc(k.n)}`:''}: your teacher will see your progress as you practice.</span><button class="btn small" data-act="sj-pend">Join Class</button></div>`}
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-act="sj-pend"]'))return;let code='';try{code=sessionStorage.getItem('sw-join')||'';sessionStorage.removeItem('sw-join')}catch(x){}
