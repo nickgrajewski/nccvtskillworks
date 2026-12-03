@@ -945,6 +945,16 @@ a.btn{text-decoration:none}
 .wfilled{background:var(--ok-bg)!important;border-color:color-mix(in srgb,var(--ok) 45%,var(--line))!important}
 .staffme{margin-left:auto;align-self:center;color:rgba(255,255,255,.85);font-size:.9375rem}
 @media (max-width:640px){.staffme{margin-left:0;width:100%}}
+/* Google Drive save status */
+.cloudchip{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:.875rem}
+.mebar .cloudchip{flex-basis:100%;padding-top:8px;margin-top:2px;border-top:1px solid var(--line)}
+.cc-ok::before{content:"✓ ";color:var(--ok);font-weight:700}
+.cc-warn{color:var(--ink2)}
+.cc-busy{color:var(--muted)}
+.staffme .cloudchip{display:flex;margin-top:4px;font-size:.8125rem}
+.staffme .cc-ok::before{color:#9fe0bd}
+.staffme .cc-warn,.staffme .cc-busy{color:rgba(255,255,255,.85)}
+.linkbtn.onband-link{color:#fff;text-decoration:underline;text-decoration-color:rgba(255,255,255,.5)}
 
 </style>
 </head>
@@ -4130,7 +4140,7 @@ const setMe=m=>{try{localStorage.setItem(ME_KEY,JSON.stringify(m))}catch(e){}};
 const getSat=()=>{try{return JSON.parse(localStorage.getItem(SAT_KEY))||[]}catch(e){return[]}};
 function addSat(r){const a=getSat();a.push(r);try{localStorage.setItem(SAT_KEY,JSON.stringify(a.slice(-30)))}catch(e){}}
 function meBar(){const m=getMe();
-  return m?`<div class="mebar"><span>Practicing as <b>${mpEsc(m.name)}</b> <span class="muted">(${mpEsc(m.email)})</span></span><button class="linkbtn" data-act="me">Change</button><button class="linkbtn" data-act="restore">Restore My Progress</button><button class="linkbtn subtle" data-act="signout">Sign Out</button><button class="btn small" data-act="turnin">Turn In My Progress</button></div>`
+  return m?`<div class="mebar"><span>Practicing as <b>${mpEsc(m.name)}</b> <span class="muted">(${mpEsc(m.email)})</span></span><button class="linkbtn" data-act="me">Change</button><button class="linkbtn" data-act="restore">Restore My Progress</button><button class="linkbtn subtle" data-act="signout">Sign Out</button><button class="btn small" data-act="turnin">Turn In My Progress</button>${typeof cloudChip==='function'?cloudChip():''}</div>`
           :`<div class="mebar"><span>Add your name so you can turn in your progress to your teacher.</span><button class="btn small" data-act="me">Add My Name</button><button class="linkbtn" data-act="restore">Restore My Progress</button></div>`}
 function practiced(){return Object.keys(prog).filter(k=>k.includes(':')&&prog[k]&&prog[k].n>0)}
 function packMistakes(v){if(!v.m)return null;const o={};for(const k in v.m){const x=(v.x||{})[k]||{};o[k]=[v.m[k],x.q||'',x.a||'',x.c||'']}return o}
@@ -4383,7 +4393,7 @@ function home(){
     for(const s of t.skills){const p=prog[s.id],sc=p?p.score:0;
       h+=`<li><button class="sk" data-sk="${s.id}"><span class="code">${s.label||s.code}</span><span><span class="nm">${s.name}</span>${s.opt?` <span class="opt">(${s.opt})</span>`:''}</span><span class="meter${sc>=100?' done':''}"><span style="width:${sc}%"></span></span><span class="sc${p?'':' none'}">${p?(sc>=100?'✓ 100':sc):'New'}</span></button></li>`}
     h+=`</ul></section>`}
-  h+=`<p class="foot">Your progress is saved in this browser on this device. Use “Turn In My Progress” to send it to your teacher. Questions are new every time, so there’s nothing to memorize.</p></main>`;
+  h+=`<p class="foot">${typeof cloudOn==='function'&&cloudOn()?'Your progress is saved in this browser and in your own Google Drive.':'Your progress is saved in this browser on this device.'} Use “Turn In My Progress” to send it to your teacher. Questions are new every time, so there’s nothing to memorize.</p></main>`;
   app.innerHTML=h;
 }
 
@@ -4682,6 +4692,35 @@ Object.assign(ES,{'Cold Read':'Lectura en frío','Read a passage and answer 4 to
  'Highlight or select words in the passage first.':'Primero resalta o selecciona palabras en el texto.','Stories':'Cuentos','Poems':'Poemas','Articles':'Artículos'});
 ES_RX.push([/^(\d+) of (\d+) passage sets left to try\.$/,'$1 de $2 grupos de textos por intentar.'],[/^You have (\d+) unanswered questions?\. Select Submit Answers again to turn it in anyway\.$/,'Tienes $1 pregunta(s) sin responder. Selecciona Entregar respuestas otra vez para entregarlas de todos modos.'],[/^Question (\d+) of (\d+)$/,'Pregunta $1 de $2'],[/^About both passages$/,'Sobre ambos textos'],[/^About (.+)$/,'Sobre $1']);
 
+/* ---------- Google Drive storage (website only) ----------
+   Saves one JSON file to the signed-in person's hidden SkillWorks app folder in their own Drive
+   (scope drive.appdata: SkillWorks can't see or change any of their other files). */
+const GD_SCOPE='https://www.googleapis.com/auth/drive.appdata',GD_API='https://www.googleapis.com/drive/v3',GD_UP='https://www.googleapis.com/upload/drive/v3';
+const GD={tok:null,exp:0,client:null,pending:null,lastAsk:0};
+const gdOn=()=>gsiOn()&&GCFG.drive!==false;
+const gdHasToken=()=>!!GD.tok&&Date.now()<GD.exp-60e3;
+(()=>{try{const s=JSON.parse(sessionStorage.getItem('sw-gd'));if(s&&s.exp>Date.now()){GD.tok=s.tok;GD.exp=s.exp}}catch(e){}})();
+/* ask Google for a Drive token; must run inside a click (browsers block the popup otherwise) */
+function gdAsk(hint){if(GD.pending)return GD.pending;GD.lastAsk=Date.now();
+  GD.pending=gsiLoad().then(()=>new Promise((ok,no)=>{
+    if(!GD.client)GD.client=google.accounts.oauth2.initTokenClient({client_id:GCFG.clientId,scope:GD_SCOPE,callback:()=>{},error_callback:()=>{}});
+    GD.client.callback=r=>{if(r&&r.access_token){GD.tok=r.access_token;GD.exp=Date.now()+(Number(r.expires_in)||3600)*1000;try{sessionStorage.setItem('sw-gd',JSON.stringify({tok:GD.tok,exp:GD.exp}))}catch(e){}ok(GD.tok)}else no(new Error((r&&r.error)||'denied'))};
+    GD.client.error_callback=e=>no(new Error((e&&e.type)||'closed'));
+    GD.client.requestAccessToken({prompt:'',...(hint?{login_hint:hint}:{})})})).finally(()=>{GD.pending=null});
+  return GD.pending}
+function gdForget(){GD.tok=null;GD.exp=0;try{sessionStorage.removeItem('sw-gd')}catch(e){}}
+async function gdFetch(url,opt={}){if(!gdHasToken())throw new Error('token');const r=await fetch(url,{...opt,headers:{...(opt.headers||{}),Authorization:'Bearer '+GD.tok}});
+  if(r.status===401){gdForget();throw new Error('token')}if(!r.ok)throw new Error('http '+r.status);return r}
+async function gdWho(){const r=await gdFetch(GD_API+'/about?fields=user(emailAddress)');const j=await r.json();return String((j.user||{}).emailAddress||'').toLowerCase()}
+async function gdFind(name){const q=encodeURIComponent(`name='${name}' and trashed=false`);const r=await gdFetch(`${GD_API}/files?spaces=appDataFolder&q=${q}&fields=files(id,modifiedTime)&orderBy=modifiedTime desc&pageSize=1`);const j=await r.json();return(j.files||[])[0]||null}
+async function gdRead(id){const r=await gdFetch(`${GD_API}/files/${id}?alt=media`);return r.text()}
+async function gdWrite(name,id,text){
+  if(id){await gdFetch(`${GD_UP}/files/${id}?uploadType=media`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:text});return id}
+  const b='swb'+Math.random().toString(36).slice(2),meta=JSON.stringify({name,parents:['appDataFolder'],mimeType:'application/json'});
+  const body=`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${text}\r\n--${b}--`;
+  const r=await gdFetch(`${GD_UP}/files?uploadType=multipart&fields=id`,{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body});return(await r.json()).id}
+const gdAgo=t=>{if(!t)return'';const s=Math.round((Date.now()-t)/1000);return s<45?'just now':s<3600?`${Math.max(1,Math.round(s/60))} min ago`:new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})};
+
 /* ---------- welcome page: the SkillWorks front door for students and staff ---------- */
 const DASH_URL=(window.SW_SITE&&SW_SITE.dash)||'https://claude.ai/artifact/URirc4Rdw7GMAYDAEvcxeL';
 const OWNER_KEY='mp-owner',GUEST_KEY='mp-guest';
@@ -4697,7 +4736,7 @@ function welcome(note){S={view:'welcome'};const m=getMe()||{name:'',email:''};
   app.innerHTML=`<header class="band wband"><div class="wrap wtop"><div class="brand"><img class="seal" src="${SEAL}" alt="${ORG} seal" width="56" height="56"><p class="org">${ORG}</p></div><button class="tab langbtn" data-act="lang" lang="${LANG==='es'?'en':'es'}">Español</button></div>
    <div class="wrap whero"><div class="wcopy"><h1>SkillWorks</h1><p class="wlede">Math and ELA practice for every NCCVT course, from Algebra 1 to Honors Calculus, ELA 1, and the SAT.</p>
      <ul class="wfacts"><li><b>${total}</b><span>lessons</span></li><li><b>${COURSES.length}</b><span>courses</span></li><li><b>New</b><span>questions every time</span></li></ul></div>
-    <section class="wcard" aria-labelledby="w-st"><h2 id="w-st">Students</h2><p>${gsiOn()?'Sign in with your school Google account, or type your name and school email.':'Sign in with your name and school email. There’s no password.'} Your progress is saved on this device until you turn it in.</p>
+    <section class="wcard" aria-labelledby="w-st"><h2 id="w-st">Students</h2><p>${gdOn()?'Sign in with your school Google account to save your progress to your own Google Drive, so it follows you to any computer. Or type your name and school email to keep it on this device.':gsiOn()?'Sign in with your school Google account, or type your name and school email. Your progress is saved on this device until you turn it in.':'Sign in with your name and school email. There’s no password. Your progress is saved on this device until you turn it in.'}</p>
      ${gsiOn()?'<div class="wg"><div id="w-gbtn" class="wgbtn"></div><p id="w-gstat" class="small muted" role="status"></p></div><p class="wor"><span>or type it in</span></p>':''}
      <form id="w-form" novalidate><label class="fld">Full Name<input id="w-n" autocomplete="name" maxlength="80" value="${mpEsc(m.name)}" required></label>
      <label class="fld">School Email<input id="w-e" type="email" autocomplete="email" inputmode="email" maxlength="120" value="${mpEsc(m.email)}" placeholder="${STUDENT_DOMAINS.length?'name@'+STUDENT_DOMAINS[0]:''}" required></label>
@@ -4712,7 +4751,7 @@ function welcome(note){S={view:'welcome'};const m=getMe()||{name:'',email:''};
      <li><h3>Build to mastery</h3><p>Your score climbs with each correct answer and the questions get harder as you go. Reach 90 for the challenge zone and 100 to master the lesson.</p></li>
      <li><h3>Turn in your progress</h3><p>Send your progress to your teacher as a file or a code. Use the same file or code to pick up where you left off on another device.</p></li></ol></section>
    </main>
-   <footer class="wfoot"><div class="wrap"><img src="${SEAL}" alt="" width="28" height="28"><p>${ORG}. SkillWorks stores progress only in this browser. Nothing is sent anywhere until you turn it in.</p></div></footer>`;
+   <footer class="wfoot"><div class="wrap"><img src="${SEAL}" alt="" width="28" height="28"><p>${ORG}. ${gdOn()?'SkillWorks saves progress in this browser and, if you sign in with Google, in a private SkillWorks folder in your own Google Drive. Nothing goes to your teacher until you turn it in.':'SkillWorks stores progress only in this browser. Nothing is sent anywhere until you turn it in.'}</p></div></footer>`;
   if(gsiOn())gsiMount();scrollTo(0,0)}
 function wClear(){STUDENT_KEYS.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});prog={};try{RECENT={}}catch(e){}}
 function wSignIn(force){const n=document.getElementById('w-n').value.trim(),e=document.getElementById('w-e').value.trim().toLowerCase(),msg=document.getElementById('w-msg'),subj=(document.querySelector('input[name="w-s"]:checked')||{}).value||'math';
@@ -4723,8 +4762,10 @@ function wSignIn(force){const n=document.getElementById('w-n').value.trim(),e=do
   if(force==='fresh')wClear();
   setMe({name:n,email:e});try{localStorage.setItem(OWNER_KEY,JSON.stringify({email:e,name:n}))}catch(x){}
   if(cobj().subject!==subj){const k=(()=>{try{return localStorage.getItem('mp-course-'+subj)}catch(x){return null}})(),c=COURSES.find(x=>x.id===k)||COURSES.find(x=>x.subject===subj||(subj==='math'&&x.subject!=='ela'));if(c)course=c.id}
-  flash=`Welcome, ${mpEsc(n.split(/\s+/)[0])}.`;S={view:'home'};home()}
-function wSignOut(){try{localStorage.removeItem(ME_KEY);sessionStorage.removeItem(GUEST_KEY)}catch(e){}welcome('<p class="wnote">You’re signed out. Your progress is still saved on this device.</p>')}
+  flash=`Welcome, ${mpEsc(n.split(/\s+/)[0])}.`;S={view:'home'};
+  if(window.__gsiUsed&&typeof cloudConnect==='function'&&gdOn()){cloudSet({on:true,email:e});cloudConnect()}
+  home()}
+async function wSignOut(){let note='<p class="wnote">You’re signed out. Your progress is still saved on this device.</p>';if(typeof cloudSignOut==='function'){const r=await cloudSignOut();if(r)note=r}try{localStorage.removeItem(ME_KEY);sessionStorage.removeItem(GUEST_KEY)}catch(e){}welcome(note)}
 document.addEventListener('submit',e=>{if(e.target.id==='w-form'){e.preventDefault();wSignIn()}});
 document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)return;const act=a.dataset.act;
   if(act==='w-guest'){try{sessionStorage.setItem(GUEST_KEY,'1')}catch(x){}S={view:'home'};home()}
@@ -4753,14 +4794,70 @@ function gsiDone(r){const st=document.getElementById('w-gstat'),c=gsiJwt(r&&r.cr
   if(!schoolEmailOK(c.email)||(GCFG.hd&&c.hd!==GCFG.hd)){if(st){st.className='warn small';st.textContent=STUDENT_DOMAINS.length?`That’s not a school account. Sign in with your account ending in @${STUDENT_DOMAINS[0]}.`:'Sign in with your school Google account.'}try{google.accounts.id.disableAutoSelect()}catch(x){}return}
   const n=document.getElementById('w-n'),e=document.getElementById('w-e');if(!n||!e)return;
   n.value=c.name||[c.given_name,c.family_name].filter(Boolean).join(' ');e.value=String(c.email).toLowerCase();
-  [n,e].forEach(x=>{x.readOnly=true;x.classList.add('wfilled')});const or=document.querySelector('.wor');if(or)or.hidden=true;
+  window.__gsiUsed=true;[n,e].forEach(x=>{x.readOnly=true;x.classList.add('wfilled')});const or=document.querySelector('.wor');if(or)or.hidden=true;
   if(st){st.className='small wgok';st.innerHTML=`${c.picture?`<img src="${mpEsc(c.picture)}" alt="" width="24" height="24" referrerpolicy="no-referrer">`:''}<span>Filled in from Google. Check your name, then select <b>Start Practicing</b>.</span> <button class="linkbtn" type="button" data-act="w-gundo">Use a different account</button>`}
   const go=document.querySelector('.wgo');if(go)go.focus()}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-act="w-gundo"]');if(!a)return;
-  ['w-n','w-e'].forEach(id=>{const x=document.getElementById(id);if(x){x.readOnly=false;x.classList.remove('wfilled');x.value=''}});
+  window.__gsiUsed=false;['w-n','w-e'].forEach(id=>{const x=document.getElementById(id);if(x){x.readOnly=false;x.classList.remove('wfilled');x.value=''}});
   const st=document.getElementById('w-gstat');if(st){st.className='small muted';st.textContent=''}const or=document.querySelector('.wor');if(or)or.hidden=false;
   try{google.accounts.id.disableAutoSelect()}catch(x){}document.getElementById('w-n').focus()});
 Object.assign(ES,{'or type it in':'o escríbelo','Use a different account':'Usar otra cuenta'});
+
+/* ---------- students: keep progress in their own Google Drive (website only) ---------- */
+const CLOUD_KEY='sw-cloud',CLOUD_FILE='skillworks-progress.json';
+const CLOUD_SYNC=[KEY,'mp-asg','mp-cold','mp-cer','mp-cer-d','mp-rsets','mp-sat','mp-rep','mp-recent'];
+const CS={status:'',msg:''};
+const cloudCfg=()=>{try{return JSON.parse(localStorage.getItem(CLOUD_KEY))||{}}catch(e){return{}}};
+const cloudSet=o=>{try{localStorage.setItem(CLOUD_KEY,JSON.stringify({...cloudCfg(),...o}))}catch(e){}};
+const cloudOn=()=>{const c=cloudCfg(),m=getMe();return gdOn()&&!!c.on&&!!m&&c.email===m.email};
+function cloudData(){const d={};CLOUD_SYNC.forEach(k=>{try{const v=localStorage.getItem(k);if(v!=null)d[k]=JSON.parse(v)}catch(e){}});return d}
+const cloudHash=d=>cyrb53(JSON.stringify(d));
+const cloudDirty=()=>cloudHash(cloudData())!==cloudCfg().hash;
+/* combine what's in Drive with what's on this device, keeping the most practice for each lesson */
+function cloudMerge(r){if(!r||typeof r!=='object')return false;const L=cloudData();let changed=false;const put=(k,v)=>{const a=JSON.stringify(v);if(a!==JSON.stringify(L[k])){try{localStorage.setItem(k,a);changed=true}catch(e){}}};
+  if(r[KEY]&&typeof r[KEY]==='object'){const p={...(L[KEY]||{})};for(const k in r[KEY]){const a=p[k],b=r[KEY][k];if(!b||typeof b!=='object')continue;if(!a||(b.n||0)>(a.n||0)||((b.n||0)===(a.n||0)&&(b.t||0)>(a.t||0)))p[k]=b}put(KEY,p)}
+  const uni=(k,id,pickNewer)=>{if(!Array.isArray(r[k]))return;const m=new Map();(L[k]||[]).forEach(x=>m.set(id(x),x));r[k].forEach(x=>{const i=id(x),cur=m.get(i);if(!cur||(pickNewer&&(x.t||0)>(cur.t||0)))m.set(i,x)});put(k,[...m.values()].sort((a,b)=>(a.t||a.added||0)-(b.t||b.added||0)))};
+  uni('mp-sat',x=>x.t);uni('mp-cold',x=>x.t);uni('mp-rep',x=>x.t||JSON.stringify(x));uni('mp-cer',x=>x.id,true);uni('mp-rsets',x=>x.i);uni('mp-asg',x=>x.i);
+  if(r['mp-cer-d']&&typeof r['mp-cer-d']==='object')put('mp-cer-d',{...r['mp-cer-d'],...(L['mp-cer-d']||{})});
+  if(r['mp-recent']&&typeof r['mp-recent']==='object'){const o={...(L['mp-recent']||{})};for(const k in r['mp-recent'])o[k]=[...new Set([...(r['mp-recent'][k]||[]),...(o[k]||[])])].slice(-60);put('mp-recent',o)}
+  try{prog=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}try{RECENT=JSON.parse(localStorage.getItem('mp-recent'))||{}}catch(e){}
+  return changed}
+function cloudStatus(s,msg){CS.status=s;CS.msg=msg||'';const el=document.getElementById('cloudchip');if(el)el.innerHTML=cloudChipInner()}
+function cloudChipInner(){const c=cloudCfg();
+  if(CS.status==='saving')return'<span class="cc cc-busy">Saving to Google Drive…</span>';
+  if(CS.status==='error')return`<span class="cc cc-warn">Couldn’t reach Google Drive. Your progress is still on this device.</span> <button class="linkbtn" data-act="cloud-go">Try Again</button>`;
+  if(CS.status==='mismatch')return`<span class="cc cc-warn">${mpEsc(CS.msg)}</span> <button class="linkbtn" data-act="cloud-go">Try Again</button>`;
+  if(!cloudOn())return'<button class="linkbtn" data-act="cloud-go">Save My Progress to Google Drive</button>';
+  if(cloudDirty())return`<span class="cc cc-warn">Not saved to Google Drive yet.</span> <button class="linkbtn" data-act="cloud-go">Save Now</button>`;
+  return`<span class="cc cc-ok">Saved to Google Drive${c.at?' '+gdAgo(c.at):''}</span>`}
+function cloudChip(){return gdOn()&&getMe()?`<span id="cloudchip" class="cloudchip">${cloudChipInner()}</span>`:''}
+/* connect (inside a click), load what's in Drive, combine, and save back */
+async function cloudConnect(){const m=getMe();if(!gdOn()||!m)return false;cloudStatus('saving');
+  try{if(!gdHasToken())await gdAsk(m.email);const who=await gdWho();
+    if(who&&who!==m.email){gdForget();cloudStatus('mismatch',`Google Drive is signed in as ${who}, but SkillWorks is signed in as ${m.email}. Choose ${m.email} when Google asks.`);return false}
+    const f=await gdFind(CLOUD_FILE);let loaded=false;
+    if(f){const j=JSON.parse(await gdRead(f.id));if(j&&j.email===m.email)loaded=cloudMerge(j.d)}
+    cloudSet({on:true,email:m.email,id:f?f.id:cloudCfg().id||''});await cloudPush(true);
+    if(loaded&&S.view==='home'){flash='Loaded your saved progress from Google Drive.';home()}else cloudStatus('ok');return true}
+  catch(e){cloudStatus(e.message==='token'||/denied|closed|popup|access/.test(e.message)?'':'error');return false}}
+let cloudBusy=false;
+async function cloudPush(force){if(!cloudOn()||!gdHasToken()||cloudBusy)return;const d=cloudData(),h=cloudHash(d);if(!force&&h===cloudCfg().hash)return;
+  cloudBusy=true;const m=getMe();
+  try{const id=await gdWrite(CLOUD_FILE,cloudCfg().id,JSON.stringify({v:1,app:'skillworks',email:m.email,name:m.name,t:Date.now(),d}));cloudSet({id,hash:h,at:Date.now()});cloudStatus('ok')}
+  catch(e){if(e.message==='http 404'){cloudSet({id:''});}cloudStatus(e.message==='token'?'':'error')}finally{cloudBusy=false}}
+/* sign-out: if everything is safely in Drive, clear this device (shared computers) */
+async function cloudSignOut(){if(!cloudOn())return'';
+  if(cloudDirty()){try{if(!gdHasToken())await gdAsk(getMe().email);await cloudPush(true)}catch(e){}}
+  if(cloudDirty())return'<p class="wnote">You’re signed out. Some progress wasn’t saved to Google Drive, so it’s still on this device.</p>';
+  wClear();CLOUD_SYNC.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});try{localStorage.removeItem(CLOUD_KEY)}catch(e){}gdForget();try{google.accounts.id.disableAutoSelect()}catch(e){}
+  return'<p class="wnote">You’re signed out. Your progress is saved in your Google Drive and was removed from this device.</p>'}
+setInterval(()=>{if(cloudOn()&&gdHasToken())cloudPush(false);else if(document.getElementById('cloudchip')&&CS.status!=='saving')cloudStatus(CS.status==='error'||CS.status==='mismatch'?CS.status:'')},15000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&cloudOn()&&gdHasToken())cloudPush(false)});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-act="cloud-go"]');if(a){cloudConnect();return}
+  /* token expired: renew it on the next lesson or menu click, at most every two minutes */
+  if(cloudOn()&&!gdHasToken()&&Date.now()-GD.lastAsk>120e3&&cloudDirty()&&e.target.closest('[data-sk],[data-act="topic"],[data-act="warm"],[data-act="home"],[data-act="cr-go"],[data-act="turnin"],[data-course],[data-subj]'))cloudConnect()},true);
+Object.assign(ES,{'Sign in with your school Google account to save your progress to your own Google Drive, so it follows you to any computer. Or type your name and school email to keep it on this device.':'Inicia sesión con tu cuenta escolar de Google para guardar tu progreso en tu propio Google Drive y usarlo en cualquier computadora. O escribe tu nombre y correo escolar para guardarlo solo en este dispositivo.','Save My Progress to Google Drive':'Guardar mi progreso en Google Drive','Saving to Google Drive…':'Guardando en Google Drive…','Not saved to Google Drive yet.':'Aún no se guardó en Google Drive.','Save Now':'Guardar ahora','Try Again':'Intentar de nuevo','Couldn’t reach Google Drive. Your progress is still on this device.':'No se pudo conectar con Google Drive. Tu progreso sigue en este dispositivo.','Loaded your saved progress from Google Drive.':'Se cargó tu progreso guardado en Google Drive.'});
+ES_RX.push([/^Saved to Google Drive(?: (.+))?$/,(m,a)=>`Guardado en Google Drive${a?' '+a.replace('just now','ahora mismo').replace(/(\d+) min ago/,'hace $1 min'):''}`]);
 
 /* ---------- SAT practice: quick sets, 35-minute modules, and a full two-module practice test ---------- */
 const TEST_KEY='mp-test',MOD_SEC=35*60,MOD_N=22;

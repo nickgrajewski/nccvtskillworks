@@ -1367,6 +1367,16 @@ a.btn{text-decoration:none}
 .wfilled{background:var(--ok-bg)!important;border-color:color-mix(in srgb,var(--ok) 45%,var(--line))!important}
 .staffme{margin-left:auto;align-self:center;color:rgba(255,255,255,.85);font-size:.9375rem}
 @media (max-width:640px){.staffme{margin-left:0;width:100%}}
+/* Google Drive save status */
+.cloudchip{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:.875rem}
+.mebar .cloudchip{flex-basis:100%;padding-top:8px;margin-top:2px;border-top:1px solid var(--line)}
+.cc-ok::before{content:"✓ ";color:var(--ok);font-weight:700}
+.cc-warn{color:var(--ink2)}
+.cc-busy{color:var(--muted)}
+.staffme .cloudchip{display:flex;margin-top:4px;font-size:.8125rem}
+.staffme .cc-ok::before{color:#9fe0bd}
+.staffme .cc-warn,.staffme .cc-busy{color:rgba(255,255,255,.85)}
+.linkbtn.onband-link{color:#fff;text-decoration:underline;text-decoration-color:rgba(255,255,255,.5)}
 
 </style>
 </head>
@@ -4553,7 +4563,7 @@ const DKEY='mp-dashboard-v1';
 function loadD(){try{const d=JSON.parse(localStorage.getItem(DKEY));if(d&&d.classes)return{alias:{},settings:{},...d}}catch(e){}return{classes:[],reports:{},alias:{},settings:{}}}
 let D=loadD();
 let storageOK=true;
-function saveD(){try{localStorage.setItem(DKEY,JSON.stringify(D));storageOK=true}catch(e){storageOK=false}}
+function saveD(){D._at=Date.now();try{localStorage.setItem(DKEY,JSON.stringify(D));storageOK=true}catch(e){storageOK=false}}
 let UI={cls:D.classes[0]?D.classes[0].id:null,tab:'progress',topic:null,sort:'name',flash:''};
 const app=document.getElementById('app');
 const ORG='New Castle County Vocational-Technical School District';
@@ -4629,7 +4639,7 @@ async function runImport(dropped){const files=dropped||[...(document.getElementB
 function render(){if(typeof staffGateOn==='function'&&staffGateOn()&&!getStaff())return staffLogin();
   const c=cls();
   let h=`<header class="band">${brandRow('Class Dashboard')}<div class="wrap tools"><button class="btn gold" data-act="import">Import Progress</button><button class="btn onband" data-act="backup">Download Backup</button><label class="btn onband file">Restore Backup<input type="file" id="restore" accept=".json"></label>${typeof staffBar==='function'?staffBar():''}</div>${modeNav()}</header>
-   <div class="wrap intro"><p>Track practice for every class. Student names and scores stay in this browser on this computer.</p>${storageOK?'':'<p class="warn">This browser isn’t saving data. Download a backup before closing this page.</p>'}${UI.flash?`<p class="flash" role="status">${UI.flash}</p>`:''}</div>`;
+   <div class="wrap intro"><p>Track practice for every class. ${typeof gdOn==='function'&&gdOn()?'Student names and scores stay in this browser, and in your own Google Drive when you save them there.':'Student names and scores stay in this browser on this computer.'}</p>${storageOK?'':'<p class="warn">This browser isn’t saving data. Download a backup before closing this page.</p>'}${UI.flash?`<p class="flash" role="status">${UI.flash}</p>`:''}</div>`;
   if(UI.mode&&UI.mode!=='classes'){app.innerHTML=h+`<main class="wrap mview">${UI.mode==='bank'?bankView():deptView()}</main>`;UI.flash='';const r2=document.getElementById('restore');if(r2)r2.addEventListener('change',restore);return}
   h+=`<main class="wrap dgrid">`;
   h+=`<aside class="clist"><h2>Classes</h2>${D.classes.map(k=>{const course=courseById(k.course),n=k.students.length,rev=aliasRev(),got=k.students.filter(s=>repFor(s.email,rev)).length;
@@ -5150,6 +5160,79 @@ function sampleEla(){const course=courseById('ela1');if(!course)return;const sk=
     D.reports[s.email]={name:s.name,email:s.email,at:now-(i%5)*864e5,p,sat:[],r:[],cr,w,ok:true,got:now}});
   D.classes.push(c)}
 
+/* ---------- Google Drive storage (website only) ----------
+   Saves one JSON file to the signed-in person's hidden SkillWorks app folder in their own Drive
+   (scope drive.appdata: SkillWorks can't see or change any of their other files). */
+const GD_SCOPE='https://www.googleapis.com/auth/drive.appdata',GD_API='https://www.googleapis.com/drive/v3',GD_UP='https://www.googleapis.com/upload/drive/v3';
+const GD={tok:null,exp:0,client:null,pending:null,lastAsk:0};
+const gdOn=()=>gsiOn()&&GCFG.drive!==false;
+const gdHasToken=()=>!!GD.tok&&Date.now()<GD.exp-60e3;
+(()=>{try{const s=JSON.parse(sessionStorage.getItem('sw-gd'));if(s&&s.exp>Date.now()){GD.tok=s.tok;GD.exp=s.exp}}catch(e){}})();
+/* ask Google for a Drive token; must run inside a click (browsers block the popup otherwise) */
+function gdAsk(hint){if(GD.pending)return GD.pending;GD.lastAsk=Date.now();
+  GD.pending=gsiLoad().then(()=>new Promise((ok,no)=>{
+    if(!GD.client)GD.client=google.accounts.oauth2.initTokenClient({client_id:GCFG.clientId,scope:GD_SCOPE,callback:()=>{},error_callback:()=>{}});
+    GD.client.callback=r=>{if(r&&r.access_token){GD.tok=r.access_token;GD.exp=Date.now()+(Number(r.expires_in)||3600)*1000;try{sessionStorage.setItem('sw-gd',JSON.stringify({tok:GD.tok,exp:GD.exp}))}catch(e){}ok(GD.tok)}else no(new Error((r&&r.error)||'denied'))};
+    GD.client.error_callback=e=>no(new Error((e&&e.type)||'closed'));
+    GD.client.requestAccessToken({prompt:'',...(hint?{login_hint:hint}:{})})})).finally(()=>{GD.pending=null});
+  return GD.pending}
+function gdForget(){GD.tok=null;GD.exp=0;try{sessionStorage.removeItem('sw-gd')}catch(e){}}
+async function gdFetch(url,opt={}){if(!gdHasToken())throw new Error('token');const r=await fetch(url,{...opt,headers:{...(opt.headers||{}),Authorization:'Bearer '+GD.tok}});
+  if(r.status===401){gdForget();throw new Error('token')}if(!r.ok)throw new Error('http '+r.status);return r}
+async function gdWho(){const r=await gdFetch(GD_API+'/about?fields=user(emailAddress)');const j=await r.json();return String((j.user||{}).emailAddress||'').toLowerCase()}
+async function gdFind(name){const q=encodeURIComponent(`name='${name}' and trashed=false`);const r=await gdFetch(`${GD_API}/files?spaces=appDataFolder&q=${q}&fields=files(id,modifiedTime)&orderBy=modifiedTime desc&pageSize=1`);const j=await r.json();return(j.files||[])[0]||null}
+async function gdRead(id){const r=await gdFetch(`${GD_API}/files/${id}?alt=media`);return r.text()}
+async function gdWrite(name,id,text){
+  if(id){await gdFetch(`${GD_UP}/files/${id}?uploadType=media`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:text});return id}
+  const b='swb'+Math.random().toString(36).slice(2),meta=JSON.stringify({name,parents:['appDataFolder'],mimeType:'application/json'});
+  const body=`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${text}\r\n--${b}--`;
+  const r=await gdFetch(`${GD_UP}/files?uploadType=multipart&fields=id`,{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body});return(await r.json()).id}
+const gdAgo=t=>{if(!t)return'';const s=Math.round((Date.now()-t)/1000);return s<45?'just now':s<3600?`${Math.max(1,Math.round(s/60))} min ago`:new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})};
+
+/* ---------- teachers: keep the dashboard in their own Google Drive (website only) ----------
+   One file holds the whole dashboard. When this computer and Drive differ, the newer one wins.
+   An empty dashboard never replaces a saved one, and the replaced copy is always kept as a backup:
+   in this browser when Drive wins, and as a backup file in Drive when this computer wins. */
+const DCLOUD_KEY='sw-dcloud',DCLOUD_FILE='skillworks-dashboard.json',DCLOUD_BACKUP='skillworks-dashboard-backup.json',DPREV_KEY='mp-dashboard-prev';
+const DC={status:'',msg:''};
+const dcCfg=()=>{try{return JSON.parse(localStorage.getItem(DCLOUD_KEY))||{}}catch(e){return{}}};
+const dcSet=o=>{try{localStorage.setItem(DCLOUD_KEY,JSON.stringify({...dcCfg(),...o}))}catch(e){}};
+const dcStaff=()=>typeof getStaff==='function'?getStaff():null;
+const dcOn=()=>{const s=dcStaff(),c=dcCfg();return gdOn()&&!!s&&!!c.on&&c.email===s.email};
+const dcText=()=>JSON.stringify(D);
+const dcDirty=()=>cyrb53(dcText())!==dcCfg().hash;
+const dcEmpty=d=>!(d.classes||[]).length&&!Object.keys(d.reports||{}).length;
+function dcInner(){
+  if(DC.status==='saving')return'<span class="cc cc-busy">Saving to Google Drive…</span>';
+  if(DC.status==='error')return'<span class="cc cc-warn">Couldn’t reach Google Drive.</span> <button class="linkbtn onband-link" data-act="dc-go">Try Again</button>';
+  if(DC.status==='mismatch')return`<span class="cc cc-warn">${mpEsc(DC.msg)}</span>`;
+  if(!dcOn())return'<button class="linkbtn onband-link" data-act="dc-go">Save Classes to Google Drive</button>';
+  if(dcDirty())return'<span class="cc cc-warn">Changes not saved to Drive yet.</span> <button class="linkbtn onband-link" data-act="dc-go">Save Now</button>';
+  const c=dcCfg();return`<span class="cc cc-ok">Saved to Google Drive${c.at?' '+gdAgo(c.at):''}</span>`}
+function dcChip(){return gdOn()&&dcStaff()?`<span id="dcchip" class="cloudchip onband">${dcInner()}</span>`:''}
+function dcStatus(s,msg){DC.status=s;DC.msg=msg||'';const el=document.getElementById('dcchip');if(el)el.innerHTML=dcInner()}
+async function dcConnect(){const st=dcStaff();if(!gdOn()||!st)return;dcStatus('saving');
+  try{if(!gdHasToken())await gdAsk(st.email);const who=await gdWho();
+    if(who&&who!==st.email){gdForget();dcStatus('mismatch',`Choose ${st.email} when Google asks.`);return}
+    const f=await gdFind(DCLOUD_FILE);dcSet({on:true,email:st.email,id:f?f.id:''});
+    if(f){const j=JSON.parse(await gdRead(f.id)),r=j&&j.d;
+      if(r&&r.classes&&!dcEmpty(r)&&(dcEmpty(D)||(r._at||0)>(D._at||0))){
+        if(!dcEmpty(D)){try{localStorage.setItem(DPREV_KEY,dcText())}catch(e){}}
+        D={alias:{},settings:{},...r};try{localStorage.setItem(DKEY,JSON.stringify(D))}catch(e){}
+        dcSet({hash:cyrb53(dcText()),at:Date.now()});UI.cls=D.classes[0]?D.classes[0].id:null;UI.flash='Loaded your classes from Google Drive.';render();return}
+      if(r&&!dcEmpty(r)&&cyrb53(JSON.stringify(r))!==cyrb53(dcText())){try{const bk=await gdFind(DCLOUD_BACKUP);await gdWrite(DCLOUD_BACKUP,bk?bk.id:'',JSON.stringify(j))}catch(e){}}}
+    if(!dcEmpty(D))await dcPush(true);else dcStatus('ok')}
+  catch(e){dcStatus(e.message==='token'||/denied|closed|popup|access/.test(e.message)?'':'error')}}
+let dcBusy=false;
+async function dcPush(force){if(!dcOn()||!gdHasToken()||dcBusy)return;const t=dcText(),h=cyrb53(t);if(!force&&h===dcCfg().hash)return;dcBusy=true;
+  try{const id=await gdWrite(DCLOUD_FILE,dcCfg().id,JSON.stringify({v:1,app:'skillworks-dashboard',email:dcStaff().email,t:Date.now(),d:D}));dcSet({id,hash:h,at:Date.now()});dcStatus('ok')}
+  catch(e){if(e.message==='http 404')dcSet({id:''});dcStatus(e.message==='token'?'':'error')}finally{dcBusy=false}}
+setInterval(()=>{if(dcOn()&&gdHasToken())dcPush(false);else if(document.getElementById('dcchip')&&DC.status!=='saving')dcStatus(DC.status==='error'||DC.status==='mismatch'?DC.status:'')},15000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&dcOn()&&gdHasToken())dcPush(false)});
+document.addEventListener('click',e=>{if(e.target.closest('[data-act="dc-go"]')){dcConnect();return}
+  /* connect on the first menu click after signing in, and renew an expired token when there are unsaved changes */
+  if(gdOn()&&dcStaff()&&!gdHasToken()&&Date.now()-GD.lastAsk>120e3&&(!dcOn()?!dcCfg().asked:dcDirty())&&e.target.closest('[data-cls],[data-tab],[data-mode],[data-act="import"],[data-act="sample"],[data-act="new"]')){dcSet({asked:1});dcConnect()}},true);
+
 /* ---------- staff sign-in for the Class Dashboard (website only) ----------
    Google sign-in with a staff email is required when the site config lists staff domains.
    This keeps students out of the dashboard and question bank in everyday use. Class data never
@@ -5157,14 +5240,14 @@ function sampleEla(){const course=courseById('ela1');if(!course)return;const sk=
 const STAFF_KEY='sw-staff',STAFF_DAYS=30;
 const staffGateOn=()=>gsiOn()&&STAFF_DOMAINS.length>0;
 function getStaff(){try{const s=JSON.parse(localStorage.getItem(STAFF_KEY));if(s&&staffEmailOK(s.email)&&Date.now()-s.t<STAFF_DAYS*864e5)return s}catch(e){}return null}
-function staffBar(){const s=staffGateOn()&&getStaff();return s?`<span class="staffme">Signed in as <b>${mpEsc(s.name||s.email)}</b></span><button class="btn onband" data-act="staff-out">Sign Out</button>`:''}
+function staffBar(){const s=staffGateOn()&&getStaff();return s?`<span class="staffme">Signed in as <b>${mpEsc(s.name||s.email)}</b>${typeof dcChip==='function'?dcChip():''}</span><button class="btn onband" data-act="staff-out">Sign Out</button>`:''}
 function staffLogin(note){const appUrl=(SITE_CFG.app)||'./';
   app.innerHTML=`<header class="band wband"><div class="wrap wtop"><div class="brand"><img class="seal" src="${SEAL}" alt="${ORG} seal" width="56" height="56"><p class="org">${ORG}</p></div></div>
    <div class="wrap whero"><div class="wcopy"><h1>Class Dashboard</h1><p class="wlede">Import student turn-ins, track mastery by standard, make assignments and reading sets, and print worksheets.</p></div>
     <section class="wcard" aria-labelledby="s-h"><h2 id="s-h">Staff Sign-In</h2><p>Sign in with your NCCVT staff Google account${STAFF_DOMAINS.length?`, ending in @${mpEsc(STAFF_DOMAINS[0])}`:''}. Student accounts can’t open the dashboard.</p>
      <div class="wg"><div id="s-gbtn" class="wgbtn"></div><p id="s-stat" class="small muted" role="status">${note||''}</p></div>
      <div class="walt"><a class="linkbtn" href="${mpEsc(appUrl)}">Students: go to SkillWorks</a></div></section></div></header>
-   <footer class="wfoot"><div class="wrap"><img src="${SEAL}" alt="" width="28" height="28"><p>${ORG}. Class data stays in this browser on this computer.</p></div></footer>`;
+   <footer class="wfoot"><div class="wrap"><img src="${SEAL}" alt="" width="28" height="28"><p>${ORG}. Class data is saved in this browser, and in your own Google Drive when you turn that on.</p></div></footer>`;
   const box=document.getElementById('s-gbtn'),st=document.getElementById('s-stat');
   gsiLoad().then(()=>{google.accounts.id.initialize({client_id:GCFG.clientId,callback:staffDone,auto_select:false,cancel_on_tap_outside:true});
     google.accounts.id.renderButton(box,{type:'standard',theme:'outline',size:'large',text:'signin_with',shape:'rectangular',logo_alignment:'left',width:Math.min(400,box.clientWidth||320)})})
@@ -5177,7 +5260,9 @@ function staffDone(r){const st=document.getElementById('s-stat'),c=gsiJwt(r&&r.c
   D.settings=D.settings||{};if(!D.settings.teacher){D.settings.teacher=name;saveD()}
   render()}
 function staffStart(){if(staffGateOn()&&!getStaff())staffLogin();else render()}
-document.addEventListener('click',e=>{const a=e.target.closest('[data-act="staff-out"]');if(!a)return;try{localStorage.removeItem(STAFF_KEY);google.accounts.id.disableAutoSelect()}catch(x){}staffLogin('You’re signed out. Your class data is still saved in this browser.')});
+document.addEventListener('click',async e=>{const a=e.target.closest('[data-act="staff-out"]');if(!a)return;let note='You’re signed out. Your class data is still saved in this browser.';
+  if(typeof dcOn==='function'&&dcOn()){if(dcDirty()){try{if(!gdHasToken())await gdAsk(getStaff().email);await dcPush(true)}catch(x){}}note=dcDirty()?'You’re signed out. Some changes weren’t saved to Google Drive, so your class data is still in this browser.':'You’re signed out. Your classes are saved in your Google Drive and are still in this browser too.'}
+  try{localStorage.removeItem(STAFF_KEY);google.accounts.id.disableAutoSelect()}catch(x){}gdForget();staffLogin(note)});
 staffStart();
 </script>
 </body>
