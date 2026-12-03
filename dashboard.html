@@ -5373,6 +5373,14 @@ async function gdFolder(props,name,parent){const f=(await gdList(gdAppQ(props,tr
   return gdCreate({name,mimeType:GD_FOLDER,appProperties:props,...(parent?{parents:[parent]}:{})})}
 async function gdShareWith(id,email){await gdFetch(`${GD_API}/files/${id}/permissions?sendNotificationEmail=false`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'user',role:'reader',emailAddress:email})})}
 
+/* find this person's own SkillWorks file of one kind, keep the newest, and move any extra copies to the trash
+   (extra copies happen when SkillWorks was opened on two computers, or in two tabs, before the first save) */
+const gdTrash=id=>gdFetch(`${GD_API}/files/${id}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})}).catch(()=>{});
+async function gdOwnOne(props,keep){const l=(await gdList(gdAppQ(props,true),'id,modifiedTime')).sort((a,b)=>Date.parse(b.modifiedTime)-Date.parse(a.modifiedTime));
+  const k=(keep&&l.find(f=>f.id===keep))||l[0];for(const f of l)if(f!==k)await gdTrash(f.id);return k?k.id:''}
+/* one tab at a time for steps that create files */
+const gdLock=(name,fn)=>navigator.locks&&navigator.locks.request?navigator.locks.request(name,fn):fn();
+
 /* ---------- teachers: keep the dashboard in their own Google Drive (website only) ----------
    One file holds the whole dashboard. When this computer and Drive differ, the newer one wins.
    An empty dashboard never replaces a saved one, and the replaced copy is always kept as a backup:
@@ -5560,17 +5568,19 @@ const PUB_KEY='sw-pub';
 const pubGet=()=>{const st=typeof getStaff==='function'?getStaff():null;try{const o=JSON.parse(localStorage.getItem(PUB_KEY))||{};return st&&o.email===st.email?o:{}}catch(e){return{}}};
 const pubSet=o=>{const st=getStaff();try{localStorage.setItem(PUB_KEY,JSON.stringify({...pubGet(),...o,email:st.email}))}catch(e){}};
 const pubData=()=>({classes:D.classes,reports:D.reports||{},alias:D.alias||{},cer:D.cer||{},rsets:D.rsets||{},settings:{teacher:(D.settings&&D.settings.teacher)||''}});
-let pubBusy=false;
+let pubBusy=false,pubTidied=false;
 async function pubPush(force){const st=typeof getStaff==='function'?getStaff():null;if(!ADMINS.length||!st||!gdOn()||!gdHasToken()||pubBusy||UI.viewAs)return;
   if(!D.classes.length&&!pubGet().id)return;
   const adm=ADMINS.filter(a=>a!==st.email),data=pubData(),h=cyrb53(JSON.stringify(data)),cur=pubGet();
   if(!force&&cur.h===h&&adm.every(a=>(cur.adm||[]).includes(a)))return;pubBusy=true;
-  try{const body=JSON.stringify({v:1,app:'skillworks-classes',email:st.email,name:st.name||'',t:Date.now(),data});let id=cur.id,shared=cur.adm||[];
+  try{await gdLock('sw-pub',async()=>{const cur=pubGet(),body=JSON.stringify({v:1,app:'skillworks-classes',email:st.email,name:st.name||'',t:Date.now(),data});let id=cur.id,shared=cur.adm||[];
+    if(!pubTidied){pubTidied=true;const own=await gdOwnOne({sw:'classes'},id);if(own!==id){id=own;shared=[]}}
     if(id){try{await gdUpdate(id,body,'application/json')}catch(e){if(/http 404/.test(e.message)){id='';shared=[]}else throw e}}
+    if(!id){id=await gdOwnOne({sw:'classes'});shared=[];if(id)await gdUpdate(id,body,'application/json')}
     if(!id){const root=(D.settings&&D.settings.ds&&D.settings.ds.root)||await gdFolder({sw:'root'},'SkillWorks');
-      id=await gdCreate({name:`SkillWorks classes (${st.name||st.email}).json`,parents:[root],mimeType:'application/json',appProperties:{sw:'classes'},description:'A view-only copy of your SkillWorks classes for the school’s SkillWorks administrators. SkillWorks updates this file for you.'},body,'application/json');shared=[]}
+      id=await gdCreate({name:`SkillWorks classes (${st.name||st.email}).json`,parents:[root],mimeType:'application/json',appProperties:{sw:'classes'},description:'A view-only copy of your SkillWorks classes for the school’s SkillWorks administrators. SkillWorks updates this file for you.'},body,'application/json')}
     shared=shared.filter(a=>adm.includes(a));for(const a of adm)if(!shared.includes(a)){try{await gdShareWith(id,a);shared.push(a)}catch(e){}}
-    pubSet({id,h,adm:shared,at:Date.now()})}
+    pubSet({id,h,adm:shared,at:Date.now()})})}
   catch(e){}finally{pubBusy=false}}
 setInterval(()=>pubPush(false),60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')pubPush(false)});
@@ -5597,7 +5607,8 @@ async function admSync(interactive){if(!amAdmin()||ADM.busy)return;const st=getS
       if(j&&j.app==='skillworks-classes'&&lc(j.email)===ow&&j.data&&Array.isArray(j.data.classes))T.push({email:ow,name:String(j.name||(j.data.settings||{}).teacher||ow).slice(0,80),t:Number(j.t)||Date.parse(f.modifiedTime),data:{alias:{},reports:{},settings:{},...j.data}})});
     await admPool(sf,6,async f=>{const j=await admLoad(f),ow=ownerOf(f);ADM.done++;admPaint();const o=j&&j.payload;
       if(o&&lc(o.email)===ow)S.push({email:ow,name:String(j.name||o.name||ow).slice(0,80),t:Number(j.t)||Date.parse(f.modifiedTime),classes:j.classes||[],p:o.p||{}})});
-    ADM.teachers=T.sort((a,b)=>a.name.localeCompare(b.name));ADM.files=S;ADM.at=Date.now();admBuild();ADM.busy=false;if(UI.mode==='admin'&&!UI.viewAs)render()}
+    const newest=l=>[...l.reduce((m,x)=>{const o=m.get(x.email);if(!o||x.t>o.t)m.set(x.email,x);return m},new Map()).values()];
+    ADM.teachers=newest(T).sort((a,b)=>a.name.localeCompare(b.name));ADM.files=newest(S);ADM.at=Date.now();admBuild();ADM.busy=false;if(UI.mode==='admin'&&!UI.viewAs)render()}
   catch(e){ADM.busy=false;ADM.status=e.message==='token'?'':'error';ADM.msg=e.message==='who'?`Choose ${st.email} when Google asks.`:e.message==='scope'?'Google didn’t grant the Drive permissions SkillWorks needs. Select Update Now and allow them.':/http 403/.test(e.message)?'Google blocked access to Drive. Check the SkillWorks permissions with IT.':'Couldn’t reach Google Drive.';admPaint()}}
 const lastOf=p=>Object.values(p||{}).reduce((a,v)=>Math.max(a,Number(v&&v[3])||0),0);
 const statsOf=p=>{const v=Object.values(p||{}).filter(x=>x&&x[1]>0);return{n:v.length,m:v.filter(x=>x[0]>=100).length,last:lastOf(p)}};

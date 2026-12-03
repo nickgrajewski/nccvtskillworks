@@ -4902,6 +4902,14 @@ async function gdFolder(props,name,parent){const f=(await gdList(gdAppQ(props,tr
   return gdCreate({name,mimeType:GD_FOLDER,appProperties:props,...(parent?{parents:[parent]}:{})})}
 async function gdShareWith(id,email){await gdFetch(`${GD_API}/files/${id}/permissions?sendNotificationEmail=false`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'user',role:'reader',emailAddress:email})})}
 
+/* find this person's own SkillWorks file of one kind, keep the newest, and move any extra copies to the trash
+   (extra copies happen when SkillWorks was opened on two computers, or in two tabs, before the first save) */
+const gdTrash=id=>gdFetch(`${GD_API}/files/${id}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})}).catch(()=>{});
+async function gdOwnOne(props,keep){const l=(await gdList(gdAppQ(props,true),'id,modifiedTime')).sort((a,b)=>Date.parse(b.modifiedTime)-Date.parse(a.modifiedTime));
+  const k=(keep&&l.find(f=>f.id===keep))||l[0];for(const f of l)if(f!==k)await gdTrash(f.id);return k?k.id:''}
+/* one tab at a time for steps that create files */
+const gdLock=(name,fn)=>navigator.locks&&navigator.locks.request?navigator.locks.request(name,fn):fn();
+
 /* ---------- welcome page: the SkillWorks front door for students and staff ---------- */
 const DASH_URL=(window.SW_SITE&&SW_SITE.dash)||'https://claude.ai/artifact/URirc4Rdw7GMAYDAEvcxeL';
 const OWNER_KEY='mp-owner',GUEST_KEY='mp-guest';
@@ -5057,7 +5065,7 @@ const sjMeta=()=>sjList().find(x=>x.fid)||{};
 function sjPayload(){const o=JSON.parse(buildPayload());return o}
 const sjHash=o=>{const{at,sig,...rest}=o;return cyrb53(JSON.stringify(rest))};
 const sjDirty=()=>sjList().length>0&&sjHash(sjPayload())!==(sjMeta().h||'');
-let sjBusy=false;
+let sjBusy=false,sjTidied=false;
 /* write the shared file, creating and sharing it as needed */
 const SF_KEY='sw-sfile';
 const sfGet=()=>{const m=getMe();try{const o=JSON.parse(localStorage.getItem(SF_KEY))||{};return m&&o.me===m.email?o:{}}catch(e){return{}}};
@@ -5069,7 +5077,9 @@ async function sjPush(force){const m=getMe(),list=sjList();if(!m||(!list.length&
   if(!force&&fresh)return;sjBusy=true;if(list.length){SJ.status='saving';sjPaint()}
   try{const body=JSON.stringify({v:1,app:'skillworks-share',email:m.email,name:m.name,t:Date.now(),classes:list.map(x=>({t:x.t,c:x.c})),payload:o});
     let fid=sjMeta().fid||sf.fid;
+    if(!sjTidied){sjTidied=true;const own=await gdLock('sw-sjpush',()=>gdOwnOne({sw:'progress'},fid));if(own&&own!==fid){fid=own;sf.adm=[];sf.tags='';list.forEach(x=>x.ok=false)}}
     if(fid){try{await gdUpdate(fid,body,'application/json',sf.tags!==tagKey?{appProperties:sjTags(list)}:null)}catch(e){if(/http 404/.test(e.message))fid='';else throw e}}
+    if(!fid)await gdLock('sw-sjpush',async()=>{fid=await gdOwnOne({sw:'progress'});if(fid){await gdUpdate(fid,body,'application/json',{appProperties:sjTags(list)});sf.adm=[];list.forEach(x=>x.ok=false)}});
     if(!fid){const folder=await gdFolder({sw:'sfolder'},'SkillWorks');
       fid=await gdCreate({name:`SkillWorks progress (${m.name}).json`,parents:[folder],mimeType:'application/json',appProperties:sjTags(list),description:'Your SkillWorks progress, shared view-only with your teachers and the school’s SkillWorks administrators. SkillWorks updates this file for you.'},body,'application/json');
       list.forEach(x=>x.ok=false);sf.adm=[]}
