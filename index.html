@@ -7335,7 +7335,18 @@ async function sjRestore(fid,list){const m=getMe();let j=null;try{j=JSON.parse(a
     list.push({t,c:String(k.c).slice(0,24),n:String(k.n||'').slice(0,80),cn:String(k.cn||'Your class').slice(0,80),co:String(k.co||''),me:m.email,ok:true,joined:Number(k.j)||Date.now(),fid});changed=true}
   for(const x of [...list]){if(leftAt(x.t,x.c)>(x.joined||0)){list.splice(list.indexOf(x),1);changed=true}}
   for(const x of Array.isArray(j.left)?j.left:[])if(x&&x.t&&x.c&&!sjLeft().some(y=>y.t===x.t&&y.c===x.c))try{const a=JSON.parse(localStorage.getItem(LEFT_KEY))||[];a.push({me:m.email,t:x.t,c:x.c,at:Number(x.at)||0});localStorage.setItem(LEFT_KEY,JSON.stringify(a.slice(-80)))}catch(e){}
-  if(changed){sjSave(list);if(S.view==='home')home()}return changed}
+  if(changed)sjSave(list);
+  /* progress: the shared file is also a backup, so a new browser picks up where the student left off (most practice wins, as with Drive saving) */
+  const pc=sjRestoreProgress(j.payload);if(changed||pc){if(S.view==='home'){if(pc)flash=LANG==='es'?'Se cargó tu progreso guardado.':'Loaded your saved progress.';home()}}return changed||pc}
+function sjRestoreProgress(o){if(!o||typeof o.p!=='object')return false;let ch=false;
+  for(const k in o.p){const v=o.p[k];if(!Array.isArray(v)||!REG[satKey(k)])continue;const id=satKey(k),cur=prog[id],n=Number(v[1])||0;if(cur&&(cur.n||0)>=n)continue;
+    const p={score:Math.max(0,Math.min(100,Number(v[0])||0)),n,c:Math.min(n,Number(v[2])||0),t:Number(v[3])||0,h:[Math.max(0,Math.min(100,Number(v[0])||0))]};
+    if(v[4]&&typeof v[4]==='object'){p.m={};p.x={};for(const mk in v[4]){const x=v[4][mk];if(!Array.isArray(x))continue;p.m[mk]=Number(x[0])||1;p.x[mk]={q:String(x[1]||''),a:String(x[2]||''),c:String(x[3]||'')}}}
+    if(Array.isArray(v[5])){p.rg=Number(v[5][0])||0;p.tm=Number(v[5][1])||0}if(cur&&cur.rv)p.rv=cur.rv;prog[id]=p;ch=true}
+  if(ch)save();
+  if(Array.isArray(o.dy)&&typeof getDays==='function'){const d=[...new Set([...getDays(),...o.dy.filter(x=>/^\d{4}-\d\d-\d\d$/.test(x))])].sort().slice(-180);try{localStorage.setItem('mp-days',JSON.stringify(d))}catch(e){}}
+  if(o.pl&&typeof o.pl==='object'&&typeof plAll==='function'){const a=plAll();let pch=false;for(const c in o.pl){const m=new Map();[...(a[c]||[]),...(Array.isArray(o.pl[c])?o.pl[c]:[])].forEach(x=>x&&x.t&&m.set(x.t,x));const l=[...m.values()].sort((x,y)=>x.t-y.t).slice(-4);if(l.length!==(a[c]||[]).length){a[c]=l;pch=true}}if(pch)try{localStorage.setItem('sw-place',JSON.stringify(a))}catch(e){}}
+  return ch}
 
 /* ---------- students: account menu (top right) and the "Your progress" status panel ---------- */
 const initials=n=>String(n||'?').trim().split(/\s+/).filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'?';
