@@ -7258,13 +7258,15 @@ const SF_KEY='sw-sfile';
 const sfGet=()=>{const m=getMe();try{const o=JSON.parse(localStorage.getItem(SF_KEY))||{};return m&&o.me===m.email?o:{}}catch(e){return{}}};
 const sfSet=o=>{const m=getMe();try{localStorage.setItem(SF_KEY,JSON.stringify({...sfGet(),...o,me:m&&m.email}))}catch(e){}};
 const sjTags=(list,prev)=>{const t={};String(prev||'').split(',').filter(k=>k.startsWith('tk')).forEach(k=>t[k]=null);t.sw='progress';list.forEach(x=>t[teacherTag(x.t)]='1');return t};
-async function sjPush(force){const m=getMe(),list=sjList();if(!m||(!list.length&&!ADMINS.length)||!gdHasToken()||sjBusy)return;const o=sjPayload(),h=sjHash(o),sf=sfGet();
+async function sjPush(force){let again=false;const m=getMe(),list=sjList();if(!m||(!list.length&&!ADMINS.length)||!gdHasToken()||sjBusy)return;const o=sjPayload(),h=sjHash(o),sf=sfGet();
   const adm=ADMINS.filter(a=>a!==m.email&&!list.some(x=>x.t===a)),tagKey=Object.keys(sjTags(list)).sort().join(',');
   const fresh=h===(sf.h||sjMeta().h||'')&&list.every(x=>x.ok)&&adm.every(a=>(sf.adm||[]).includes(a))&&sf.tags===tagKey;
   if(!force&&fresh)return;sjBusy=true;if(list.length){SJ.status='saving';sjPaint()}
-  try{const body=JSON.stringify({v:1,app:'skillworks-share',email:m.email,name:m.name,t:Date.now(),classes:list.map(x=>({t:x.t,c:x.c,j:x.joined||0})),payload:o});
+  try{const body=JSON.stringify({v:1,app:'skillworks-share',email:m.email,name:m.name,t:Date.now(),classes:list.map(x=>({t:x.t,c:x.c,j:x.joined||0,cn:x.cn||'',n:x.n||'',co:x.co||''})),left:sjLeft().slice(-40),payload:o});
     let fid=sjMeta().fid||sf.fid;
-    if(!sjTidied){sjTidied=true;const own=await gdLock('sw-sjpush',()=>gdOwnOne({sw:'progress'},fid));if(own&&own!==fid){fid=own;sf.adm=[];sf.tags='';list.forEach(x=>x.ok=false)}}
+    if(!sjTidied){sjTidied=true;const own=await gdLock('sw-sjpush',()=>gdOwnOne({sw:'progress'},fid));if(own&&own!==fid){fid=own;sf.adm=[];sf.tags='';list.forEach(x=>x.ok=false)}
+      /* first save in this browser: bring back classes joined in another browser, and drop ones left elsewhere */
+      if(fid&&await sjRestore(fid,list)){again=true;return}}
     if(fid){try{await gdUpdate(fid,body,'application/json',sf.tags!==tagKey?{appProperties:sjTags(list,sf.tags)}:null)}catch(e){if(/http 404/.test(e.message))fid='';else throw e}}
     if(!fid)await gdLock('sw-sjpush',async()=>{fid=await gdOwnOne({sw:'progress'});if(fid){await gdUpdate(fid,body,'application/json',{appProperties:sjTags(list)});sf.adm=[];list.forEach(x=>x.ok=false)}});
     if(!fid){const folder=await gdFolder({sw:'sfolder'},'SkillWorks');
@@ -7274,7 +7276,7 @@ async function sjPush(force){const m=getMe(),list=sjList();if(!m||(!list.length&
     const shared=(sf.adm||[]).filter(a=>adm.includes(a));for(const a of adm)if(!shared.includes(a)){try{await gdShareWith(fid,a);shared.push(a)}catch(e){}}
     list.forEach(x=>x.h=h);list.forEach(x=>x.at=Date.now());sjSave(list);sfSet({fid,h,adm:shared,tags:tagKey,at:Date.now()});SJ.status='';SJ.msg=''}
   catch(e){if(list.length){SJ.status='error';SJ.msg=/http 403/.test(e.message)?'Google wouldn’t let SkillWorks share your progress. Ask your teacher to check with IT.':'Couldn’t update your shared progress. It will try again.'}}
-  finally{sjBusy=false;sjPaint()}}
+  finally{sjBusy=false;sjPaint();if(again)setTimeout(()=>sjPush(true),0)}}
 async function sjConnect(){const m=getMe();if(!m||!gdOn())return false;
   try{if(!gdHasToken())await gdAsk(m.email);const who=await gdWho();if(who&&who!==m.email){gdForget();SJ.status='error';SJ.msg=`Choose ${m.email} when Google asks.`;sjPaint();return false}
     await sjPush(true);return true}catch(e){SJ.status='error';SJ.msg=e.message==='scope'?'Google didn’t grant the Drive permission SkillWorks needs. Select Try Again and allow it.':'Couldn’t connect to Google Drive. Select Try Again.';sjPaint();return false}}
@@ -7314,13 +7316,26 @@ ES_RX.push([/^My classes: (.+)$/,'Mis clases: $1']);
 if(gdOn())setTimeout(()=>{if(getMe())gsiLoad().catch(()=>{})},1200);
 
 /* leaving a class: stop sharing with that teacher (unless another class or the admin list still needs it) */
-async function sjLeave(t,c){const m=getMe();if(!m)return;const list=sjList(),gone=list.find(x=>x.t===t&&x.c===c);if(!gone)return;const rest=list.filter(x=>x!==gone);sjSave(rest);
+async function sjLeave(t,c){const m=getMe();if(!m)return;const list=sjList(),gone=list.find(x=>x.t===t&&x.c===c);if(!gone)return;const rest=list.filter(x=>x!==gone);sjLeftAdd(gone);sjSave(rest);
   const fid=gone.fid||sfGet().fid;
   if(fid&&gdHasToken()&&t!==m.email&&!rest.some(x=>x.t===t)&&!ADMINS.includes(t)){try{await gdUnshare(fid,t)}catch(e){}}
   flash=`You left ${mpEsc(gone.cn)}${gone.n?` with ${mpEsc(gone.n)}`:''}. Your teacher no longer gets your work for that class.`;sjPush(true);S={view:'home'};home()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="sj-leave"]');if(!b)return;
   if(!b.dataset.armed){b.dataset.armed='1';b.textContent=LANG==='es'?'¿Salir? Haz clic otra vez':'Leave? Click again';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=LANG==='es'?'Salir':'Leave'}},4000);return}
   sjLeave(b.dataset.t,b.dataset.c)});
+
+/* classes the student left, remembered so another browser doesn't add them back */
+const LEFT_KEY='sw-left';
+function sjLeft(){const m=getMe();try{return(JSON.parse(localStorage.getItem(LEFT_KEY))||[]).filter(x=>m&&x.me===m.email)}catch(e){return[]}}
+function sjLeftAdd(x){const m=getMe();let a=[];try{a=JSON.parse(localStorage.getItem(LEFT_KEY))||[]}catch(e){}a=a.filter(y=>!(y.me===m.email&&y.t===x.t&&y.c===x.c));a.push({me:m.email,t:x.t,c:x.c,at:Date.now()});try{localStorage.setItem(LEFT_KEY,JSON.stringify(a.slice(-80)))}catch(e){}}
+async function sjRestore(fid,list){const m=getMe();let j=null;try{j=JSON.parse(await gdRead(fid))}catch(e){return false}if(!j||String(j.email||'').toLowerCase()!==m.email)return false;
+  const left=[...sjLeft(),...(Array.isArray(j.left)?j.left:[])],leftAt=(t,c)=>Math.max(0,...left.filter(x=>x.t===t&&x.c===c).map(x=>Number(x.at)||0));
+  let changed=false;
+  for(const k of Array.isArray(j.classes)?j.classes:[]){if(!k||!k.t||!k.c)continue;const t=String(k.t).toLowerCase();if(list.some(x=>x.t===t&&x.c===k.c))continue;if(leftAt(t,k.c)>(Number(k.j)||0))continue;
+    list.push({t,c:String(k.c).slice(0,24),n:String(k.n||'').slice(0,80),cn:String(k.cn||'Your class').slice(0,80),co:String(k.co||''),me:m.email,ok:true,joined:Number(k.j)||Date.now(),fid});changed=true}
+  for(const x of [...list]){if(leftAt(x.t,x.c)>(x.joined||0)){list.splice(list.indexOf(x),1);changed=true}}
+  for(const x of Array.isArray(j.left)?j.left:[])if(x&&x.t&&x.c&&!sjLeft().some(y=>y.t===x.t&&y.c===x.c))try{const a=JSON.parse(localStorage.getItem(LEFT_KEY))||[];a.push({me:m.email,t:x.t,c:x.c,at:Number(x.at)||0});localStorage.setItem(LEFT_KEY,JSON.stringify(a.slice(-80)))}catch(e){}
+  if(changed){sjSave(list);if(S.view==='home')home()}return changed}
 
 /* ---------- students: account menu (top right) and the "Your progress" status panel ---------- */
 const initials=n=>String(n||'?').trim().split(/\s+/).filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'?';
