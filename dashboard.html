@@ -7875,7 +7875,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    and shared view-only with every student on the roster. Students who turned on automatic assignments
    find it and add the assignments meant for them. Students are listed only as short codes, not names or emails. */
 document.addEventListener('change',e=>{if(e.target.name==='as-to'){const l=document.querySelector('.tolist');if(l)l.hidden=e.target.value!=='some'}});
-const asgPayload=(c,st)=>{const co=courseById(c.course);return{v:1,app:'skillworks-assignments',t:st.email,n:st.name||'',c:c.id,cn:c.name+(c.period?` (P${c.period})`:''),at:Date.now(),
+const asgPayload=(c,st)=>{const co=courseById(c.course);return{v:1,app:'skillworks-assignments',t:st.email,n:st.name||'',c:c.id,cn:c.name+(c.period?`, Period ${c.period}`:''),co:c.course,at:Date.now(),
   as:(c.assignments||[]).map(a=>({i:a.id,t:a.title,c:a.course||(co?co.id:c.course),s:a.s,g:a.g,d:a.d||'',st:a.st||'',ty:a.ty||'',n:a.n||5,to:(a.to||[]).map(e=>cyrb53(String(e).toLowerCase()))}))}};
 let dasBusy=false;
 async function dasPush(force){const st=typeof getStaff==='function'?getStaff():null;if(!st||!gdOn()||!gdHasToken()||dasBusy||UI.viewAs)return;

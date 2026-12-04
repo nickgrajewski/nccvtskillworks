@@ -7329,8 +7329,10 @@ Object.assign(ES,{'Sign in with your school Google account. Your progress saves 
    dashboard reads it automatically. Scope drive.file: SkillWorks only touches files it created. */
 gdNeed('drive.file');
 const JOIN_KEY='sw-classes';
-const sjList=()=>{try{const a=JSON.parse(localStorage.getItem(JOIN_KEY))||[];const m=getMe();return m?a.filter(x=>x.me===m.email):[]}catch(e){return[]}};
-function sjSave(list){const m=getMe();let all=[];try{all=JSON.parse(localStorage.getItem(JOIN_KEY))||[]}catch(e){}all=all.filter(x=>!m||x.me!==m.email).concat(list);try{localStorage.setItem(JOIN_KEY,JSON.stringify(all))}catch(e){}}
+/* one entry per class (teacher + class id), however many times it was added */
+function sjDedupe(a){const m=new Map();for(const x of a){if(!x||!x.t||!x.c)continue;const k=x.me+'|'+x.t+'|'+x.c,o=m.get(k);if(!o)m.set(k,{...x});else{if(x.ok)o.ok=true;if(x.fid&&!o.fid)o.fid=x.fid;if((x.joined||0)>(o.joined||0)){o.cn=x.cn||o.cn;o.n=x.n||o.n;o.co=x.co||o.co}}}return[...m.values()]}
+const sjList=()=>{try{const a=JSON.parse(localStorage.getItem(JOIN_KEY))||[];const m=getMe();return m?sjDedupe(a.filter(x=>x.me===m.email)):[]}catch(e){return[]}};
+function sjSave(list){const m=getMe();let all=[];try{all=JSON.parse(localStorage.getItem(JOIN_KEY))||[]}catch(e){}all=sjDedupe(all.filter(x=>!m||x.me!==m.email).concat(list));try{localStorage.setItem(JOIN_KEY,JSON.stringify(all))}catch(e){}}
 const SJ={status:'',msg:''};
 /* class code: SW1. + base64url of {t: teacher email, n: teacher name, c: class id, cn: class name, co: course id} */
 function sjParse(text){const m=String(text||'').match(/SW1\.[A-Za-z0-9_-]{16,}/);if(!m)return null;
@@ -7362,7 +7364,7 @@ async function sjPush(force){let again=false;const m=getMe(),list=sjList();if(!m
       list.forEach(x=>x.ok=false);sf.adm=[]}
     for(const x of list){x.fid=fid;if(!x.ok){if(x.t!==m.email)await gdShareWith(fid,x.t);x.ok=true}}
     const shared=(sf.adm||[]).filter(a=>adm.includes(a));for(const a of adm)if(!shared.includes(a)){try{await gdShareWith(fid,a);shared.push(a)}catch(e){}}
-    list.forEach(x=>x.h=h);list.forEach(x=>x.at=Date.now());sjSave(list);sfSet({fid,h,adm:shared,tags:tagKey,at:Date.now()});SJ.status='';SJ.msg=''}
+    {const cur=sjList();for(const x of cur){const y=list.find(z=>z.t===x.t&&z.c===x.c);if(y){x.fid=fid;x.ok=y.ok;x.h=h;x.at=Date.now()}}sjSave(cur)}sfSet({fid,h,adm:shared,tags:tagKey,at:Date.now()});SJ.status='';SJ.msg=''}
   catch(e){if(list.length){SJ.status='error';SJ.msg=/http 403/.test(e.message)?'Google wouldn’t let SkillWorks share your progress. Ask your teacher to check with IT.':'Couldn’t update your shared progress. It will try again.'}}
   finally{sjBusy=false;sjPaint();if(again)setTimeout(()=>sjPush(true),0)}}
 async function sjConnect(){const m=getMe();if(!m||!gdOn())return false;
@@ -7423,7 +7425,7 @@ async function sjRestore(fid,list){const m=getMe();let j=null;try{j=JSON.parse(a
     list.push({t,c:String(k.c).slice(0,24),n:String(k.n||'').slice(0,80),cn:String(k.cn||'Your class').slice(0,80),co:String(k.co||''),me:m.email,ok:true,joined:Number(k.j)||Date.now(),fid});changed=true}
   for(const x of [...list]){if(leftAt(x.t,x.c)>(x.joined||0)){list.splice(list.indexOf(x),1);changed=true}}
   for(const x of Array.isArray(j.left)?j.left:[])if(x&&x.t&&x.c&&!sjLeft().some(y=>y.t===x.t&&y.c===x.c))try{const a=JSON.parse(localStorage.getItem(LEFT_KEY))||[];a.push({me:m.email,t:x.t,c:x.c,at:Number(x.at)||0});localStorage.setItem(LEFT_KEY,JSON.stringify(a.slice(-80)))}catch(e){}
-  if(changed)sjSave(list);
+  if(changed){const cur=sjList(),gone=new Set(cur.filter(x=>leftAt(x.t,x.c)>(x.joined||0)).map(x=>x.t+'|'+x.c));sjSave([...cur.filter(x=>!gone.has(x.t+'|'+x.c)),...list.filter(x=>!cur.some(y=>y.t===x.t&&y.c===x.c))]);list.splice(0,list.length,...sjList())}
   /* progress: the shared file is also a backup, so a new browser picks up where the student left off (most practice wins, as with Drive saving) */
   const pc=sjRestoreProgress(j.payload);if(changed||pc){if(S.view==='home'){if(pc)flash=LANG==='es'?'Se cargó tu progreso guardado.':'Loaded your saved progress.';home()}}return changed||pc}
 function sjRestoreProgress(o){if(!o||typeof o.p!=='object')return false;let ch=false;
@@ -7439,9 +7441,14 @@ function sjRestoreProgress(o){if(!o||typeof o.p!=='object')return false;let ch=f
 /* one link does it all: a class or assignment link joins the class as soon as the student is signed in */
 let sjAutoBusy=false;
 async function sjAutoJoin(){if(sjAutoBusy||!getMe())return;let code='';try{code=sessionStorage.getItem('sw-join')||''}catch(e){}const k=code&&sjParse(code);if(!k)return;
-  try{sessionStorage.removeItem('sw-join')}catch(e){}if(sjList().some(x=>x.t===k.t&&x.c===k.c))return;sjAutoBusy=true;
+  try{sessionStorage.removeItem('sw-join')}catch(e){}if(sjList().some(x=>x.t===k.t&&x.c===k.c)){if(sjRename(k)&&S.view==='home')home();return}sjAutoBusy=true;
   try{const err=await sjJoin(code);if(err)flash=err;if(S.view==='home')home()}finally{sjAutoBusy=false}}
 {const f=home;home=function(){const r=f.apply(this,arguments);setTimeout(sjAutoJoin,0);return r}}
+
+/* the teacher renamed the class or changed its period or course: show the new name */
+function sjRename(k){if(!k||!k.t||!k.c)return false;const m=getMe();if(!m)return false;let all=[];try{all=JSON.parse(localStorage.getItem(JOIN_KEY))||[]}catch(e){return false}let ch=false;const t=String(k.t).toLowerCase();
+  for(const x of all)if(x.me===m.email&&x.t===t&&x.c===k.c){if(k.cn&&x.cn!==k.cn){x.cn=String(k.cn).slice(0,80);ch=true}if(k.n&&x.n!==k.n){x.n=String(k.n).slice(0,80);ch=true}if(k.co&&x.co!==k.co){x.co=String(k.co);ch=true}}
+  if(ch){try{localStorage.setItem(JOIN_KEY,JSON.stringify(sjDedupe(all)))}catch(e){}if(typeof sjPaint==='function')sjPaint()}return ch}
 
 /* ---------- students: account menu (top right) and the "Your progress" status panel ---------- */
 const initials=n=>String(n||'?').trim().split(/\s+/).filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'?';
@@ -7551,7 +7558,7 @@ async function saSync(interactive){const m=getMe();if(!m||!gdOn()||SA.busy)retur
     const files=await gdList(gdAppQ({sw:'asg'}),'id,modifiedTime,owners(emailAddress)');const live=new Set();let list=asgList();
     for(const f of files){let j=seen[f.id]&&seen[f.id].m===f.modifiedTime?seen[f.id].j:null;
       if(!j){try{j=JSON.parse(await gdRead(f.id))}catch(e){continue}seen[f.id]={m:f.modifiedTime,j}}
-      const owner=String(((f.owners||[])[0]||{}).emailAddress||'').toLowerCase();if(!j||j.app!=='skillworks-assignments'||String(j.t).toLowerCase()!==owner)continue;
+      const owner=String(((f.owners||[])[0]||{}).emailAddress||'').toLowerCase();if(!j||j.app!=='skillworks-assignments'||String(j.t).toLowerCase()!==owner)continue;if(typeof sjRename==='function'&&j.c)sjRename({t:j.t,c:j.c,cn:j.cn,n:j.n,co:j.co});
       for(const a of j.as||[]){if(a.to&&a.to.length&&!a.to.includes(me))continue;if(!COURSES.some(c=>c.id===a.c))continue;const key=a.i;live.add(key);if(hide.includes(key))continue;
         const o={i:a.i,t:String(a.t).slice(0,80),c:a.c,s:(a.s||[]).slice(0,60),g:Number(a.g)||80,d:a.d||'',st:/^\d{4}-\d\d-\d\d$/.test(a.st||'')?a.st:'',ty:a.ty==='w'?'w':'',n:Math.max(3,Math.min(10,Number(a.n)||5)),src:'drive',tn:String(j.n||'').slice(0,60),cn:String(j.cn||'').slice(0,80),fid:f.id};
         const cur=list.find(x=>x.i===key);if(!cur){list.unshift({...o,added:Date.now()});if(asgLive(o))added++}else Object.assign(cur,o)}}
