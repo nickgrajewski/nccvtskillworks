@@ -7330,14 +7330,14 @@ Object.assign(ES,{'Sign in with your school Google account. Your progress saves 
 gdNeed('drive.file');
 const JOIN_KEY='sw-classes';
 /* one entry per class (teacher + class id), however many times it was added */
-function sjDedupe(a){const m=new Map();for(const x of a){if(!x||!x.t||!x.c)continue;const k=x.me+'|'+x.t+'|'+x.c,o=m.get(k);if(!o)m.set(k,{...x});else{if(x.ok)o.ok=true;if(x.fid&&!o.fid)o.fid=x.fid;if((x.joined||0)>(o.joined||0)){o.cn=x.cn||o.cn;o.n=x.n||o.n;o.co=x.co||o.co}}}return[...m.values()]}
+function sjDedupe(a){const m=new Map();for(const x of a){if(!x||!x.t||!x.c)continue;const k=x.me+'|'+x.t+'|'+x.c,o=m.get(k);if(!o)m.set(k,{...x});else{if(x.ok)o.ok=true;if(x.fid&&!o.fid)o.fid=x.fid;const xe=Number(x.e)||0,oe=Number(o.e)||0;if(xe>oe||(xe===oe&&(x.joined||0)>(o.joined||0))){o.cn=x.cn||o.cn;o.n=x.n||o.n;o.co=x.co||o.co;if(xe)o.e=xe}}}return[...m.values()]}
 const sjList=()=>{try{const a=JSON.parse(localStorage.getItem(JOIN_KEY))||[];const m=getMe();return m?sjDedupe(a.filter(x=>x.me===m.email)):[]}catch(e){return[]}};
 function sjSave(list){const m=getMe();let all=[];try{all=JSON.parse(localStorage.getItem(JOIN_KEY))||[]}catch(e){}all=sjDedupe(all.filter(x=>!m||x.me!==m.email).concat(list));try{localStorage.setItem(JOIN_KEY,JSON.stringify(all))}catch(e){}}
 const SJ={status:'',msg:''};
 /* class code: SW1. + base64url of {t: teacher email, n: teacher name, c: class id, cn: class name, co: course id} */
 function sjParse(text){const m=String(text||'').match(/SW1\.[A-Za-z0-9_-]{16,}/);if(!m)return null;
   try{const o=JSON.parse(new TextDecoder().decode(ub64u(m[0].slice(4))));if(!o||!staffEmailOK(o.t)||!o.c)return null;
-    return{t:String(o.t).toLowerCase(),n:String(o.n||'').slice(0,80),c:String(o.c).slice(0,24),cn:String(o.cn||'Class').slice(0,80),co:String(o.co||'')}}catch(e){return null}}
+    return{t:String(o.t).toLowerCase(),n:String(o.n||'').slice(0,80),c:String(o.c).slice(0,24),cn:String(o.cn||'Class').slice(0,80),co:String(o.co||''),e:Number(o.e)||0}}catch(e){return null}}
 const sjMeta=()=>sjList().find(x=>x.fid)||{};
 function sjPayload(){const o=JSON.parse(buildPayload());return o}
 const sjHash=o=>{const{at,sig,...rest}=o;return cyrb53(JSON.stringify(rest))};
@@ -7352,7 +7352,7 @@ async function sjPush(force){let again=false;const m=getMe(),list=sjList();if(!m
   const adm=ADMINS.filter(a=>a!==m.email&&!list.some(x=>x.t===a)),tagKey=Object.keys(sjTags(list)).sort().join(',');
   const fresh=h===(sf.h||sjMeta().h||'')&&list.every(x=>x.ok)&&adm.every(a=>(sf.adm||[]).includes(a))&&sf.tags===tagKey;
   if(!force&&fresh)return;sjBusy=true;if(list.length){SJ.status='saving';sjPaint()}
-  try{const body=JSON.stringify({v:1,app:'skillworks-share',email:m.email,name:m.name,t:Date.now(),classes:list.map(x=>({t:x.t,c:x.c,j:x.joined||0,cn:x.cn||'',n:x.n||'',co:x.co||''})),left:sjLeft().slice(-40),payload:o});
+  try{const body=JSON.stringify({v:1,app:'skillworks-share',email:m.email,name:m.name,t:Date.now(),classes:list.map(x=>({t:x.t,c:x.c,j:x.joined||0,cn:x.cn||'',n:x.n||'',co:x.co||'',e:Number(x.e)||0})),left:sjLeft().slice(-40),payload:o});
     let fid=sjMeta().fid||sf.fid;
     if(!sjTidied){sjTidied=true;const own=await gdLock('sw-sjpush',()=>gdOwnOne({sw:'progress'},fid));if(own&&own!==fid){fid=own;sf.adm=[];sf.tags='';list.forEach(x=>x.ok=false)}
       /* first save in this browser: bring back classes joined in another browser, and drop ones left elsewhere */
@@ -7421,8 +7421,8 @@ function sjLeftAdd(x){const m=getMe();let a=[];try{a=JSON.parse(localStorage.get
 async function sjRestore(fid,list){const m=getMe();let j=null;try{j=JSON.parse(await gdRead(fid))}catch(e){return false}if(!j||String(j.email||'').toLowerCase()!==m.email)return false;
   const left=[...sjLeft(),...(Array.isArray(j.left)?j.left:[])],leftAt=(t,c)=>Math.max(0,...left.filter(x=>x.t===t&&x.c===c).map(x=>Number(x.at)||0));
   let changed=false;
-  for(const k of Array.isArray(j.classes)?j.classes:[]){if(!k||!k.t||!k.c)continue;const t=String(k.t).toLowerCase();if(list.some(x=>x.t===t&&x.c===k.c))continue;if(leftAt(t,k.c)>(Number(k.j)||0))continue;
-    list.push({t,c:String(k.c).slice(0,24),n:String(k.n||'').slice(0,80),cn:String(k.cn||'Your class').slice(0,80),co:String(k.co||''),me:m.email,ok:true,joined:Number(k.j)||Date.now(),fid});changed=true}
+  for(const k of Array.isArray(j.classes)?j.classes:[]){if(!k||!k.t||!k.c)continue;const t=String(k.t).toLowerCase();{const have=list.find(x=>x.t===t&&x.c===k.c);if(have){if((Number(k.e)||0)>(Number(have.e)||0)&&sjRename({t,c:k.c,cn:k.cn,n:k.n,co:k.co,e:k.e}))changed=true;continue}}if(leftAt(t,k.c)>(Number(k.j)||0))continue;
+    list.push({t,c:String(k.c).slice(0,24),n:String(k.n||'').slice(0,80),cn:String(k.cn||'Your class').slice(0,80),co:String(k.co||''),e:Number(k.e)||0,me:m.email,ok:true,joined:Number(k.j)||Date.now(),fid});changed=true}
   for(const x of [...list]){if(leftAt(x.t,x.c)>(x.joined||0)){list.splice(list.indexOf(x),1);changed=true}}
   for(const x of Array.isArray(j.left)?j.left:[])if(x&&x.t&&x.c&&!sjLeft().some(y=>y.t===x.t&&y.c===x.c))try{const a=JSON.parse(localStorage.getItem(LEFT_KEY))||[];a.push({me:m.email,t:x.t,c:x.c,at:Number(x.at)||0});localStorage.setItem(LEFT_KEY,JSON.stringify(a.slice(-80)))}catch(e){}
   if(changed){const cur=sjList(),gone=new Set(cur.filter(x=>leftAt(x.t,x.c)>(x.joined||0)).map(x=>x.t+'|'+x.c));sjSave([...cur.filter(x=>!gone.has(x.t+'|'+x.c)),...list.filter(x=>!cur.some(y=>y.t===x.t&&y.c===x.c))]);list.splice(0,list.length,...sjList())}
@@ -7447,7 +7447,7 @@ async function sjAutoJoin(){if(sjAutoBusy||!getMe())return;let code='';try{code=
 
 /* the teacher renamed the class or changed its period or course: show the new name */
 function sjRename(k){if(!k||!k.t||!k.c)return false;const m=getMe();if(!m)return false;let all=[];try{all=JSON.parse(localStorage.getItem(JOIN_KEY))||[]}catch(e){return false}let ch=false;const t=String(k.t).toLowerCase();
-  for(const x of all)if(x.me===m.email&&x.t===t&&x.c===k.c){if(k.cn&&x.cn!==k.cn){x.cn=String(k.cn).slice(0,80);ch=true}if(k.n&&x.n!==k.n){x.n=String(k.n).slice(0,80);ch=true}if(k.co&&x.co!==k.co){x.co=String(k.co);ch=true}}
+  const e=Number(k.e)||0;for(const x of all)if(x.me===m.email&&x.t===t&&x.c===k.c&&e>=(Number(x.e)||0)){if(e>(Number(x.e)||0)){x.e=e;ch=true}if(k.cn&&x.cn!==k.cn){x.cn=String(k.cn).slice(0,80);ch=true}if(k.n&&x.n!==k.n){x.n=String(k.n).slice(0,80);ch=true}if(k.co&&x.co!==k.co){x.co=String(k.co);ch=true}}
   if(ch){try{localStorage.setItem(JOIN_KEY,JSON.stringify(sjDedupe(all)))}catch(e){}if(typeof sjPaint==='function')sjPaint()}return ch}
 
 /* ---------- students: account menu (top right) and the "Your progress" status panel ---------- */
@@ -7558,7 +7558,7 @@ async function saSync(interactive){const m=getMe();if(!m||!gdOn()||SA.busy)retur
     const files=await gdList(gdAppQ({sw:'asg'}),'id,modifiedTime,owners(emailAddress)');const live=new Set();let list=asgList();
     for(const f of files){let j=seen[f.id]&&seen[f.id].m===f.modifiedTime?seen[f.id].j:null;
       if(!j){try{j=JSON.parse(await gdRead(f.id))}catch(e){continue}seen[f.id]={m:f.modifiedTime,j}}
-      const owner=String(((f.owners||[])[0]||{}).emailAddress||'').toLowerCase();if(!j||j.app!=='skillworks-assignments'||String(j.t).toLowerCase()!==owner)continue;if(typeof sjRename==='function'&&j.c)sjRename({t:j.t,c:j.c,cn:j.cn,n:j.n,co:j.co});
+      const owner=String(((f.owners||[])[0]||{}).emailAddress||'').toLowerCase();if(!j||j.app!=='skillworks-assignments'||String(j.t).toLowerCase()!==owner)continue;if(typeof sjRename==='function'&&j.c)sjRename({t:j.t,c:j.c,cn:j.cn,n:j.n,co:j.co,e:j.e});
       for(const a of j.as||[]){if(a.to&&a.to.length&&!a.to.includes(me))continue;if(!COURSES.some(c=>c.id===a.c))continue;const key=a.i;live.add(key);if(hide.includes(key))continue;
         const o={i:a.i,t:String(a.t).slice(0,80),c:a.c,s:(a.s||[]).slice(0,60),g:Number(a.g)||80,d:a.d||'',st:/^\d{4}-\d\d-\d\d$/.test(a.st||'')?a.st:'',ty:a.ty==='w'?'w':'',n:Math.max(3,Math.min(10,Number(a.n)||5)),src:'drive',tn:String(j.n||'').slice(0,60),cn:String(j.cn||'').slice(0,80),fid:f.id};
         const cur=list.find(x=>x.i===key);if(!cur){list.unshift({...o,added:Date.now()});if(asgLive(o))added++}else Object.assign(cur,o)}}

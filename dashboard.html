@@ -7147,7 +7147,10 @@ function sample(){const first=['Ava','Liam','Sofia','Noah','Mia','Elijah','Isabe
 const dlgOrDoc=()=>document;
 /* the code also names the class, so opening an assignment link joins a student to the class too */
 const asgClassOf=a=>D.classes.find(k=>(k.assignments||[]).includes(a));
-const asgJoinOf=c=>{const st=typeof getStaff==='function'&&getStaff();if(!c||!st||UI.viewAs)return null;return{t:st.email,n:(D.settings&&D.settings.teacher)||st.name||'',c:c.id,cn:c.name+(c.period?`, Period ${c.period}`:''),co:c.course}};
+/* what students see about a class: teacher name, class name and period, course, and when it was last edited (e) so an old link can't undo a newer name */
+function teacherName(st){return((D.settings&&D.settings.teacher)||(st&&st.name)||'').trim()}
+function clsInfo(c,st){if(!c.ed){c.ed=Date.now();if(typeof saveD==='function')setTimeout(saveD,0)}return{t:st.email,n:teacherName(st),c:c.id,cn:c.name+(c.period?`, Period ${c.period}`:''),co:c.course,e:c.ed}}
+const asgJoinOf=c=>{const st=typeof getStaff==='function'&&getStaff();if(!c||!st||UI.viewAs)return null;return clsInfo(c,st)};
 const asgCode=(a,course)=>{const k=asgJoinOf(asgClassOf(a));return'AS1.'+b64u(new TextEncoder().encode(JSON.stringify({i:a.id,t:a.title,c:a.course||course.id,s:a.s,g:a.g,d:a.d||'',...(a.st?{st:a.st}:{}),...(a.ty?{ty:a.ty,n:a.n||5}:{}),...(k?{k}:{})})))};
 const WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const fdue=s=>{const d=dt(s);return`${WD[d.getDay()]}, ${MON[d.getMonth()]} ${d.getDate()}`};
@@ -7204,8 +7207,8 @@ document.addEventListener('click',async e=>{
   else if(a==='import')importDialog();
   else if(a==='imp-go')runImport();
   else if(a==='c-save'){const n=document.getElementById('c-n').value.trim(),co=document.getElementById('c-c').value,p=document.getElementById('c-p').value.trim();if(!n){document.getElementById('c-w').textContent='Give the class a name.';return}
-    if(t.dataset.id){const k=D.classes.find(x=>x.id===t.dataset.id);Object.assign(k,{name:n,course:co,period:p})}else{const k={id:uid(),name:n,course:co,period:p,students:[]};D.classes.push(k);UI.cls=k.id;UI.tab='roster'}
-    UI.topic=null;saveD();dlg.close();render()}
+    if(t.dataset.id){const k=D.classes.find(x=>x.id===t.dataset.id);const was=k.name+'|'+k.course+'|'+k.period;Object.assign(k,{name:n,course:co,period:p});if(was!==n+'|'+co+'|'+p)k.ed=Date.now()}else{const k={id:uid(),name:n,course:co,period:p,students:[],ed:Date.now()};D.classes.push(k);UI.cls=k.id;UI.tab='roster'}
+    UI.topic=null;saveD();dlg.close();render();if(t.dataset.id&&typeof dasPush==='function')dasPush(true)}
   else if(a==='del'){if(t.dataset.armed){D.classes=D.classes.filter(x=>x.id!==c.id);UI.cls=D.classes[0]?D.classes[0].id:null;UI.topic=null;UI.flash=`Deleted ${mpEsc(c.name)}. Student turn-ins are kept in case they’re on another class list.`;saveD();render()}else{t.dataset.armed='1';t.textContent='Click Again to Delete';setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent='Delete Class'}},4000)}}
   else if(a==='r-prev')preview(document.getElementById('r-t').value);
   else if(a==='r-add'){const fresh=UI.pending||[];c.students.push(...fresh);UI.pending=null;UI.flash=`Added ${fresh.length} student${fresh.length===1?'':'s'} to ${mpEsc(c.name)}.`;saveD();render()}
@@ -7454,7 +7457,7 @@ document.addEventListener('click',async e=>{const m=e.target.closest('[data-mode
   else if(a==='pr-dl')prDownload();
   else if(a==='rp-ok'){D.dismissed=D.dismissed||{};D.dismissed[t.dataset.id]=Date.now();saveD();render()}
   else if(a==='rp-open'){const s=REG[t.dataset.sid];if(!s)return;bkState();Object.assign(UI.bk,{course:s.course.id,topic:s.topic.id,skill:s.id,sub:'preview',q:null});UI.mode='bank';render();window.scrollTo(0,0)}
-  else if(a==='dp-me'){D.settings=D.settings||{};D.settings.teacher=document.getElementById('dp-me').value.trim().slice(0,60);saveD();UI.flash='Saved your name. It’s included in your next backup.';render()}
+  else if(a==='dp-me'){D.settings=D.settings||{};D.settings.teacher=document.getElementById('dp-me').value.trim().slice(0,60);saveD();UI.flash='Saved your name. Students see it next to your classes.';render();if(typeof dasPush==='function')dasPush(true);if(typeof coPush==='function')coPush(true)}
   else if(a==='dp-rm'){DEPT=DEPT.filter(x=>x.id!==t.dataset.id);saveDept();render()}
 });
 document.addEventListener('change',e=>{const id=e.target.id;
@@ -7713,7 +7716,7 @@ gdNeed('drive.file');gdNeed('drive.readonly');
 const DS={status:'',msg:'',busy:false};
 const dsSet=()=>{D.settings=D.settings||{};D.settings.ds=D.settings.ds||{seen:{},folders:{},docs:{},at:0};return D.settings.ds};
 const dsReady=()=>gdOn()&&!!(typeof getStaff==='function'&&getStaff());
-function dsCode(c){const s=getStaff();const o={t:s.email,n:(D.settings&&D.settings.teacher)||s.name||'',c:c.id,cn:c.name+(c.period?`, Period ${c.period}`:''),co:c.course};return'SW1.'+b64u(new TextEncoder().encode(JSON.stringify(o)))}
+function dsCode(c){const s=getStaff();const o=clsInfo(c,s);return'SW1.'+b64u(new TextEncoder().encode(JSON.stringify(o)))}
 function dsLine(c){if(!dsReady())return'';const ds=dsSet(),f=ds.folders[c.id];
   const st=DS.busy?'<span class="cc cc-busy">Checking Drive for student work…</span>':DS.status==='error'?`<span class="cc cc-warn">${mpEsc(DS.msg)}</span>`:ds.at?`<span class="cc cc-ok">Student work updated ${gdAgo(ds.at)}</span>`:'<span class="cc">Student work hasn’t been checked yet.</span>';
   return`<div class="dsline">${st}<button class="linkbtn" data-act="ds-sync">Update Now</button><button class="linkbtn" data-act="ds-invite">Invite Students</button>${f?`<a class="linkbtn" href="https://drive.google.com/drive/folders/${encodeURIComponent(f)}" target="_blank" rel="noopener">Open Class Folder in Drive</a>`:''}</div>`}
@@ -7875,21 +7878,22 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    and shared view-only with every student on the roster. Students who turned on automatic assignments
    find it and add the assignments meant for them. Students are listed only as short codes, not names or emails. */
 document.addEventListener('change',e=>{if(e.target.name==='as-to'){const l=document.querySelector('.tolist');if(l)l.hidden=e.target.value!=='some'}});
-const asgPayload=(c,st)=>{const co=courseById(c.course);return{v:1,app:'skillworks-assignments',t:st.email,n:st.name||'',c:c.id,cn:c.name+(c.period?`, Period ${c.period}`:''),co:c.course,at:Date.now(),
+const asgPayload=(c,st)=>{const co=courseById(c.course);return{v:1,app:'skillworks-assignments',...clsInfo(c,st),at:Date.now(),
   as:(c.assignments||[]).map(a=>({i:a.id,t:a.title,c:a.course||(co?co.id:c.course),s:a.s,g:a.g,d:a.d||'',st:a.st||'',ty:a.ty||'',n:a.n||5,to:(a.to||[]).map(e=>cyrb53(String(e).toLowerCase()))}))}};
 let dasBusy=false;
 async function dasPush(force){const st=typeof getStaff==='function'?getStaff():null;if(!st||!gdOn()||!gdHasToken()||dasBusy||UI.viewAs)return;
   const ds=D.settings.ds=D.settings.ds||{};ds.asg=ds.asg||{};dasBusy=true;
-  try{for(const c of D.classes){if(!(c.assignments||[]).length&&!ds.asg[c.id])continue;const rec=ds.asg[c.id]||{},data=asgPayload(c,st),h=cyrb53(JSON.stringify({...data,at:0}));
+  try{for(const c of D.classes){if(!(c.assignments||[]).length&&!c.students.length&&!ds.asg[c.id])continue;const rec=ds.asg[c.id]||{},data=asgPayload(c,st),h=cyrb53(JSON.stringify({...data,at:0}));
       const emails=[...new Set(c.students.map(s=>String(s.email).toLowerCase()).filter(e=>e&&e!==st.email))],shared=rec.shared||[];
       if(!force&&rec.h===h&&emails.every(e=>shared.includes(e)))continue;
       const body=JSON.stringify(data);let id=rec.id;
-      if(id){try{await gdUpdate(id,body,'application/json')}catch(e){if(/http 404/.test(e.message)){id='';rec.shared=[]}else throw e}}
+      const nm=`SkillWorks assignments (${c.name}).json`;
+      if(id){try{await gdUpdate(id,body,'application/json',rec.nm!==nm?{name:nm}:null)}catch(e){if(/http 404/.test(e.message)){id='';rec.shared=[]}else throw e}}
       if(!id){const root=ds.root||await gdFolder({sw:'root'},'SkillWorks');ds.root=root;
-        id=await gdCreate({name:`SkillWorks assignments (${c.name}).json`,parents:[root],mimeType:'application/json',appProperties:{sw:'asg',cls:c.id},description:'Assignments for this class. Students on the class list can view it; SkillWorks updates it for you.'},body,'application/json');rec.shared=[]}
+        id=await gdCreate({name:nm,parents:[root],mimeType:'application/json',appProperties:{sw:'asg',cls:c.id},description:'Assignments for this class. Students on the class list can view it; SkillWorks updates it for you.'},body,'application/json');rec.shared=[]}
       const sh=(rec.shared||[]).filter(e=>emails.includes(e));
       for(const e of emails)if(!sh.includes(e)){try{await gdShareWith(id,e);sh.push(e)}catch(err){}}
-      ds.asg[c.id]={id,h,shared:sh,at:Date.now()};saveD()}}
+      ds.asg[c.id]={id,h,nm,shared:sh,at:Date.now()};saveD()}}
   catch(e){}finally{dasBusy=false}}
 setInterval(()=>dasPush(false),60000);
 
@@ -8398,19 +8402,19 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="c-sav
   const bad=list.filter(x=>!staffEmailOK(x));if(bad.length){e.stopImmediatePropagation();document.getElementById('c-w').textContent=`These aren’t staff school emails: ${bad.join(', ')}.`;return}
   const id=b.dataset.id,before=D.classes.map(k=>k.id);setTimeout(()=>{const k=id?D.classes.find(x=>x.id===id):D.classes.find(x=>!before.includes(x.id));if(!k)return;k.co=list.slice(0,6);saveD();coPush(true)},0)},true);
 const coPayload=(c,st)=>{const rev=aliasRev(),reports={};c.students.forEach(s=>{const r=repFor(s.email,rev);if(r)reports[s.email]={...r,w:[],cr:(r.cr||[]).slice(-10)}});
-  return{v:1,app:'skillworks-cotaught',t:st.email,n:st.name||st.email,at:Date.now(),co:c.co,c:{id:c.id,name:c.name,course:c.course,period:c.period||'',students:c.students,assignments:c.assignments||[]},reports}};
+  return{v:1,app:'skillworks-cotaught',t:st.email,n:teacherName(st)||st.email,at:Date.now(),co:c.co,c:{id:c.id,name:c.name,course:c.course,period:c.period||'',students:c.students,assignments:c.assignments||[]},reports}};
 let coBusy=false;
 async function coPush(force){const st=typeof getStaff==='function'?getStaff():null;if(!st||!gdOn()||!gdHasToken()||coBusy||UI.viewAs)return;const ds=D.settings.ds=D.settings.ds||{};ds.co=ds.co||{};coBusy=true;
   try{for(const c of D.classes){const rec=ds.co[c.id];if(!(c.co||[]).length&&!rec)continue;
       if(!(c.co||[]).length){try{await gdTrash(rec.id)}catch(e){}delete ds.co[c.id];saveD();continue}
       const data=coPayload(c,st),h=cyrb53(JSON.stringify({...data,at:0}));if(!force&&rec&&rec.h===h&&c.co.every(x=>(rec.shared||[]).includes(x)))continue;
-      let id=rec&&rec.id;const body=JSON.stringify(data);
-      if(id){try{await gdUpdate(id,body,'application/json')}catch(err){if(/http 404/.test(err.message))id='';else throw err}}
-      if(!id){const root=ds.root||await gdFolder({sw:'root'},'SkillWorks');ds.root=root;id=await gdCreate({name:`SkillWorks co-taught class (${c.name}).json`,parents:[root],mimeType:'application/json',appProperties:{sw:'cot',cls:c.id},description:'A view-only copy of this class for its co-teachers. SkillWorks updates it.'},body,'application/json')}
+      let id=rec&&rec.id;const body=JSON.stringify(data),nm=`SkillWorks co-taught class (${c.name}).json`;
+      if(id){try{await gdUpdate(id,body,'application/json',rec.nm!==nm?{name:nm}:null)}catch(err){if(/http 404/.test(err.message))id='';else throw err}}
+      if(!id){const root=ds.root||await gdFolder({sw:'root'},'SkillWorks');ds.root=root;id=await gdCreate({name:nm,parents:[root],mimeType:'application/json',appProperties:{sw:'cot',cls:c.id},description:'A view-only copy of this class for its co-teachers. SkillWorks updates it.'},body,'application/json')}
       const had=(rec&&rec.id===id?rec.shared:[])||[],sh=had.filter(x=>c.co.includes(x));
       for(const x of had)if(!c.co.includes(x)){try{await gdUnshare(id,x)}catch(err){}}
       for(const x of c.co)if(!sh.includes(x)){try{await gdShareWith(id,x);sh.push(x)}catch(err){}}
-      ds.co[c.id]={id,h,shared:sh,at:Date.now()};saveD()}}
+      ds.co[c.id]={id,h,nm,shared:sh,at:Date.now()};saveD()}}
   catch(e){}finally{coBusy=false}}
 setInterval(()=>coPush(false),60000);
 /* the co-teacher's side: classes shared with me */
