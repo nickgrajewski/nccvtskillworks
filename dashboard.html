@@ -1659,6 +1659,42 @@ select,input,textarea{max-width:100%}
 }
 /* phones and tablets: 16px form text so iPhones and iPads don't zoom in when a field is tapped */
 @media (pointer:coarse){input:not([type=checkbox]):not([type=radio]):not(.mxin),select,textarea{font-size:max(16px,1em)}}
+/* ---------- students: Today list and weekly goal ---------- */
+.today{margin:24px 0 0;padding:20px 22px;border-radius:var(--r-lg);background:var(--card);border:1.5px solid var(--line)}
+.tdh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px 24px}.tdh h2{margin:0;font:800 1.5rem/1.1 var(--display)}.tdh p{margin:4px 0 0}
+.goal{display:flex;align-items:center;gap:12px}.goal p{margin:0}.goal .gl{font-size:.95rem}
+.gd{display:flex;gap:4px;margin:4px 0!important}.gd span{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:.7rem;font-weight:700;color:var(--muted);background:var(--wash,var(--rule))}
+.gd span.on{background:var(--blue);color:#fff}.gd span.now{outline:2px solid var(--ink);outline-offset:1px}
+.gs select{font-size:.85rem;padding:2px 6px}
+.tdl{list-style:none;margin:16px 0 0;padding:0;counter-reset:td}
+.tdl li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0 12px 40px;border-top:1px solid var(--rule);position:relative;counter-increment:td}
+.tdl li::before{content:counter(td);position:absolute;left:0;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--blue-tint);color:var(--ink)}
+.tdl li:first-child::before{background:var(--blue);color:#fff}
+.tdl li>div{display:flex;flex-direction:column;gap:2px;min-width:0}.tdl .lt{color:var(--bad);font-weight:700}
+.today>.act{margin-top:14px}
+@media (max-width:520px){.today{padding:16px}.goal svg{width:52px;height:52px}}
+/* ---------- teachers: quiet status line, since your last visit, class dropdown ---------- */
+.qstat{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:10px 0 0;font-size:.85rem;color:var(--muted)}
+.since{margin:14px 0 0;padding:14px 18px;border-left:5px solid var(--blue);border-radius:var(--r-lg);background:var(--blue-tint)}
+.since .sh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}.since h3{margin:0;font-size:1.05rem}.since .sh .linkbtn{margin-left:auto}
+.since ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}.since li{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
+.since li .linkbtn{font-weight:800}.since li.w .linkbtn{color:var(--bad)}
+.cpick{display:none}.cpick select{width:100%}
+@media (max-width:820px){
+ .clist .cpick{display:block;margin:6px 0 8px}.clist .cpick+.cbtn,.clist .cpick~.cbtn:not(.co){display:none}
+ .clist{display:block}.clist>.btn{width:auto}
+}
+/* ---------- teachers: roster setup and board view ---------- */
+.sutab input:not([type=checkbox]),.sutab select{width:100%;min-width:8rem}
+body.boardmode .band,body.boardmode .intro,body.boardmode .clist,body.boardmode .dmain>*:not(#lvbody):not(.bdwrap),body.boardmode .skip{display:none!important}
+body.boardmode .dgrid{display:block}
+.board{max-width:1100px;margin:0 auto;padding:clamp(16px,4vw,48px) 0}
+.bd-h{display:flex;justify-content:space-between;align-items:center;gap:16px}.bd-h h2{margin:0;font:800 clamp(2rem,5vw,3.4rem)/1.05 var(--display)}
+.bd-figs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:28px 0}.bd-figs div{display:flex;flex-direction:column;font-size:clamp(1rem,2vw,1.4rem);color:var(--ink2)}
+.bd-figs b{font:800 clamp(3rem,9vw,6.5rem)/1 var(--display);color:var(--ink)}
+.bd-a{margin:20px 0}.bd-a p{margin:0 0 8px;font-size:clamp(1.1rem,2.2vw,1.6rem)}
+.bd-bar{height:clamp(18px,3vw,30px);border-radius:999px;background:var(--line);overflow:hidden}.bd-bar span{display:block;height:100%;background:var(--blue)}
+.bd-n{font-size:clamp(1rem,1.8vw,1.3rem);color:var(--ink2)}.bd-foot{margin-top:32px;font-size:clamp(1rem,1.8vw,1.3rem);color:var(--muted)}
 
 </style>
 </head>
@@ -7109,17 +7145,20 @@ function sample(){const first=['Ava','Liam','Sofia','Noah','Mia','Elijah','Isabe
 
 /* ---------- assignments ---------- */
 const dlgOrDoc=()=>document;
-const asgCode=(a,course)=>'AS1.'+b64u(new TextEncoder().encode(JSON.stringify({i:a.id,t:a.title,c:a.course||course.id,s:a.s,g:a.g,d:a.d||'',...(a.st?{st:a.st}:{}),...(a.ty?{ty:a.ty,n:a.n||5}:{})})));
+/* the code also names the class, so opening an assignment link joins a student to the class too */
+const asgClassOf=a=>D.classes.find(k=>(k.assignments||[]).includes(a));
+const asgJoinOf=c=>{const st=typeof getStaff==='function'&&getStaff();if(!c||!st||UI.viewAs)return null;return{t:st.email,n:(D.settings&&D.settings.teacher)||st.name||'',c:c.id,cn:c.name+(c.period?`, Period ${c.period}`:''),co:c.course}};
+const asgCode=(a,course)=>{const k=asgJoinOf(asgClassOf(a));return'AS1.'+b64u(new TextEncoder().encode(JSON.stringify({i:a.id,t:a.title,c:a.course||course.id,s:a.s,g:a.g,d:a.d||'',...(a.st?{st:a.st}:{}),...(a.ty?{ty:a.ty,n:a.n||5}:{}),...(k?{k}:{})})))};
 const WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const fdue=s=>{const d=dt(s);return`${WD[d.getDay()]}, ${MON[d.getMonth()]} ${d.getDate()}`};
 function asgView(c,course){c.assignments=c.assignments||[];const rev=aliasRev(),cur=currentTopicId(course),ct=course.topics.find(t=>t.id===cur),url=appUrlOf();
-  let h=`<div class="panel"><h3>New Assignment</h3><p class="muted">Choose lessons, a goal score, a due date, and who it’s for. Students who turned on automatic assignments see it in SkillWorks within a few minutes. You also get a link to post in Schoology for everyone else.</p>
+  let h=`<div class="panel"><h3>New Assignment</h3><p class="muted">Choose lessons, a goal score, a due date, and who it’s for. Students who turned on automatic assignments see it in SkillWorks within a few minutes. You also get a link to post in Schoology: it adds the assignment and joins students to this class in one step.</p>
    <div class="agrid"><label class="fld">Title<input id="as-t" maxlength="80" value="${mpEsc(ct?ct.short+' Practice':'Practice')}"></label><label class="fld">Goal Score<select id="as-g">${[60,70,80,90,100].map(v=>`<option value="${v}" ${v===80?'selected':''}>${v}${v===100?' (mastery)':''}</option>`).join('')}</select></label><label class="fld">Due Date (Optional)<input id="as-d" type="date"></label><label class="fld">Show to Students On (Optional)<input id="as-st" type="date"></label></div>
    <fieldset class="lessons astype"><legend>Type</legend><label class="chk"><input type="radio" name="as-ty" value="" checked> <span><b>Practice to a goal</b>: students practice each lesson until they reach the goal score.</span></label><label class="chk"><input type="radio" name="as-ty" value="w"> <span><b>Daily warm-up</b>: each school day from the start date to the due date, students get a short new set of questions from these lessons.</span></label>
     <label class="fld wun" hidden>Questions Each Day<select id="as-n">${[3,4,5,6,8,10].map(v=>`<option value="${v}" ${v===5?'selected':''}>${v}</option>`).join('')}</select></label></fieldset>
    <fieldset class="lessons"><legend>Lessons</legend>${course.topics.map(t=>`<div class="lt"><p class="ltn"><b>${mpEsc(t.name)}</b> <button class="linkbtn small" data-act="as-all" data-t="${mpEsc(t.id)}">Select All</button></p>${t.skills.map(k=>`<label class="chk"><input type="checkbox" value="${k[0]}" data-t="${mpEsc(t.id)}" ${t.id===cur?'checked':''}> <span><b>${k[1]}</b> ${mpEsc(k[2])}</span></label>`).join('')}</div>`).join('')}</fieldset>
    <fieldset class="lessons assignto"><legend>Assign To</legend><label class="chk"><input type="radio" name="as-to" value="all" checked> <span><b>Whole class</b> (${c.students.length} student${c.students.length===1?'':'s'})</span></label><label class="chk"><input type="radio" name="as-to" value="some"> <span><b>Selected students</b></span></label>
-    <div class="tolist" hidden>${c.students.length?c.students.map(s=>`<label class="chk"><input type="checkbox" class="as-stu" value="${mpEsc(s.email)}"> <span>${mpEsc(s.name)}</span></label>`).join(''):'<p class="small muted">Add students on the Class List tab first.</p>'}</div></fieldset>
+    <div class="tolist" hidden>${c.students.length?c.students.map(s=>`<label class="chk"><input type="checkbox" class="as-stu" value="${mpEsc(s.email)}"> <span>${mpEsc(s.name)}</span></label>`).join(''):'<p class="small muted">Add students on the Class List tab first.</p>'}</div></fieldset>${typeof alsoClassesHTML==='function'?alsoClassesHTML(c):''}
    <p id="as-w" class="warn" role="alert"></p><div class="act"><button class="btn" data-act="as-create">Create Assignment</button></div></div>`;
   if(!window.SW_SITE)h+=`<details class="key"><summary>Optional: One-Click Student Links</summary><p class="small muted">If students open SkillWorks from a web address, paste it here and each assignment also gets a link that adds the assignment automatically. If students open an uploaded file, use the code instead.</p><div class="row"><input id="set-url" class="grow" placeholder="https://…" value="${mpEsc(url)}"><button class="btn small ghost" data-act="set-url">Save Link</button></div></details>`;
   if(!c.assignments.length)return h+`<p class="muted">No assignments yet for this class.</p>`;
@@ -7127,7 +7166,7 @@ function asgView(c,course){c.assignments=c.assignments||[];const rev=aliasRev(),
     const tos=a.to&&a.to.length?a.to:null,rows=c.students.filter(s=>!tos||tos.includes(s.email)).map(s=>{const r=repFor(s.email,rev),p=r?r.p:{},done=ids.filter(id=>p[id]&&p[id][0]>=a.g).length;return{s,r,p,done}}).sort((x,y)=>y.done-x.done||x.s.name.localeCompare(y.s.name));
     const notDone=rows.filter(x=>x.done<ids.length).sort((x,y)=>x.s.name.localeCompare(y.s.name));
     const all=rows.filter(x=>x.done===ids.length).length,none=rows.filter(x=>!x.r).length,late=a.d&&dt(a.d)<new Date(new Date().setHours(0,0,0,0));
-    h+=`<section class="panel asgp"><div class="chead"><div><h3>${mpEsc(a.title)}</h3><p class="muted small">Goal: ${a.g} or higher on ${ids.length} lesson${ids.length===1?'':'s'}.${a.d?` Due ${fdue(a.d)}${late?' (past due)':''}.`:''}${a.st&&dt(a.st)>new Date()?` <b class="sched">Scheduled: students see it starting ${fdue(a.st)}.</b>`:''} ${tos?`For ${tos.length} selected student${tos.length===1?'':'s'}.`:'For the whole class.'}</p></div><button class="linkbtn danger" data-act="as-del" data-id="${a.id}">Delete</button></div>
+    h+=`<section class="panel asgp"><div class="chead"><div><h3>${mpEsc(a.title)}</h3><p class="muted small">Goal: ${a.g} or higher on ${ids.length} lesson${ids.length===1?'':'s'}.${a.d?` Due ${fdue(a.d)}${late?' (past due)':''}.`:''}${a.st&&dt(a.st)>new Date()?` <b class="sched">Scheduled: students see it starting ${fdue(a.st)}.</b>`:''} ${tos?`For ${tos.length} selected student${tos.length===1?'':'s'}.`:'For the whole class.'}</p></div><span class="row"><button class="linkbtn" data-act="as-copyto" data-id="${a.id}">Copy to Another Class</button><button class="linkbtn danger" data-act="as-del" data-id="${a.id}">Delete</button></span></div>
      <div class="cards three"><div><b>${all} of ${rows.length}</b>Students finished</div><div><b>${rows.filter(x=>x.done>0&&x.done<ids.length).length}</b>Partway there</div><div><b>${none}</b>No turn-in yet</div></div>
      ${notDone.length&&rows.length?`<div class="notdone"><p><b>Not finished${late?' (past due)':''}:</b> ${notDone.map(x=>mpEsc(x.s.name)).join(', ')}</p><textarea id="nd-${a.id}" class="hiddenbox" readonly tabindex="-1" aria-hidden="true">${mpEsc(notDone.map(x=>x.s.email).join(', '))}</textarea><button class="btn small ghost" data-act="as-copy" data-box="nd-${a.id}" data-label="Copy Their Emails">Copy Their Emails</button></div>`:rows.length?'<p class="notdone ok"><b>Everyone has finished.</b></p>':''}
      <div class="codebox"><label class="fld">Assignment Code (for students who don’t get it automatically)<textarea id="code-${a.id}" rows="2" readonly>${code}</textarea></label><div class="row"><button class="btn small" data-act="as-copy" data-box="code-${a.id}" data-label="Copy Code">Copy Code</button>${link?`<textarea id="link-${a.id}" class="hiddenbox" readonly tabindex="-1" aria-hidden="true">${mpEsc(link)}</textarea><button class="btn small ghost" data-act="as-copy" data-box="link-${a.id}" data-label="Copy Link">Copy Link</button>`:''}</div></div>
@@ -7185,8 +7224,8 @@ document.addEventListener('click',async e=>{
     const st=(document.getElementById('as-st')||{}).value||'',ty=(document.querySelector('input[name="as-ty"]:checked')||{}).value||'',n=Number((document.getElementById('as-n')||{}).value)||5;
     if(st&&d&&st>d){document.getElementById('as-w').textContent='The start date is after the due date.';return}
     const today0=new Date(),tdy=`${today0.getFullYear()}-${String(today0.getMonth()+1).padStart(2,'0')}-${String(today0.getDate()).padStart(2,'0')}`,d2=ty==='w'&&!d?(st||tdy):d;
-    c.assignments=c.assignments||[];c.assignments.unshift({id:uid(),title:ti.slice(0,80),s:sk.slice(0,60),g,d:d2,to,created:Date.now(),course:viewCourse(c).id,...(st?{st}:{}),...(ty==='w'?{ty:'w',n}:{})});
-    UI.flash=`Created “${mpEsc(ti)}”${to.length?` for ${to.length} student${to.length===1?'':'s'}`:''}.${st&&st>tdy?` Students will see it starting ${fdue(st)}.`:' Students with automatic assignments turned on will see it shortly.'} Post the link below in Schoology for everyone else.`;saveD();render();if(typeof dasPush==='function')dasPush(true)}
+    c.assignments=c.assignments||[];c.assignments.unshift({id:uid(),title:ti.slice(0,80),s:sk.slice(0,60),g,d:d2,to,created:Date.now(),course:viewCourse(c).id,...(st?{st}:{}),...(ty==='w'?{ty:'w',n}:{})});const also=typeof alsoPicked==='function'?alsoPicked():[];for(const k of also){k.assignments=k.assignments||[];k.assignments.unshift({id:uid(),title:ti.slice(0,80),s:sk.slice(0,60),g,d:d2,to:[],created:Date.now(),course:viewCourse(c).id,...(st?{st}:{}),...(ty==='w'?{ty:'w',n}:{})})}
+    UI.flash=`Created “${mpEsc(ti)}”${to.length?` for ${to.length} student${to.length===1?'':'s'}`:''}${also.length?` here and in ${also.map(k=>mpEsc(k.name+(k.period?` (P${k.period})`:''))).join(', ')}`:''}.${st&&st>tdy?` Students will see it starting ${fdue(st)}.`:' Students with automatic assignments turned on will see it shortly.'} Post the link below in Schoology for everyone else.`;saveD();render();if(typeof dasPush==='function')dasPush(true)}
   else if(a==='as-copy'){const box=document.getElementById(t.dataset.box);box.select();let ok=false;try{await navigator.clipboard.writeText(box.value);ok=true}catch(err){}t.textContent=ok?'Copied':'Select and Copy';setTimeout(()=>{if(t.isConnected)t.textContent=t.dataset.label},2000)}
   else if(a==='as-del'){if(t.dataset.armed){c.assignments=(c.assignments||[]).filter(x=>x.id!==t.dataset.id);saveD();render();if(typeof dasPush==='function')dasPush(true)}else{t.dataset.armed='1';t.textContent='Click Again to Delete';setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent='Delete'}},4000)}}
   else if(a==='set-url'){const v=document.getElementById('set-url').value.trim().slice(0,400);if(v&&!/^https?:\/\/\S+$/i.test(v)){UI.flash='That isn’t a web address. Paste the link students use to open SkillWorks, starting with https://.';render();return}D.settings=D.settings||{};D.settings.appUrl=v;UI.flash=v?'Saved the student app link.':'Removed the student app link.';saveD();render()}
@@ -7886,6 +7925,23 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="g-ass
   c.assignments=c.assignments||[];c.assignments.unshift({id:uid(),title:`${les?les.label+' ':''}Practice${k==='re'?' (Reteach)':''}`.slice(0,80),s:[lid.split(':')[1]],g:k==='re'?70:80,d,to:emails,created:Date.now(),course:course.id});
   UI.flash=`Assigned ${les?les.label:'this lesson'} to ${emails.length} student${emails.length===1?'':'s'}, due ${fdue(d)}. See it on the Assignments tab.`;saveD();render();if(typeof dasPush==='function')dasPush(true)});
 
+/* ---------- teachers: one assignment for several classes (periods) at once, and copying assignments ---------- */
+const otherClasses=c=>D.classes.filter(k=>k!==c);
+function alsoClassesHTML(c){const o=otherClasses(c);if(!o.length||UI.viewAs)return'';const same=o.filter(k=>k.course===c.course),rest=o.filter(k=>k.course!==c.course);
+  const row=k=>`<label class="chk"><input type="checkbox" class="as-also" value="${mpEsc(k.id)}"> <span><b>${mpEsc(k.name)}</b>${k.period?`, Period ${mpEsc(k.period)}`:''} <span class="muted">(${k.students.length} student${k.students.length===1?'':'s'})</span></span></label>`;
+  return`<fieldset class="lessons alsoto"><legend>Also Assign To</legend>${same.length>1?`<button type="button" class="linkbtn small" data-act="as-also-all">Select all ${mpEsc((courseById(c.course)||{}).name||'')} classes</button>`:''}${[...same,...rest].map(row).join('')}<p class="small muted">Each class gets its own copy for the whole class, with the same lessons and dates.</p></fieldset>`}
+function alsoPicked(){return[...document.querySelectorAll('.as-also:checked')].map(b=>D.classes.find(k=>k.id===b.value)).filter(Boolean)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="as-also-all"]');if(!b)return;const c=cls();document.querySelectorAll('.as-also').forEach(x=>{const k=D.classes.find(y=>y.id===x.value);if(k&&c&&k.course===c.course)x.checked=true})});
+/* copy an existing assignment into other classes */
+function copyDialog(id){const c=cls();if(!c)return;const a=(c.assignments||[]).find(x=>x.id===id);if(!a)return;const o=otherClasses(c);
+  openDialog(`<h2>Copy “${mpEsc(a.title)}”</h2>${o.length?`<p class="muted">Copies go to the whole class, with the same lessons, goal, and dates.</p><fieldset class="lessons"><legend>Copy To</legend>${o.map(k=>`<label class="chk"><input type="checkbox" class="cp-to" value="${mpEsc(k.id)}"> <span><b>${mpEsc(k.name)}</b>${k.period?`, Period ${mpEsc(k.period)}`:''}</span></label>`).join('')}</fieldset><p id="cp-w" class="warn" role="alert"></p><div class="act"><button class="btn" data-act="cp-go" data-id="${mpEsc(a.id)}">Copy</button><button class="btn ghost" data-act="close">Cancel</button></div>`:'<p>You don’t have another class yet. Create one with New Class first.</p>'}`)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="as-copyto"],[data-act="cp-go"]');if(!b||UI.viewAs)return;const c=cls();if(!c)return;
+  if(b.dataset.act==='as-copyto'){copyDialog(b.dataset.id);return}
+  const a=(c.assignments||[]).find(x=>x.id===b.dataset.id),to=[...document.querySelectorAll('.cp-to:checked')].map(x=>D.classes.find(k=>k.id===x.value)).filter(Boolean);
+  if(!a)return;if(!to.length){document.getElementById('cp-w').textContent='Choose at least one class.';return}
+  for(const k of to){k.assignments=k.assignments||[];const{id,to:_,created,...rest}=a;k.assignments.unshift({...rest,id:uid(),to:[],created:Date.now(),course:a.course||c.course})}
+  saveD();if(dlg&&dlg.open)dlg.close();UI.flash=`Copied “${mpEsc(a.title)}” to ${to.map(k=>mpEsc(k.name+(k.period?` (P${k.period})`:''))).join(', ')}.`;render();if(typeof dasPush==='function')dasPush(true)});
+
 /* ---------- teachers: rapid-guessing flags, gradebook export, printable reports, and a new school year ---------- */
 /* rapid guessing: v[5] = [answers faster than the question could be read, answers timed] */
 const rapidOf=p=>{let rg=0,tm=0;for(const k in p||{}){const x=p[k]&&p[k][5];if(Array.isArray(x)){rg+=x[0]||0;tm+=x[1]||0}}return{rg,tm,flag:tm>=10&&rg/tm>=.3}};
@@ -7976,7 +8032,7 @@ function wuTeacherCard(c,a,course,url){const rev=aliasRev(),aco=courseById(a.cou
   const tos=a.to&&a.to.length?a.to:null,rows=c.students.filter(s=>!tos||tos.includes(s.email)).map(s=>{const r=repFor(s.email,rev);return{s,r,...wuStats(r,a)}}).sort((x,y)=>x.s.name.localeCompare(y.s.name));
   const tdy=ymdD(new Date()),live=(!a.st||a.st<=tdy)&&(!a.d||a.d>=tdy),sched=a.st&&a.st>tdy,ended=a.d&&a.d<tdy,did=rows.filter(x=>x.today),notYet=rows.filter(x=>!x.today);
   const avgT=did.length?Math.round(did.reduce((s,x)=>s+x.today[2]/x.today[3],0)/did.length*100):null,days=wuDays(a).length;
-  return`<section class="panel asgp wup"><div class="chead"><div><h3>${mpEsc(a.title)} <span class="pilltag">Daily warm-up</span></h3><p class="muted small">${a.n||5} questions a day from ${ids.length} lesson${ids.length===1?'':'s'}. ${a.st&&a.d&&a.st!==a.d?`Each school day, ${fdue(a.st)} to ${fdue(a.d)}.`:a.d?`For ${fdue(a.d)}.`:''} ${tos?`For ${tos.length} selected student${tos.length===1?'':'s'}.`:'For the whole class.'}${sched?` <b class="sched">Scheduled: starts ${fdue(a.st)}.</b>`:ended?' Ended.':''}</p></div><button class="linkbtn danger" data-act="as-del" data-id="${a.id}">Delete</button></div>
+  return`<section class="panel asgp wup"><div class="chead"><div><h3>${mpEsc(a.title)} <span class="pilltag">Daily warm-up</span></h3><p class="muted small">${a.n||5} questions a day from ${ids.length} lesson${ids.length===1?'':'s'}. ${a.st&&a.d&&a.st!==a.d?`Each school day, ${fdue(a.st)} to ${fdue(a.d)}.`:a.d?`For ${fdue(a.d)}.`:''} ${tos?`For ${tos.length} selected student${tos.length===1?'':'s'}.`:'For the whole class.'}${sched?` <b class="sched">Scheduled: starts ${fdue(a.st)}.</b>`:ended?' Ended.':''}</p></div><span class="row"><button class="linkbtn" data-act="as-copyto" data-id="${a.id}">Copy to Another Class</button><button class="linkbtn danger" data-act="as-del" data-id="${a.id}">Delete</button></span></div>
    ${live?`<div class="cards three"><div><b>${did.length} of ${rows.length}</b>Did today’s warm-up</div><div><b>${avgT==null?'—':avgT+'%'}</b>Average today</div><div><b>${days}</b>School day${days===1?'':'s'} so far</div></div>
    ${notYet.length&&rows.length?`<div class="notdone"><p><b>Haven’t done today’s warm-up:</b> ${notYet.map(x=>mpEsc(x.s.name)).join(', ')}</p></div>`:rows.length?'<p class="notdone ok"><b>Everyone has done today’s warm-up.</b></p>':''}`:''}
    <div class="codebox"><label class="fld">Assignment Code (for students who don’t get it automatically)<textarea id="code-${a.id}" rows="2" readonly>${code}</textarea></label><div class="row"><button class="btn small" data-act="as-copy" data-box="code-${a.id}" data-label="Copy Code">Copy Code</button>${link?`<textarea id="link-${a.id}" class="hiddenbox" readonly tabindex="-1" aria-hidden="true">${mpEsc(link)}</textarea><button class="btn small ghost" data-act="as-copy" data-box="link-${a.id}" data-label="Copy Link">Copy Link</button>`:''}</div></div>
@@ -8065,6 +8121,125 @@ async function liveTick(){clearTimeout(LV.timer);if(UI.mode!=='classes'&&UI.mode
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="lv-ok"]');if(!b)return;LV.ok[b.dataset.em]=Number(b.dataset.h);livePaint()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&UI.tab==='live')liveTick()});
 
+/* ---------- teachers: quieter, faster dashboard ----------
+   1. Saving is silent: changes go to Google Drive a couple of seconds after they're made. A status box shows
+      only when something needs the teacher (not signed in to Drive, an error, the wrong account).
+   2. "Since your last visit": what changed since the dashboard was last open.
+   3. On phones and iPads the class list is a dropdown, so the class itself is on the first screen. */
+let deSaveT=null;
+{const f=saveD;saveD=function(){f.apply(this,arguments);if(UI.viewAs)return;clearTimeout(deSaveT);deSaveT=setTimeout(()=>{if(typeof dcOn==='function'&&dcOn()&&gdHasToken())dcPush(false).then(()=>deQuiet())},2500)}}
+/* status boxes only when something needs attention; otherwise one quiet line */
+{const fc=dcTile,fs=dsTile;
+  dcTile=function(){if(!gdOn()||!dcStaff())return'';if(DC.status==='saving')return'';if(dcOn()&&DC.status!=='error'&&DC.status!=='mismatch')return'';return fc.apply(this,arguments)};
+  dsTile=function(){if(!dsReady())return'';if(DS.busy)return'';const ds=dsSet();if(DS.status!=='error'&&ds.at)return'';return fs.apply(this,arguments)}}
+function deQuietText(){const bits=[];
+  if(gdOn()&&dcStaff()&&dcOn()){bits.push(DC.status==='saving'||(dcDirty()&&gdHasToken())?'Saving to Google Drive…':dcDirty()?'NOSAVE':`Saved to Google Drive${dcCfg().at?' '+gdAgo(dcCfg().at):''}`)}
+  if(dsReady()){const ds=dsSet();if(DS.busy)bits.push('Checking for student work…');else if(ds.at&&DS.status!=='error')bits.push(`Student work updated ${gdAgo(ds.at)}`)}
+  return bits.join(' · ')}
+function deQuiet(){const el=document.getElementById('qstat');if(el)el.firstElementChild.innerHTML=deQuietHTML()}
+const deQuietHTML=()=>deQuietText().replace('NOSAVE','Newest changes not in Google Drive yet <button class="linkbtn small" data-act="dc-go">Save Now</button>')
+{const f=dashStatus;dashStatus=function(){if(UI.viewAs)return'';const t=deQuietText();return`<div id="dstat">${f.apply(this,arguments)}${t?`<p class="qstat" id="qstat"><span>${deQuietHTML()}</span>${dsReady()?' <button class="linkbtn small" data-act="ds-sync">Update Now</button>':''}</p>`:''}${deSinceHTML()}</div>`}}
+/* a status change redraws just the status area, so a box can appear or go away */
+function deRepaint(){const w=document.getElementById('dstat');if(!w)return;const t=document.createElement('div');t.innerHTML=dashStatus();const n=t.firstElementChild;if(n&&n.innerHTML!==w.innerHTML)w.replaceWith(n)}
+{const f=dcStatus;dcStatus=function(){f.apply(this,arguments);deRepaint()}}
+{const f=dsPaint;dsPaint=function(){f.apply(this,arguments);deRepaint()}}
+setInterval(deQuiet,30000);
+
+/* since your last visit */
+const SEEN_KEY='sw-dseen';
+/* "last visit" = when the dashboard was last open in another session; a reload keeps the same summary */
+const DE={prev:(()=>{try{const kept=sessionStorage.getItem('sw-dprev');if(kept!==null)return Number(kept)||0;const p=Number(localStorage.getItem(SEEN_KEY))||0;sessionStorage.setItem('sw-dprev',String(p));return p}catch(e){return 0}})(),hide:(()=>{try{return sessionStorage.getItem('sw-dhide')==='1'}catch(e){return false}})()};
+function deMarkSeen(){try{localStorage.setItem(SEEN_KEY,String(Date.now()))}catch(e){}}
+deMarkSeen();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')deMarkSeen()});addEventListener('pagehide',deMarkSeen);
+function deSince(){const prev=DE.prev;if(!prev||DE.hide||UI.viewAs)return[];const rev=aliasRev(),out=[];
+  for(const c of D.classes){const name=c.name+(c.period?` (P${c.period})`:'');
+    for(const a of c.assignments||[]){if(a.ty==='w')continue;const aco=courseById(a.course)||courseById(c.course),ids=[...new Set(a.s.map(x=>skId(aco.id,x)))].filter(id=>REG[id]);if(!ids.length)continue;
+      const who=c.students.filter(s=>!a.to||!a.to.length||a.to.includes(s.email)),done=who.filter(s=>{const r=repFor(s.email,rev);return r&&(r.at||0)>prev&&ids.every(id=>r.p[id]&&r.p[id][0]>=a.g)});
+      if(done.length)out.push({c,tab:'assign',t:`${done.length} finished “${mpEsc(a.title)}”`,d:`${name}: ${done.slice(0,3).map(s=>mpEsc(s.name.split(/\s+/)[0])).join(', ')}${done.length>3?` and ${done.length-3} more`:''}`});
+      const late=a.d&&dt(a.d)<new Date(new Date().setHours(0,0,0,0))&&dt(a.d)>=new Date(prev-864e5)?who.filter(s=>{const r=repFor(s.email,rev);return!(r&&ids.every(id=>r.p[id]&&r.p[id][0]>=a.g))}):[];
+      if(late.length)out.push({c,tab:'assign',t:`${late.length} didn’t finish “${mpEsc(a.title)}” by ${fdue(a.d)}`,d:name,warn:true})}
+    const hands=c.students.filter(s=>{const r=repFor(s.email,rev);return r&&r.nw&&r.nw.h>prev});if(hands.length)out.push({c,tab:'live',t:`${hands.length} asked for help`,d:`${name}: ${hands.map(s=>mpEsc(s.name.split(/\s+/)[0])).join(', ')}`,warn:true});
+    const reps=c.students.reduce((n,s)=>{const r=repFor(s.email,rev);return n+((r&&r.r)||[]).filter(x=>Number(x.t)>prev).length},0);if(reps)out.push({c,tab:'progress',t:`${reps} question${reps===1?'':'s'} reported`,d:name});
+    const behind=c.students.filter(s=>{const r=repFor(s.email,rev);if(!r)return false;const last=Object.values(r.p||{}).reduce((m,v)=>Math.max(m,Number(v&&v[3])||0),0);return last&&last<Date.now()-7*864e5&&last>prev-7*864e5});
+    if(behind.length)out.push({c,tab:'progress',t:`${behind.length} haven’t practiced in a week`,d:`${name}: ${behind.slice(0,3).map(s=>mpEsc(s.name.split(/\s+/)[0])).join(', ')}${behind.length>3?` and ${behind.length-3} more`:''}`,warn:true})}
+  return out.sort((a,b)=>(b.warn?1:0)-(a.warn?1:0)).slice(0,6)}
+function deSinceHTML(){const l=deSince();if(!l.length)return'';const p=new Date(DE.prev);
+  return`<section class="since" aria-labelledby="since-h"><div class="sh"><h3 id="since-h">Since your last visit</h3><span class="small muted">${fdate(DE.prev)}, ${p.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</span><button class="linkbtn small" data-act="since-ok">Got It</button></div>
+   <ul>${l.map(x=>`<li class="${x.warn?'w':''}"><button class="linkbtn" data-act="since-go" data-c="${mpEsc(x.c.id)}" data-t="${x.tab}">${x.t}</button><span class="small muted">${x.d}</span></li>`).join('')}</ul></section>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="since-ok"],[data-act="since-go"]');if(!b)return;e.stopImmediatePropagation();
+  if(b.dataset.act==='since-ok'){DE.hide=true;try{sessionStorage.setItem('sw-dhide','1')}catch(x){}const s=document.querySelector('.since');if(s)s.remove();return}
+  UI.mode='classes';UI.cls=b.dataset.c;UI.tab=b.dataset.t;render();const m=document.querySelector('.dmain');if(m)m.scrollIntoView({block:'start'})},true);
+
+/* phones and iPads: pick a class from a dropdown */
+{const f=render;render=function(){f.apply(this,arguments);const a=document.querySelector('.clist');if(!a||a.querySelector('.cpick')||D.classes.length<2)return;
+  a.querySelector('h2').insertAdjacentHTML('afterend',`<label class="cpick"><span class="sr">Class</span><select id="cls-pick">${D.classes.map(k=>`<option value="${mpEsc(k.id)}" ${k.id===UI.cls?'selected':''}>${mpEsc(k.name)}${k.period?`, Period ${mpEsc(k.period)}`:''}</option>`).join('')}</select></label>`)}}
+document.addEventListener('change',e=>{if(e.target.id!=='cls-pick')return;UI.cls=e.target.value;render()});
+
+var BD={on:false};
+/* ---------- teachers: set up every period at once from a roster file ----------
+   Works with a Schoology member export, a student information system export, or any spreadsheet saved as CSV
+   with a name (or first and last name), a school email, and a section, period, or course column.
+   Each section becomes its own class with its students already on the list. */
+function rosterTable(text){const lines=String(text||'').split(/\r?\n/).filter(l=>l.trim());if(lines.length<2)return null;
+  const head=splitLine(lines[0]).map(c=>c.trim().toLowerCase().replace(/^﻿/,'')),find=re=>head.findIndex(h=>re.test(h));
+  const col={email:find(/e-?mail/),name:find(/^(full )?name$|student name|display name/),first:find(/first/),last:find(/last|surname/),sec:find(/section|period|class|course( name| title)?$|course$/),role:find(/role|type/)};
+  if(col.email<0)return null;
+  const rows=[],skipped={staff:0,bad:0};
+  for(const line of lines.slice(1)){const c=splitLine(line).map(x=>x.trim());const email=String(c[col.email]||'').toLowerCase();
+    if(!MP_EMAIL.test(email)){skipped.bad++;continue}
+    if(col.role>=0&&/teacher|admin|instructor|staff/i.test(c[col.role]||'')){skipped.staff++;continue}
+    if(STUDENT_DOMAINS.length&&!STUDENT_DOMAINS.includes(emailDomain(email))){skipped.staff++;continue}
+    let name=col.first>=0&&col.last>=0?`${c[col.first]} ${c[col.last]}`:col.name>=0?flipName(c[col.name]||''):'';name=name.replace(/\s+/g,' ').trim()||email.split('@')[0];
+    rows.push({name,email,sec:col.sec>=0?(c[col.sec]||'').trim()||'Class':'Class'})}
+  return{rows,skipped,hasSec:col.sec>=0}}
+const stripPeriod=s=>String(s).replace(/[,\s(-]*\b(?:period|per\.?|p)\s*\d{1,2}(?:\s*[-\/&]\s*\d{1,2})?\)?\s*$/i,'').trim()||String(s);
+const periodOf=s=>{const m=String(s).match(/\b(?:p(?:er(?:iod)?)?\.?\s*|period\s*)(\d{1,2}(?:\s*[-\/&]\s*\d{1,2})?)\b/i)||String(s).match(/\b(\d{1,2}(?:-\d{1,2})?)\s*$/);return m?m[1].replace(/\s+/g,''):''};
+function guessCourse(s){const t=String(s).toLowerCase(),C=CAT;const pick=re=>{const k=C.find(x=>re.test(x.name.toLowerCase()));return k&&k.id};
+  return(/honors/.test(t)&&/calc/.test(t)&&pick(/honors calc/))||(/pre-?calc/.test(t)&&pick(/pre-?calc/))||(/calc/.test(t)&&pick(/calc/))||(/alg(ebra)?\s*(2|ii)\b/.test(t)&&pick(/algebra 2/))||(/alg(ebra)?\s*(1|i)\b/.test(t)&&pick(/algebra 1/))||(/geom/.test(t)&&pick(/geometry/))||(/stat/.test(t)&&pick(/statistic/))||(/sat/.test(t)&&pick(/sat/))
+    ||(/(english|ela)\s*(4|iv)\b/.test(t)&&pick(/ela 4/))||(/(english|ela)\s*(3|iii)\b/.test(t)&&pick(/ela 3/))||(/(english|ela)\s*(2|ii)\b/.test(t)&&pick(/ela 2/))||(/(english|ela)\s*(1|i)\b/.test(t)&&pick(/ela 1/))||''}
+function setupDialog(){openDialog(`<h2>Set Up Classes From a Roster</h2><p class="muted">Upload the member list you export from Schoology (or your student information system) as a CSV file. Each section or period becomes its own class with its students already added.</p>
+  <label class="fld">Roster file (CSV)<input type="file" id="su-f" accept=".csv,text/csv,.txt"></label><p class="small muted">Or paste it here:</p><textarea id="su-t" rows="4" aria-label="Roster text" placeholder="Name,Email,Section&#10;Ava Brooks,ava.brooks@students.nccvt.k12.de.us,Algebra 1 P2"></textarea>
+  <div class="act"><button class="btn ghost" data-act="su-read">Read Roster</button></div><div id="su-out"></div>`,true)}
+let SU=null;
+function suShow(text){const o=document.getElementById('su-out'),t=rosterTable(text);
+  if(!t||!t.rows.length){o.innerHTML='<p class="warn" role="alert">No students found. The file needs a header row with an Email column, plus a Name (or First and Last Name) column and a Section or Period column.</p>';return}
+  const by=new Map();t.rows.forEach(r=>{if(!by.has(r.sec))by.set(r.sec,[]);if(!by.get(r.sec).some(x=>x.email===r.email))by.get(r.sec).push(r)});SU=[...by.entries()];
+  o.innerHTML=`<p><b>${t.rows.length} student${t.rows.length===1?'':'s'} in ${SU.length} section${SU.length===1?'':'s'}.</b>${t.skipped.staff?` Skipped ${t.skipped.staff} teacher or non-student account${t.skipped.staff===1?'':'s'}.`:''}${t.skipped.bad?` Skipped ${t.skipped.bad} row${t.skipped.bad===1?'':'s'} without an email.`:''}</p>
+   <div class="hwrap"><table class="roster sutab"><thead><tr><th scope="col">Create</th><th scope="col">Class name</th><th scope="col">Course</th><th scope="col">Period</th><th scope="col" class="num">Students</th></tr></thead><tbody>
+   ${SU.map(([sec,l],i)=>{const g=guessCourse(sec),nm=stripPeriod(sec),pd=periodOf(sec),ex=D.classes.find(k=>k.name.toLowerCase()===nm.toLowerCase()&&String(k.period||'')===pd);return`<tr><td><input type="checkbox" class="su-on" data-i="${i}" ${ex?'':'checked'} aria-label="Create ${mpEsc(sec)}"></td><td><input class="su-n" data-i="${i}" value="${mpEsc(sec==='Class'?'My Class':nm)}" aria-label="Class name" maxlength="60">${ex?'<span class="small muted"> already exists: adds new students to it</span>':''}</td>
+     <td><select class="su-c" data-i="${i}" aria-label="Course">${[['math','Math'],['ela','ELA']].map(([gk,gl])=>`<optgroup label="${gl}">${CAT.filter(k=>(k.subject||'math')===gk).map(k=>`<option value="${k.id}" ${k.id===(ex?ex.course:g)?'selected':''}>${k.name}</option>`).join('')}</optgroup>`).join('')}</select></td>
+     <td><input class="su-p" data-i="${i}" value="${mpEsc(ex?ex.period:periodOf(sec))}" maxlength="12" aria-label="Period" size="5"></td><td class="num">${l.length}</td></tr>`}).join('')}</tbody></table></div>
+   <p id="su-w" class="warn" role="alert"></p><div class="act"><button class="btn" data-act="su-go">Create Classes</button></div>
+   <p class="small muted">Students still open your class link once (or any assignment link) so their work reaches you. After that it updates by itself.</p>`}
+document.addEventListener('change',async e=>{if(e.target.id!=='su-f'||!e.target.files[0])return;const text=await e.target.files[0].text();document.getElementById('su-t').value=text.slice(0,200000);suShow(text)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="su-open"],[data-act="su-read"],[data-act="su-go"]');if(!b||UI.viewAs)return;const act=b.dataset.act;
+  if(act==='su-open'){setupDialog();return}
+  if(act==='su-read'){suShow(document.getElementById('su-t').value);return}
+  if(!SU)return;const made=[],added=[];
+  document.querySelectorAll('.su-on').forEach(x=>{if(!x.checked)return;const i=Number(x.dataset.i),[sec,l]=SU[i],name=(document.querySelector(`.su-n[data-i="${i}"]`).value.trim()||sec).slice(0,60),co=document.querySelector(`.su-c[data-i="${i}"]`).value,p=document.querySelector(`.su-p[data-i="${i}"]`).value.trim().slice(0,12);
+    let k=D.classes.find(c=>c.name.toLowerCase()===name.toLowerCase()&&String(c.period||'')===p);if(!k){k={id:uid(),name,course:co,period:p,students:[]};D.classes.push(k);made.push(k)}else added.push(k);
+    for(const s of l)if(!k.students.some(y=>y.email===s.email))k.students.push({name:s.name,email:s.email})});
+  if(!made.length&&!added.length){document.getElementById('su-w').textContent='Tick at least one section to create.';return}
+  UI.cls=(made[0]||added[0]).id;UI.tab='roster';saveD();dlg.close();UI.flash=`${made.length?`Created ${made.length} class${made.length===1?'':'es'}: ${made.map(k=>mpEsc(k.name+(k.period?` (P${k.period})`:''))).join(', ')}.`:''}${added.length?` Added students to ${added.map(k=>mpEsc(k.name)).join(', ')}.`:''} Next: open each class, click Invite Students, and post the link in Schoology.`;render()});
+/* the button lives under New Class */
+{const f=render;render=function(){if(BD.on&&(UI.tab!=='live'||UI.mode!=='classes')){BD.on=false;document.body.classList.remove('boardmode')}f.apply(this,arguments);const n=document.querySelector('.clist [data-act="new"]');if(n&&!document.querySelector('[data-act="su-open"]')&&!UI.viewAs)n.insertAdjacentHTML('afterend','<button class="btn ghost full small" data-act="su-open">Set Up From a Roster File</button>')}}
+
+/* ---------- teachers: Live view for the board ----------
+   Safe to project: no names, no scores. Shows how many are working, how many need help, and the class's
+   progress toward each assignment's goal. Students who asked for help appear only as a count. */
+function boardHTML(c){const rev=aliasRev(),now=Date.now(),rows=c.students.map(s=>{const r=repFor(s.email,rev),nw=r&&r.nw;return{r,nw,on:nw&&nw.t&&now-nw.t<12e4,hand:nw&&nw.h&&now-nw.h<12e5}});
+  const on=rows.filter(x=>x.on).length,hands=rows.filter(x=>x.hand).length,as=(c.assignments||[]).filter(a=>a.ty!=='w'&&(!a.st||dt(a.st)<=new Date())).slice(0,3);
+  const bars=as.map(a=>{const aco=courseById(a.course)||courseById(c.course),ids=[...new Set(a.s.map(x=>skId(aco.id,x)))].filter(id=>REG[id]),who=c.students.filter(s=>!a.to||!a.to.length||a.to.includes(s.email));
+    const done=who.filter(s=>{const r=repFor(s.email,rev);return r&&ids.every(id=>r.p[id]&&r.p[id][0]>=a.g)}).length,pct=who.length?Math.round(done/who.length*100):0;
+    return`<div class="bd-a"><p><b>${mpEsc(a.title)}</b>${a.d?` · due ${fdue(a.d)}`:''}</p><div class="bd-bar" role="img" aria-label="${done} of ${who.length} finished"><span style="width:${pct}%"></span></div><p class="bd-n">${done} of ${who.length} finished</p></div>`}).join('');
+  return`<div class="board"><div class="bd-h"><h2>${mpEsc(c.name)}</h2><button class="btn small ghost" data-act="bd-exit">Exit Board View</button></div>
+   <div class="bd-figs"><div><b>${on}</b>working now</div><div><b>${hands}</b>waiting for help</div><div><b>${c.students.length}</b>in class</div></div>${bars||'<p class="bd-n">No assignments yet.</p>'}
+   <p class="bd-foot">Ask for help with the button under any question. Updated ${new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}.</p></div>`}
+{const f=liveView;liveView=function(c){if(BD.on&&!UI.viewAs){setTimeout(liveTick,0);return`<div id="lvbody" class="bdwrap">${boardHTML(c)}</div>`}const h=f.apply(this,arguments);return UI.viewAs?h:h.replace('<div class="lvbar">','<div class="lvbar"><button class="btn small" data-act="bd-on">Board View for the Projector</button>')}}
+{const f=livePaint;livePaint=function(){if(BD.on){const c=cls(),b=document.getElementById('lvbody');if(c&&b&&UI.tab==='live')b.innerHTML=boardHTML(c);return}f.apply(this,arguments)}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="bd-on"],[data-act="bd-exit"]');if(!b)return;BD.on=b.dataset.act==='bd-on';document.body.classList.toggle('boardmode',BD.on);render();scrollTo(0,0)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&BD.on&&!document.querySelector('dialog[open]')){BD.on=false;document.body.classList.remove('boardmode');render()}});
+
 /* ---------- admin portal: every teacher and student who shared SkillWorks work with the administrators ----------
    Reads the files shared with this admin in Google Drive: "SkillWorks classes (Teacher).json" from each teacher
    and "SkillWorks progress (Student).json" from each student. View only: nothing here changes anyone's data. */
@@ -8135,7 +8310,7 @@ function admStudentDialog(email){const s=ADM.students.find(x=>x.email===email);i
   openDialog(h+`<div class="act"><button class="btn" data-act="close">Close</button></div>`,true)}
 
 /* ----- open a teacher's dashboard, view only ----- */
-const RO_ACTS=['add-un','alias','as-all','as-create','as-del','c-save','cer-save','del','dp-me','dp-rm','edit','imp-go','import','new','r-add','r-prev','restore-go','rm','rn','rn-save','rp-ok','rs-addq','rs-del','rs-edit','rs-new','rs-save','sample','set-url','ds-invite','ds-sync','ds-copy','dc-go','backup','staff-out','g-assign','newyear','ny-go','gr-sheet','m-assign','c-save','arv-one','arv-all'];
+const RO_ACTS=['add-un','alias','as-all','as-create','as-del','c-save','cer-save','del','dp-me','dp-rm','edit','imp-go','import','new','r-add','r-prev','restore-go','rm','rn','rn-save','rp-ok','rs-addq','rs-del','rs-edit','rs-new','rs-save','sample','set-url','ds-invite','ds-sync','ds-copy','dc-go','backup','staff-out','g-assign','newyear','ny-go','gr-sheet','m-assign','c-save','arv-one','arv-all','su-open','su-go','as-copyto','cp-go','as-also-all'];
 let roStyle=null;
 function admOpen(email){const T=ADM.teachers.find(t=>t.email===email);if(!T)return;
   UI.viewAs={email,name:T.name,keep:{D,cls:UI.cls,tab:UI.tab,topic:UI.topic}};D={classes:[],reports:{},alias:{},settings:{},...JSON.parse(JSON.stringify(T.data))};

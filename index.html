@@ -1237,6 +1237,42 @@ select,input,textarea{max-width:100%}
 }
 /* phones and tablets: 16px form text so iPhones and iPads don't zoom in when a field is tapped */
 @media (pointer:coarse){input:not([type=checkbox]):not([type=radio]):not(.mxin),select,textarea{font-size:max(16px,1em)}}
+/* ---------- students: Today list and weekly goal ---------- */
+.today{margin:24px 0 0;padding:20px 22px;border-radius:var(--r-lg);background:var(--card);border:1.5px solid var(--line)}
+.tdh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px 24px}.tdh h2{margin:0;font:800 1.5rem/1.1 var(--display)}.tdh p{margin:4px 0 0}
+.goal{display:flex;align-items:center;gap:12px}.goal p{margin:0}.goal .gl{font-size:.95rem}
+.gd{display:flex;gap:4px;margin:4px 0!important}.gd span{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:.7rem;font-weight:700;color:var(--muted);background:var(--wash,var(--rule))}
+.gd span.on{background:var(--blue);color:#fff}.gd span.now{outline:2px solid var(--ink);outline-offset:1px}
+.gs select{font-size:.85rem;padding:2px 6px}
+.tdl{list-style:none;margin:16px 0 0;padding:0;counter-reset:td}
+.tdl li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0 12px 40px;border-top:1px solid var(--rule);position:relative;counter-increment:td}
+.tdl li::before{content:counter(td);position:absolute;left:0;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--blue-tint);color:var(--ink)}
+.tdl li:first-child::before{background:var(--blue);color:#fff}
+.tdl li>div{display:flex;flex-direction:column;gap:2px;min-width:0}.tdl .lt{color:var(--bad);font-weight:700}
+.today>.act{margin-top:14px}
+@media (max-width:520px){.today{padding:16px}.goal svg{width:52px;height:52px}}
+/* ---------- teachers: quiet status line, since your last visit, class dropdown ---------- */
+.qstat{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:10px 0 0;font-size:.85rem;color:var(--muted)}
+.since{margin:14px 0 0;padding:14px 18px;border-left:5px solid var(--blue);border-radius:var(--r-lg);background:var(--blue-tint)}
+.since .sh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}.since h3{margin:0;font-size:1.05rem}.since .sh .linkbtn{margin-left:auto}
+.since ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}.since li{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
+.since li .linkbtn{font-weight:800}.since li.w .linkbtn{color:var(--bad)}
+.cpick{display:none}.cpick select{width:100%}
+@media (max-width:820px){
+ .clist .cpick{display:block;margin:6px 0 8px}.clist .cpick+.cbtn,.clist .cpick~.cbtn:not(.co){display:none}
+ .clist{display:block}.clist>.btn{width:auto}
+}
+/* ---------- teachers: roster setup and board view ---------- */
+.sutab input:not([type=checkbox]),.sutab select{width:100%;min-width:8rem}
+body.boardmode .band,body.boardmode .intro,body.boardmode .clist,body.boardmode .dmain>*:not(#lvbody):not(.bdwrap),body.boardmode .skip{display:none!important}
+body.boardmode .dgrid{display:block}
+.board{max-width:1100px;margin:0 auto;padding:clamp(16px,4vw,48px) 0}
+.bd-h{display:flex;justify-content:space-between;align-items:center;gap:16px}.bd-h h2{margin:0;font:800 clamp(2rem,5vw,3.4rem)/1.05 var(--display)}
+.bd-figs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:28px 0}.bd-figs div{display:flex;flex-direction:column;font-size:clamp(1rem,2vw,1.4rem);color:var(--ink2)}
+.bd-figs b{font:800 clamp(3rem,9vw,6.5rem)/1 var(--display);color:var(--ink)}
+.bd-a{margin:20px 0}.bd-a p{margin:0 0 8px;font-size:clamp(1.1rem,2.2vw,1.6rem)}
+.bd-bar{height:clamp(18px,3vw,30px);border-radius:999px;background:var(--line);overflow:hidden}.bd-bar span{display:block;height:100%;background:var(--blue)}
+.bd-n{font-size:clamp(1rem,1.8vw,1.3rem);color:var(--ink2)}.bd-foot{margin-top:32px;font-size:clamp(1rem,1.8vw,1.3rem);color:var(--muted)}
 
 </style>
 </head>
@@ -6730,7 +6766,7 @@ const asgLive=a=>!a.st||dt(a.st)<=today();
 const asgOpen=a=>a.ty==='w'?(typeof wuOpen==='function'&&wuOpen(a)):asgDone(a).length<asgIds(a).length;
 function parseAsg(text){const m=String(text||'').match(/AS1\.[A-Za-z0-9_-]{8,}/);if(!m)return null;
   try{const o=JSON.parse(new TextDecoder().decode(ub64u(m[0].slice(4))));if(!o||!o.i||!COURSES.some(c=>c.id===o.c)||!Array.isArray(o.s))return null;
-    const a={i:String(o.i).slice(0,24),t:String(o.t||'Assignment').slice(0,80),c:o.c,s:o.s.slice(0,60).map(String),g:Math.max(10,Math.min(100,Math.round(Number(o.g)||80))),d:/^\d{4}-\d{2}-\d{2}$/.test(o.d||'')?o.d:'',st:/^\d{4}-\d{2}-\d{2}$/.test(o.st||'')?o.st:'',ty:o.ty==='w'?'w':'',n:Math.max(3,Math.min(10,Number(o.n)||5))};
+    const a={k:o.k&&typeof o.k==='object'?o.k:null,i:String(o.i).slice(0,24),t:String(o.t||'Assignment').slice(0,80),c:o.c,s:o.s.slice(0,60).map(String),g:Math.max(10,Math.min(100,Math.round(Number(o.g)||80))),d:/^\d{4}-\d{2}-\d{2}$/.test(o.d||'')?o.d:'',st:/^\d{4}-\d{2}-\d{2}$/.test(o.st||'')?o.st:'',ty:o.ty==='w'?'w':'',n:Math.max(3,Math.min(10,Number(o.n)||5))};
     return asgIds(a).length?a:null}catch(e){return null}}
 function addAsg(a){const l=asgList().filter(x=>x.i!==a.i);l.unshift({...a,added:Date.now()});asgSave(l.slice(0,20))}
 function asgCard(a){if(a.ty==='w'&&typeof wuCard==='function')return wuCard(a);const ids=asgIds(a),done=asgDone(a).length,c=COURSES.find(x=>x.id===a.c),complete=done===ids.length,late=a.d&&dt(a.d)<today()&&!complete;
@@ -6755,9 +6791,9 @@ function home(){
    <div class="wrap intro hello">${typeof helloHTML==='function'?helloHTML(c):''}${typeof statusPanel==='function'?statusPanel():meBar()}</div>${(typeof sjPendingBanner==='function'&&getMe()?sjPendingBanner():'')||flash?`<div class="wrap">${typeof sjPendingBanner==='function'&&getMe()?sjPendingBanner():''}${flash?`<p class="flash" role="status">${flash}</p>`:''}</div>`:''}<main class="wrap">`;
   flash='';
   const openAsg=asgList().filter(asgLive).some(asgOpen),showAsg=asgList().filter(asgLive).length||(typeof saPrompt==='function'&&saPrompt()&&getMe());
-  if(openAsg)h+=asgSection();
+  h+=typeof todayHTML==='function'?todayHTML():(openAsg?asgSection():'');
   h+=typeof upNextHTML==='function'?upNextHTML(c,cur):'';
-  if(showAsg&&!openAsg)h+=asgSection();
+  if(showAsg&&(typeof todayHTML==='function'||!openAsg))h+=asgSection();
   h+=`<div class="lead">`;
   if(ela&&c.pair){const o=COURSES.find(x=>x.id===c.pair),one=c.bank==='ela';
     h+=`<section class="panel"><h2>${c.blurb||c.name}</h2><p>${c.honors?`You’re practicing the ${c.name} units. Questions start at a higher level.`:`You’re practicing the ${c.name} units. If you’re in ${o.name}, switch courses so you see your units in order.`}</p><button class="btn ghost" data-course="${o.id}">Switch to ${o.name}</button><p class="small muted">${one?'Your progress counts in both courses, because they share the same lessons.':'Lessons the two courses share count in both.'}</p></section>`}
@@ -6894,7 +6930,7 @@ document.addEventListener('click',e=>{
   else if(act==='asg-rm'){if(a.dataset.armed){asgSave(asgList().filter(x=>x.i!==a.dataset.i));home()}else{a.dataset.armed='1';a.textContent='Click Again to Remove';setTimeout(()=>{if(a.isConnected){delete a.dataset.armed;a.textContent='Remove'}},4000)}}
 });
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.tagName==='BUTTON'||document.querySelector('dialog[open]'))return;if(S.view==='practice'||S.view==='sat'){const b=document.querySelector('[data-act="submit"]')||document.getElementById('nx');if(b){e.preventDefault();b.click()}}});
-(()=>{const m=location.hash.match(/^#a=(AS1\.[A-Za-z0-9_-]+)/);if(m){const o=parseAsg(m[1]);if(o){addAsg(o);course=o.c;flash=`Added “${mpEsc(o.t)}”.`}else flash='That assignment link didn’t work. Ask your teacher for the code.';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}})();
+(()=>{const m=location.hash.match(/^#a=(AS1\.[A-Za-z0-9_-]+)/);if(m){const o=parseAsg(m[1]);if(o){const k=o.k;delete o.k;addAsg(o);course=o.c;flash=`Added “${mpEsc(o.t)}”.`;if(k)try{sessionStorage.setItem('sw-join','SW1.'+b64u(new TextEncoder().encode(JSON.stringify(k))))}catch(e){}}else flash='That assignment link didn’t work. Ask your teacher for the code.';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}})();
 
 
 /* ---------- ELA cold reads (student) ---------- */
@@ -7357,7 +7393,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-act=
 function sjReadHash(){const m=location.hash.match(/^#j=(SW1\.[A-Za-z0-9_-]+)/);if(!m)return false;try{sessionStorage.setItem('sw-join',m[1]);history.replaceState(null,'',location.pathname+location.search)}catch(e){}return true}
 sjReadHash();
 /* the link was opened in a tab that already had SkillWorks open: the page doesn't reload, so react here */
-window.addEventListener('hashchange',()=>{if(!sjReadHash())return;if(S.view==='welcome')welcome();else{S={view:'home'};home()}scrollTo(0,0)});
+window.addEventListener('hashchange',()=>{if(!sjReadHash()){const m=location.hash.match(/^#a=(AS1\.[A-Za-z0-9_-]+)/);if(m&&typeof parseAsg==='function'){const o=parseAsg(m[1]);if(o){const k=o.k;delete o.k;addAsg(o);course=o.c;flash=`Added “${mpEsc(o.t)}”.`;if(k)try{sessionStorage.setItem('sw-join','SW1.'+b64u(new TextEncoder().encode(JSON.stringify(k))))}catch(e){}}try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}if(S.view!=='welcome'){S={view:'home'};home()}}return}if(S.view==='welcome')welcome();else{S={view:'home'};home()}scrollTo(0,0)});
 function sjWelcomeNote(){let code='';try{code=sessionStorage.getItem('sw-join')||''}catch(e){}const k=code&&sjParse(code);return k?`<p class="wnote">You’re joining <b>${mpEsc(k.cn)}</b>${k.n?` with ${mpEsc(k.n)}`:''}. Sign in with Google, then select <b>Join Class</b>.</p>`:''}
 function sjPendingBanner(){let code='';try{code=sessionStorage.getItem('sw-join')||''}catch(e){}const k=code&&sjParse(code);if(!k)return'';
   return`<div class="asgban sjban"><span><b>Join ${mpEsc(k.cn)}</b>${k.n?` with ${mpEsc(k.n)}`:''}: your teacher will see your progress as you practice.</span><button class="btn small" data-act="sj-pend">Join Class</button></div>`}
@@ -7400,6 +7436,13 @@ function sjRestoreProgress(o){if(!o||typeof o.p!=='object')return false;let ch=f
   if(o.pl&&typeof o.pl==='object'&&typeof plAll==='function'){const a=plAll();let pch=false;for(const c in o.pl){const m=new Map();[...(a[c]||[]),...(Array.isArray(o.pl[c])?o.pl[c]:[])].forEach(x=>x&&x.t&&m.set(x.t,x));const l=[...m.values()].sort((x,y)=>x.t-y.t).slice(-4);if(l.length!==(a[c]||[]).length){a[c]=l;pch=true}}if(pch)try{localStorage.setItem('sw-place',JSON.stringify(a))}catch(e){}}
   return ch}
 
+/* one link does it all: a class or assignment link joins the class as soon as the student is signed in */
+let sjAutoBusy=false;
+async function sjAutoJoin(){if(sjAutoBusy||!getMe())return;let code='';try{code=sessionStorage.getItem('sw-join')||''}catch(e){}const k=code&&sjParse(code);if(!k)return;
+  try{sessionStorage.removeItem('sw-join')}catch(e){}if(sjList().some(x=>x.t===k.t&&x.c===k.c))return;sjAutoBusy=true;
+  try{const err=await sjJoin(code);if(err)flash=err;if(S.view==='home')home()}finally{sjAutoBusy=false}}
+{const f=home;home=function(){const r=f.apply(this,arguments);setTimeout(sjAutoJoin,0);return r}}
+
 /* ---------- students: account menu (top right) and the "Your progress" status panel ---------- */
 const initials=n=>String(n||'?').trim().split(/\s+/).filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'?';
 function acctMenu(compact){const m=getMe();
@@ -7418,7 +7461,7 @@ function driveTile(){if(!getMe())return'';
   if(CS.status==='error')return tile('cloudchip','warn','Couldn’t reach Google Drive','Your progress is still on this computer.','<button class="btn small ghost" data-act="cloud-go">Try Again</button>');
   if(CS.status==='mismatch')return tile('cloudchip','warn','Wrong Google account',mpEsc(CS.msg),'<button class="btn small ghost" data-act="cloud-go">Try Again</button>');
   if(!cloudOn())return tile('cloudchip','neutral','Saved on this computer only','Save to Google Drive so your progress follows you to any computer.','<button class="btn small" data-act="cloud-go">Save to Google Drive</button>');
-  if(cloudDirty())return tile('cloudchip','warn','Not saved to Google Drive yet','Your newest work is only on this computer.','<button class="btn small" data-act="cloud-go">Save Now</button>');
+  if(cloudDirty())return gdHasToken()?tile('cloudchip','busy','Saving to Google Drive…','',''):tile('cloudchip','neutral','Saves to Google Drive as you practice','Your newest work saves when you start practicing.','<button class="btn small ghost" data-act="cloud-go">Save Now</button>');
   return tile('cloudchip','ok','Saved to Google Drive',`Updated ${c.at?gdAgo(c.at):'recently'}. Your progress follows you to any computer.`,'')}
 function teacherTile(){if(!getMe())return'';const list=typeof sjList==='function'?sjList():[];
   const who=list.map(x=>`<span class="sclass">${mpEsc(x.cn)}${x.n?` <span class="muted">with ${mpEsc(x.n)}</span>`:''} <button class="linkbtn sleave" data-act="sj-leave" data-t="${mpEsc(x.t)}" data-c="${mpEsc(x.c)}">${LANG==='es'?'Salir':'Leave'}</button></span>`).join('');
@@ -7443,7 +7486,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-acct]');
   const a=e.target.closest('[data-act="w-signin"]');if(a){try{sessionStorage.removeItem(GUEST_KEY)}catch(x){}welcome()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')acctClose()});
 Object.assign(ES,{'Sign In':'Iniciar sesión','Turn In My Progress':'Entregar mi progreso','Restore My Progress':'Recuperar mi progreso','Enter a Class or Assignment Code':'Escribir un código de clase o tarea','Change My Name':'Cambiar mi nombre','Appearance':'Apariencia','Light':'Claro','Dark':'Oscuro','Auto':'Automático','Guest':'Invitado','Sign Out':'Cerrar sesión',
- 'Saved in this browser':'Guardado en este navegador','Saved on this computer only':'Guardado solo en esta computadora','Save to Google Drive':'Guardar en Google Drive','Not saved to Google Drive yet':'Aún no se guardó en Google Drive','Saved to Google Drive':'Guardado en Google Drive',
+ 'Saved in this browser':'Guardado en este navegador','Saved on this computer only':'Guardado solo en esta computadora','Save to Google Drive':'Guardar en Google Drive','Not saved to Google Drive yet':'Aún no se guardó en Google Drive','Saves to Google Drive as you practice':'Se guarda en Google Drive mientras practicas','Your newest work saves when you start practicing.':'Tu trabajo más reciente se guarda cuando empiezas a practicar.','Saved to Google Drive':'Guardado en Google Drive',
  'Couldn’t reach Google Drive':'No se pudo conectar con Google Drive','Wrong Google account':'Cuenta de Google incorrecta','Share with your teacher':'Comparte con tu maestro','Turn In':'Entregar','Not in a class yet':'Aún no estás en una clase','Enter Class Code':'Escribir código de clase',
  'Your teacher has your latest work':'Tu maestro tiene tu trabajo más reciente','Your teachers have your latest work':'Tus maestros tienen tu trabajo más reciente','Your teacher doesn’t have your latest work yet':'Tu maestro aún no tiene tu trabajo más reciente',
  'You’re practicing without signing in':'Estás practicando sin iniciar sesión','Your newest work is only on this computer.':'Tu trabajo más reciente solo está en esta computadora.','Save to Google Drive so your progress follows you to any computer.':'Guarda en Google Drive para usar tu progreso en cualquier computadora.',
@@ -7694,8 +7737,8 @@ Object.assign(ES,{'Your answer':'Tu respuesta'});
    Once a lesson reaches 80, it comes back for a quick review after 3 days, then 7, 14, 30, and 60.
    A correct review answer pushes the next review further out; a miss brings it back in 3 days.
    Review questions count like regular practice, so a forgotten skill's score drops. */
-const RV_DAYS=[3,7,14,30,60],DAY=864e5;
-const rvDue=p=>p&&p.rv&&p.rv.d<=Date.now();
+var RV_DAYS=[3,7,14,30,60],DAY=864e5;
+function rvDue(p){return!!(p&&p.rv&&p.rv.d<=Date.now())}
 function rvInit(p){if(p&&!p.rv&&p.score>=80)p.rv={d:(p.t||Date.now())+RV_DAYS[0]*DAY,i:0}}
 function rvAfter(p,ok,wasDue){if(!p)return;if(!p.rv){rvInit(p);return}
   if(wasDue&&ok){p.rv.i=Math.min(RV_DAYS.length-1,p.rv.i+1);p.rv.d=Date.now()+RV_DAYS[p.rv.i]*DAY}
@@ -7733,7 +7776,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||S.view!=='review'||e
 /* warm-ups lean on lessons due for review */
 {const f=warmItems;warmItems=function(){const base=f.apply(this,arguments),c=cobj(),due=rvList().map(k=>REG[k]).filter(s=>s.course===c).slice(0,2);if(!due.length)return base;return[...due,...base.filter(s=>!due.includes(s))].slice(0,base.length)}}
 /* show the strip on the home page, above the topic panel */
-{const f=upNextHTML;upNextHTML=function(){return rvStrip()+f.apply(this,arguments)}}
+/* the review shows in the Today list on the home page (stoday.js) */
 
 /* ---------- students: placement check ----------
    About 2 questions per topic (3 for long ELA units). The first is a middle lesson at medium difficulty;
@@ -7824,7 +7867,7 @@ function getWu(){return wuAll().slice(-60).map(x=>[x.i,x.d,x.c,x.n,x.t])}
    It updates about every 20 seconds through the usual sharing, and only while they're in a class. */
 var NW={k:'',t:0,r:'',a:'',h:0};
 {const f=grade;grade=function(){const ok=f.apply(this,arguments);if(ok===null||ok===undefined)return ok;
-  const id=(S.skill&&S.skill.id)||(S.items&&S.items[S.i]&&S.items[S.i].id)||(S.q&&S.q.sid)||'';if(id!==NW.k)NW.r='';NW.k=id;NW.t=Date.now();NW.a=S.view==='sat'?(S.mode==='warm'?'warm':'sat'):S.view;NW.r=(NW.r+(ok?'1':'0')).slice(-8);return ok}}
+  const id=(S.skill&&S.skill.id)||(S.items&&S.items[S.i]&&S.items[S.i].id)||(S.q&&S.q.sid)||'';if(id!==NW.k)NW.r='';NW.k=id;NW.t=Date.now();NW.a=S.view==='sat'?(S.mode==='warm'?'warm':'sat'):S.view;NW.r=(NW.r+(ok?'1':'0')).slice(-8);if(typeof markDay==='function')markDay();return ok}}
 function nwPayload(){if(!NW)return null;return NW.t&&Date.now()-NW.t<36e5?{k:NW.k,t:NW.t,r:NW.r,a:NW.a,h:NW.h}:(NW.h?{h:NW.h,t:NW.h}:null)}
 /* Raise Hand: only for students in a class, on question screens */
 const inClass=()=>typeof sjList==='function'&&sjList().length>0;
@@ -7837,6 +7880,35 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="hand"
 setInterval(()=>{if(NW.h&&Date.now()-NW.h>12e5){NW.h=0;if(typeof sjPush==='function')sjPush(false)}},6e4);
 {const f=home;home=function(){if(NW.h){NW.h=0;if(typeof sjPush==='function')setTimeout(()=>sjPush(false),0)}return f.apply(this,arguments)}}
 Object.assign(ES,{'Ask My Teacher for Help':'Pedir ayuda a mi maestro'});
+
+/* ---------- students: one "Today" list and a weekly practice goal ----------
+   Everything due, in order: today's warm-ups, assignments (past due first, then soonest due), then quick review.
+   One Start button begins the first item. The ring counts practice days this week (Monday to Sunday). */
+const GOAL_KEY='sw-goal';
+function weekGoal(){try{return Math.max(1,Math.min(7,Number(localStorage.getItem('sw-goal'))||4))}catch(e){return 4}}
+function weekDays(){const now=new Date(),mon=new Date(now.getFullYear(),now.getMonth(),now.getDate()-((now.getDay()+6)%7)),out=[];
+  for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(mon.getDate()+i);out.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`)}return out}
+function goalHTML(){const es=LANG==='es',days=typeof getDays==='function'?getDays():[],wk=weekDays(),did=wk.filter(d=>days.includes(d)),g=weekGoal(),n=did.length,pct=Math.min(1,n/g);
+  const R=26,C=2*Math.PI*R,tdi=wk.indexOf(weekDays().find(d=>d===`${new Date().getFullYear()}-${String(new Date().getMonth()+1).padStart(2,'0')}-${String(new Date().getDate()).padStart(2,'0')}`));
+  const L=es?['L','M','M','J','V','S','D']:['M','T','W','T','F','S','S'];
+  return`<div class="goal"><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><circle cx="32" cy="32" r="${R}" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="32" cy="32" r="${R}" fill="none" stroke="${n>=g?'var(--ok)':'var(--blue)'}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C*pct).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" font-size="16" font-weight="800" fill="var(--ink)">${n}</text></svg>
+   <div><p class="gl"><b>${es?`${n} de ${g} días`:`${n} of ${g} days`}</b> ${es?'esta semana':'this week'}${n>=g?(es?' · ¡Meta cumplida!':' · Goal met!'):''}</p>
+   <p class="gd" aria-label="${es?'Días practicados esta semana':'Days practiced this week'}: ${did.length}">${wk.map((d,i)=>`<span class="${days.includes(d)?'on':''}${i===tdi?" now":""}" title="${d}">${L[i]}</span>`).join('')}</p>
+   <p class="gs small">${es?'Meta':'Goal'}: <select id="goal-n" aria-label="${es?'Meta de días por semana':'Practice days per week goal'}">${[2,3,4,5].map(v=>`<option value="${v}" ${v===g?'selected':''}>${v} ${es?'días':'days'}</option>`).join('')}</select></p></div></div>`}
+document.addEventListener('change',e=>{if(e.target.id!=='goal-n')return;try{localStorage.setItem(GOAL_KEY,e.target.value)}catch(x){}const g=document.querySelector('.goal');if(g)g.outerHTML=goalHTML()});
+/* the to-do items, in the order to do them */
+function todayItems(){const es=LANG==='es',out=[],list=asgList().filter(asgLive);
+  for(const a of list.filter(a=>a.ty==='w'&&typeof wuOpen==='function'&&wuOpen(a)))out.push({k:'wu',a,t:a.t,sub:es?`Calentamiento de hoy · ${a.n||5} preguntas`:`Today’s warm-up · ${a.n||5} questions`,act:`data-act="wu-go" data-i="${mpEsc(a.i)}"`,go:es?'Empezar':'Start'});
+  const seen=new Set(),pr=list.filter(a=>a.ty!=='w'&&asgOpen(a)).filter(a=>{const k=[a.c,a.s.join(','),a.g,a.d||''].join('|');if(seen.has(k))return false;seen.add(k);return true}).sort((x,y)=>(x.d||'9999')<(y.d||'9999')?-1:(x.d||'9999')>(y.d||'9999')?1:0);
+  for(const a of pr){const ids=asgIds(a),done=asgDone(a).length,due=a.d?dueTxt(a.d):'',late=a.d&&dt(a.d)<today();
+    out.push({k:'asg',a,late,t:a.t,sub:`${due?due+' · ':''}${es?`${done} de ${ids.length} hechas`:`${done} of ${ids.length} done`}`,act:`data-act="asg-go" data-i="${mpEsc(a.i)}"`,go:done||ids.some(id=>(prog[id]||{}).n)?(es?'Continuar':'Continue'):(es?'Empezar':'Start')})}
+  const rv=typeof rvList==='function'?rvList():[];if(rv.length){const q=Math.min(8,Math.max(rv.length,Math.min(4,rv.length*2)));out.push({k:'rv',t:es?'Repaso rápido':'Quick review',sub:es?`${rv.length} lección${rv.length===1?'':'es'} para repasar · ${q} preguntas`:`${rv.length} lesson${rv.length===1?'':'s'} to keep fresh · ${q} questions`,act:'data-act="rv-go"',go:es?'Repasar':'Review'})}
+  return out}
+function todayHTML(){if(!getMe())return'';let items=[];try{items=todayItems()}catch(e){return''}const es=LANG==='es',first=items[0];
+  return`<section class="today" aria-labelledby="td-h"><div class="tdh"><div><h2 id="td-h">${es?'Hoy':'Today'}</h2><p class="muted small">${items.length?(es?`${items.length} cosa${items.length===1?'':'s'} por hacer, en orden.`:`${items.length} thing${items.length===1?'':'s'} to do, in order.`):(es?'Nada pendiente. Sigue practicando abajo.':'Nothing due. Keep practicing below.')}</p></div>${goalHTML()}</div>
+   ${items.length?`<ol class="tdl">${items.map((x,i)=>`<li class="td-${x.k}${x.late?' late':''}"><div><b>${mpEsc(x.t)}</b><span class="small ${x.late?'lt':'muted'}">${mpEsc(x.sub)}</span></div>${i?`<button class="btn small ghost" ${x.act}>${x.go}</button>`:''}</li>`).join('')}</ol>
+   <div class="act"><button class="btn" ${first.act}>${es?`${first.go}: ${mpEsc(first.t)}`:`${first.go}: ${mpEsc(first.t)}`}</button></div>`:''}</section>`}
+Object.assign(ES,{'Today':'Hoy'});
 
 /* ---------- students: accessibility (WCAG 2.1 AA) ----------
    A skip link, one main landmark and level-one heading on every screen, focus kept in place when a screen
