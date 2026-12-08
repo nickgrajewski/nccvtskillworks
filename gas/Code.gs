@@ -1,5 +1,8 @@
 /**
- * SkillWorks beta server (Google Apps Script; data in the Google Sheet named by CFG.sheetId).
+ * SkillWorks server (Google Apps Script; data in the Google Sheet named by CFG.sheetId).
+ *
+ * The test site (/beta/) sends env: 'test'. Its data goes to a separate Sheet, "SkillWorks Test Data",
+ * which this script makes the first time it's needed (its ID is kept in Script Properties as TEST_SHEET).
  *
  * Stores each student's progress and each teacher's class list in this Sheet, so teachers and
  * administrators read one place instead of hundreds of shared Drive files.
@@ -26,6 +29,28 @@ var CFG = {
   admins: ['nick.grajewski@nccvt.k12.de.us', 'skillworks@nccvotech.com', 'david.king@nccvt.k12.de.us']
 };
 
+var ENV = '';               // '' for the real site, 'test' for the test site (set on every request)
+
+/* the Sheet for this request: the real one, or the test site's own (made on first use) */
+function ss_() {
+  if (ENV !== 'test') return CFG.sheetId ? SpreadsheetApp.openById(CFG.sheetId) : SpreadsheetApp.getActive();
+  var p = PropertiesService.getScriptProperties(), id = p.getProperty('TEST_SHEET');
+  if (id) { try { return SpreadsheetApp.openById(id); } catch (e) {} }
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    id = p.getProperty('TEST_SHEET');
+    if (id) { try { return SpreadsheetApp.openById(id); } catch (e) {} }
+    var made = SpreadsheetApp.create('SkillWorks Test Data');
+    p.setProperty('TEST_SHEET', made.getId());
+    return made;
+  } finally { lock.releaseLock(); }
+}
+/* the script cache, with keys kept apart for the test site */
+function cache_() {
+  var c = CacheService.getScriptCache(), p = ENV ? ENV + ':' : '';
+  return { get: function (k) { return c.get(p + k); }, put: function (k, v, t) { return c.put(p + k, v, t); }, remove: function (k) { return c.remove(p + k); } };
+}
+
 var CHUNK = 45000;          // characters per cell (a cell holds 50,000)
 var MAX_LEN = 1500000;      // largest record accepted, in characters
 var STU = 'Students', CLS = 'Classes';
@@ -38,13 +63,14 @@ var STU_HEAD = ['Email', 'Name', 'Updated', 'Teachers', 'Parts', 'Summary'];  //
 var CLS_HEAD = ['Email', 'Name', 'Updated', 'Parts'];                          // data parts start in column E
 
 function doGet() {
-  return out_({ ok: true, app: 'skillworks-beta', time: Date.now() });
+  return out_({ ok: true, app: 'skillworks', time: Date.now() });
 }
 
 function doPost(e) {
   var q = {};
   try {
     q = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    ENV = q.env === 'test' ? 'test' : '';
     var who = whoIs_(q.tok);
     switch (q.op) {
       case 'push':    return out_(push_(who, q));
@@ -94,7 +120,7 @@ function rebuildViews() {
 /* ---------- who is asking ---------- */
 function whoIs_(tok) {
   if (!tok || typeof tok !== 'string' || tok.length > 4096) throw new Error('token');
-  var cache = CacheService.getScriptCache();
+  var cache = cache_();
   var key = 't:' + Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, tok));
   var hit = cache.get(key);
   if (hit) return JSON.parse(hit);
@@ -191,7 +217,7 @@ function teacherDel_(who, q) {
     try { rec = JSON.parse(readParts_(sh, [row], CLS_HEAD.length)[0]); } catch (e) {}
     if (rec && rec.data && Array.isArray(rec.data.classes) && rec.data.classes.length) throw new Error('bad');
     sh.deleteRow(row);
-    CacheService.getScriptCache().remove(rkey_(CLS, email));
+    cache_().remove(rkey_(CLS, email));
   } finally { lock.releaseLock(); }
   try { replaceRows_(CL, CL_HEAD, email, [], [0, 2]); replaceRows_(RO, RO_HEAD, email, [], [0, 2, 5]); } catch (e) {}
   return { ok: true };
@@ -249,7 +275,7 @@ function admin_(who, q) {
 
 /* ---------- Sheet storage: one row per person, long JSON split across cells ---------- */
 function sheet_(name, head) {
-  var ss = CFG.sheetId ? SpreadsheetApp.openById(CFG.sheetId) : SpreadsheetApp.getActive(), sh = ss.getSheetByName(name);
+  var ss = ss_(), sh = ss.getSheetByName(name);
   if (!sh) {
     sh = ss.insertSheet(name);
     sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold');
@@ -272,7 +298,7 @@ function meta_(sh, w) {
 }
 
 function find_(sh, email, w) {
-  var cache = CacheService.getScriptCache(), key = rkey_(sh.getName(), email), hit = Number(String(cache.get(key) || '').split('|')[0]);
+  var cache = cache_(), key = rkey_(sh.getName(), email), hit = Number(String(cache.get(key) || '').split('|')[0]);
   if (hit && (STABLE_ROWS[sh.getName()] || (hit <= sh.getLastRow() && String(sh.getRange(hit, 1).getValue()).toLowerCase() === email))) return hit;
   var n = sh.getLastRow() - 1;
   if (n < 1) return 0;
@@ -284,7 +310,7 @@ function find_(sh, email, w) {
 }
 
 /* remembered row numbers; deleting a whole tab starts a new generation so old numbers are never used */
-function rkey_(name, email) { return 'r:' + name + ':' + (CacheService.getScriptCache().get('g:' + name) || '') + ':' + email; }
+function rkey_(name, email) { return 'r:' + name + ':' + (cache_().get('g:' + name) || '') + ':' + email; }
 
 /* remembered row numbers are checked against the email in column A before use (someone may delete or sort rows
    by hand); only the Load Test tab, which nothing else touches, skips the check */
@@ -294,7 +320,7 @@ STABLE_ROWS['Load Test'] = 1;
 /* one save is normally a single write to the Sheet: the row number and its number of parts are remembered,
    and a new person is one atomic append (no lock, so saves never wait on each other) */
 function write_(name, head, email, metaRow, text) {
-  var sh = sheet_(name, head), cache = CacheService.getScriptCache(), key = rkey_(name, email), mkey = 'mc:' + name + ':' + (cache.get('g:' + name) || '');
+  var sh = sheet_(name, head), cache = cache_(), key = rkey_(name, email), mkey = 'mc:' + name + ':' + (cache.get('g:' + name) || '');
   var parts = [];
   for (var i = 0; i < text.length; i += CHUNK) parts.push(text.slice(i, i + CHUNK));
   var partsCol = head.indexOf('Parts');
@@ -367,14 +393,14 @@ function setDel_(who, q) {
   lock.waitLock(20000);
   try {
     var row = find_(sh, String(q.id || ''), SETS_HEAD.length);
-    if (row) { sh.deleteRow(row); CacheService.getScriptCache().remove(rkey_(SETS, String(q.id))); }
+    if (row) { sh.deleteRow(row); cache_().remove(rkey_(SETS, String(q.id))); }
   } finally { lock.releaseLock(); }
   return { ok: true };
 }
 
 /* ---------- readable tabs: Class List (one row per class) and Rosters (one row per student in a class) ---------- */
 function view_(name, head) {
-  var ss = CFG.sheetId ? SpreadsheetApp.openById(CFG.sheetId) : SpreadsheetApp.getActive(), sh = ss.getSheetByName(name);
+  var ss = ss_(), sh = ss.getSheetByName(name);
   if (!sh) {
     sh = ss.insertSheet(name, name === CL ? 0 : 1);
     sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold');
@@ -424,7 +450,7 @@ function teacherViews_(email, rec) {
 var RS_EVERY = 5 * 60 * 1000;
 function maybeRosterStats_() {
   try {
-    var c = CacheService.getScriptCache(), last = Number(c.get('rs:last')) || 0;
+    var c = cache_(), last = Number(c.get('rs:last')) || 0;
     if (Date.now() - last < RS_EVERY) return;
     var lock = LockService.getScriptLock();
     if (!lock.tryLock(0)) return;
@@ -460,7 +486,7 @@ function refreshRosterStats_(since) {
 var ED = 'Score Edits', ED_HEAD = ['Id', 'Student', 'Kind', 'Item', 'Action', 'Value', 'Note', 'By', 'When', 'Before'];
 var ED_KINDS = { l: 'Lesson score', a: 'Assignment grade', s: 'SAT practice test' };
 function allEdits_() {
-  var c = CacheService.getScriptCache(), hit = c.get('ed:all');
+  var c = cache_(), hit = c.get('ed:all');
   if (hit) return JSON.parse(hit);
   var sh = sheet_(ED, ED_HEAD), n = sh.getLastRow() - 1, out = [];
   if (n > 0) sh.getRange(2, 1, n, ED_HEAD.length).getValues().forEach(function (r) {
@@ -494,7 +520,7 @@ function edit_(who, q) {
   var now = Date.now(), id = 'e' + now.toString(36) + Utilities.getUuid().replace(/-/g, '').slice(0, 6);
   if (op === 'clr' && k !== 'a') throw new Error('bad');
   sheet_(ED, ED_HEAD).appendRow([id, st, ED_KINDS[k], "'" + key, op === 'del' ? 'Delete' : op === 'clr' ? 'Back to automatic' : 'Set', v == null ? '' : "'" + JSON.stringify(v), "'" + String(e.note || '').replace(/[<>]/g, '').slice(0, 200), who.email, now, "'" + String(e.old || '').slice(0, 60)]);
-  CacheService.getScriptCache().remove('ed:all');
+  cache_().remove('ed:all');
   // mark the student as changed so teachers' and admins' next check picks the edit up
   var sh = sheet_(STU, STU_HEAD), row = find_(sh, st, STU_HEAD.length);
   if (row) sh.getRange(row, 3).setValue(now);
@@ -569,9 +595,9 @@ function loadTest_(who, q) {
 }
 function loadTestClear_(who) {
   if (!who.admin) throw new Error('admin');
-  var ss = CFG.sheetId ? SpreadsheetApp.openById(CFG.sheetId) : SpreadsheetApp.getActive(), sh = ss.getSheetByName(LT);
+  var ss = ss_(), sh = ss.getSheetByName(LT);
   if (sh) ss.deleteSheet(sh);
-  CacheService.getScriptCache().put('g:' + LT, String(Date.now()), 21600);
+  cache_().put('g:' + LT, String(Date.now()), 21600);
   return { ok: true };
 }
 
