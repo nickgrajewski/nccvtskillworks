@@ -1,12 +1,12 @@
 # NCCVT SkillWorks
 
-Math and ELA practice for New Castle County Vocational-Technical School District courses.
+Math, ELA, Social Studies, and SAT practice for New Castle County Vocational-Technical School District courses.
 
 - `index.html` is the student app and the SkillWorks welcome page.
 - `dashboard.html` is the Class Dashboard for teachers and staff.
+- `beta/` is the test site. It has its own separate data and is for trying changes before they reach everyone.
+- `gas/` is the SkillWorks server (Google Apps Script). Changes to it deploy automatically.
 
-Both are single, self-contained pages. Student progress and teacher class data are saved in each person's own browser. Nothing is stored on this site or sent anywhere until a student turns in their progress to a teacher.
+Students and teachers sign in with their school Google accounts. Progress is saved in the browser and on the SkillWorks server, which keeps class lists and student progress in a Google Sheet owned by the district SkillWorks account. Teachers see work only from students in their classes; administrators see the whole school.
 
-## Updating
-
-Replace `index.html` or `dashboard.html` with a new version (same file name) and commit. GitHub Pages republishes the site within a minute or two.
+The earlier version, which saved everything in each person's own Google Drive, is kept in this repository's history.
