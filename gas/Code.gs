@@ -286,9 +286,9 @@ function find_(sh, email, w) {
 /* remembered row numbers; deleting a whole tab starts a new generation so old numbers are never used */
 function rkey_(name, email) { return 'r:' + name + ':' + (CacheService.getScriptCache().get('g:' + name) || '') + ':' + email; }
 
-/* tabs whose rows never move (nothing deletes them), so a remembered row number can be trusted without checking */
+/* remembered row numbers are checked against the email in column A before use (someone may delete or sort rows
+   by hand); only the Load Test tab, which nothing else touches, skips the check */
 var STABLE_ROWS = {};
-STABLE_ROWS[STU] = 1;
 STABLE_ROWS['Load Test'] = 1;
 
 /* one save is normally a single write to the Sheet: the row number and its number of parts are remembered,
