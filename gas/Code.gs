@@ -23,7 +23,7 @@ var CFG = {
   studentDomains: ['students.nccvt.k12.de.us'],
   staffDomains: ['nccvt.k12.de.us'],
   staffEmails: ['skillworks@nccvotech.com'],   // single staff accounts outside the staff domains
-  admins: ['nick.grajewski@nccvt.k12.de.us', 'skillworks@nccvotech.com']
+  admins: ['nick.grajewski@nccvt.k12.de.us', 'skillworks@nccvotech.com', 'david.king@nccvt.k12.de.us']
 };
 
 var CHUNK = 45000;          // characters per cell (a cell holds 50,000)
