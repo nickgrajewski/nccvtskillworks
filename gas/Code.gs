@@ -42,8 +42,9 @@ function doGet() {
 }
 
 function doPost(e) {
+  var q = {};
   try {
-    var q = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    q = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     var who = whoIs_(q.tok);
     switch (q.op) {
       case 'push':    return out_(push_(who, q));
@@ -63,7 +64,9 @@ function doPost(e) {
     throw new Error('op');
   } catch (err) {
     var m = String((err && err.message) || err);
-    return out_({ ok: false, error: /^[a-z]{2,10}$/.test(m) ? m : 'server' });
+    var o = { ok: false, error: /^[a-z]{2,10}$/.test(m) ? m : 'server' };
+    if (q && q.op === 'lt') o.detail = m.slice(0, 120);   // the load test shows what went wrong
+    return out_(o);
   }
 }
 
@@ -185,7 +188,7 @@ function teacherDel_(who, q) {
     try { rec = JSON.parse(readParts_(sh, [row], CLS_HEAD.length)[0]); } catch (e) {}
     if (rec && rec.data && Array.isArray(rec.data.classes) && rec.data.classes.length) throw new Error('bad');
     sh.deleteRow(row);
-    CacheService.getScriptCache().remove('r:' + CLS + ':' + email);
+    CacheService.getScriptCache().remove(rkey_(CLS, email));
   } finally { lock.releaseLock(); }
   try { replaceRows_(CL, CL_HEAD, email, [], [0, 2]); replaceRows_(RO, RO_HEAD, email, [], [0, 2, 5]); } catch (e) {}
   return { ok: true };
@@ -257,13 +260,17 @@ function meta_(sh, w) {
   var n = sh.getLastRow() - 1;
   if (n < 1) return [];
   var head = Math.min(w, sh.getLastColumn());
-  return sh.getRange(2, 1, n, head).getValues().map(function (v, i) { return { row: i + 2, v: v }; })
+  var rows = sh.getRange(2, 1, n, head).getValues().map(function (v, i) { return { row: i + 2, v: v }; })
     .filter(function (m) { return m.v[0]; });
+  // the same person twice (two first saves at once): keep the newer row
+  var best = {}, dup = false;
+  rows.forEach(function (m) { var k = String(m.v[0]).toLowerCase(), o = best[k]; if (o) dup = true; if (!o || Number(m.v[2]) >= Number(o.v[2])) best[k] = m; });
+  return dup ? rows.filter(function (m) { return best[String(m.v[0]).toLowerCase()] === m; }) : rows;
 }
 
 function find_(sh, email, w) {
-  var cache = CacheService.getScriptCache(), key = 'r:' + sh.getName() + ':' + email, hit = Number(cache.get(key));
-  if (hit && hit <= sh.getLastRow() && String(sh.getRange(hit, 1).getValue()).toLowerCase() === email) return hit;
+  var cache = CacheService.getScriptCache(), key = rkey_(sh.getName(), email), hit = Number(String(cache.get(key) || '').split('|')[0]);
+  if (hit && (STABLE_ROWS[sh.getName()] || (hit <= sh.getLastRow() && String(sh.getRange(hit, 1).getValue()).toLowerCase() === email))) return hit;
   var n = sh.getLastRow() - 1;
   if (n < 1) return 0;
   var col = sh.getRange(2, 1, n, 1).getValues();
@@ -273,34 +280,38 @@ function find_(sh, email, w) {
   return 0;
 }
 
+/* remembered row numbers; deleting a whole tab starts a new generation so old numbers are never used */
+function rkey_(name, email) { return 'r:' + name + ':' + (CacheService.getScriptCache().get('g:' + name) || '') + ':' + email; }
+
+/* tabs whose rows never move (nothing deletes them), so a remembered row number can be trusted without checking */
+var STABLE_ROWS = {};
+STABLE_ROWS[STU] = 1;
+STABLE_ROWS['Load Test'] = 1;
+
+/* one save is normally a single write to the Sheet: the row number and its number of parts are remembered,
+   and a new person is one atomic append (no lock, so saves never wait on each other) */
 function write_(name, head, email, metaRow, text) {
-  var sh = sheet_(name, head), w = head.length;
+  var sh = sheet_(name, head), cache = CacheService.getScriptCache(), key = rkey_(name, email), mkey = 'mc:' + name + ':' + (cache.get('g:' + name) || '');
   var parts = [];
   for (var i = 0; i < text.length; i += CHUNK) parts.push(text.slice(i, i + CHUNK));
   var partsCol = head.indexOf('Parts');
   metaRow[partsCol] = parts.length;
-  var row = find_(sh, email, w);
-  if (!row) {
-    // a new person: hold the lock so two first saves can't make two rows
-    var lock = LockService.getScriptLock();
-    lock.waitLock(20000);
-    try {
-      row = find_(sh, email, w);
-      if (!row) {
-        row = sh.getLastRow() + 1;
-        sh.getRange(row, 1).setValue(email);
-        SpreadsheetApp.flush();
-        CacheService.getScriptCache().put('r:' + name + ':' + email, String(row), 21600);
-      }
-    } finally { lock.releaseLock(); }
-  }
-  var old = Number(sh.getRange(row, partsCol + 1).getValue()) || 0;
   // a leading apostrophe keeps Sheets from reading text as a formula or number (it isn't stored)
   var cells = metaRow.map(function (v, k) { return k > 0 && typeof v === 'string' && v ? "'" + v : v; })
     .concat(parts.map(function (t) { return "'" + t; }));
+  var row = 0, old = 0, hit = String(cache.get(key) || '').split('|');
+  if (hit[1] != null && hit[1] !== '' && Number(hit[0]) && (STABLE_ROWS[name] || String(sh.getRange(Number(hit[0]), 1).getValue()).toLowerCase() === email)) { row = Number(hit[0]); old = Number(hit[1]) || 0; }
+  if (!row) { row = find_(sh, email, head.length); if (row) old = Number(sh.getRange(row, partsCol + 1).getValue()) || 0; }
+  var mc = Number(cache.get(mkey)) || 0;
+  if (mc < cells.length + 2) { mc = sh.getMaxColumns(); if (mc < cells.length + 2) { sh.insertColumnsAfter(mc, cells.length + 2 - mc); mc = cells.length + 2; } cache.put(mkey, String(mc), 21600); }
+  if (!row) {
+    // two first saves at the very same moment could make two rows; readers keep the newer one
+    sh.appendRow(cells);
+    return;
+  }
   for (var j = parts.length; j < old; j++) cells.push('');
-  if (sh.getMaxColumns() < cells.length) sh.insertColumnsAfter(sh.getMaxColumns(), cells.length - sh.getMaxColumns());
   sh.getRange(row, 1, 1, cells.length).setValues([cells]);
+  cache.put(key, row + '|' + parts.length, 21600);
 }
 
 /** the joined data parts of the given rows, in the same order */
@@ -353,7 +364,7 @@ function setDel_(who, q) {
   lock.waitLock(20000);
   try {
     var row = find_(sh, String(q.id || ''), SETS_HEAD.length);
-    if (row) { sh.deleteRow(row); CacheService.getScriptCache().remove('r:' + SETS + ':' + String(q.id)); }
+    if (row) { sh.deleteRow(row); CacheService.getScriptCache().remove(rkey_(SETS, String(q.id))); }
   } finally { lock.releaseLock(); }
   return { ok: true };
 }
@@ -452,6 +463,7 @@ function loadTestClear_(who) {
   if (!who.admin) throw new Error('admin');
   var ss = CFG.sheetId ? SpreadsheetApp.openById(CFG.sheetId) : SpreadsheetApp.getActive(), sh = ss.getSheetByName(LT);
   if (sh) ss.deleteSheet(sh);
+  CacheService.getScriptCache().put('g:' + LT, String(Date.now()), 21600);
   return { ok: true };
 }
 
