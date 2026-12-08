@@ -503,7 +503,33 @@ function edit_(who, q) {
 /** a student's own edits; admins can ask for everyone's (the history) */
 function edits_(who, q) {
   if (q && q.all) { if (!who.admin) throw new Error('admin'); return { ok: true, ed: allEdits_() }; }
-  return { ok: true, ed: editsFor_(who.email) };
+  return { ok: true, ed: editsFor_(who.email), inv: invitesFor_(who.email) };
+}
+
+/** classes whose teacher put this student on the class list (so the student can join without a link or code) */
+function invitesFor_(email) {
+  try {
+    var ro = view_(RO, RO_HEAD), n = ro.getLastRow() - 1;
+    if (n < 1) return [];
+    var te = ro.getRange(2, 2, n, 1).getValues(), se = ro.getRange(2, 7, n, 1).getValues(), ci = ro.getRange(2, 15, n, 1).getValues(), want = {};
+    for (var i = 0; i < n; i++) if (low_(se[i][0]) === email) { var t = low_(te[i][0]); (want[t] = want[t] || {})[String(ci[i][0])] = 1; }
+    var out = [], sh = sheet_(CLS, CLS_HEAD);
+    Object.keys(want).forEach(function (t) {
+      var row = find_(sh, t, CLS_HEAD.length);
+      if (!row) return;
+      var rec = null;
+      try { rec = JSON.parse(readParts_(sh, [row], CLS_HEAD.length)[0]); } catch (e) {}
+      if (!rec || !rec.data || !Array.isArray(rec.data.classes)) return;
+      var tn = String((rec.data.settings && rec.data.settings.teacher) || rec.name || t).slice(0, 80);
+      rec.data.classes.forEach(function (c) {
+        if (!want[t][String(c.id)] || !(c.students || []).some(function (x) { return low_(x.email) === email; })) return;
+        var o = { t: t, n: tn, c: String(c.id), cn: String(c.name || 'Class') + (c.period ? ', Period ' + c.period : ''), co: String(c.course || ''), e: Number(c.ed) || 0 };
+        if (c.mx && c.mx.i) o.mx = c.mx;
+        out.push(o);
+      });
+    });
+    return out;
+  } catch (e) { return []; }
 }
 
 /* ---------- load test (admins): writes realistic student-sized records to a separate "Load Test" tab ---------- */
