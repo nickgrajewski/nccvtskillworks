@@ -503,7 +503,33 @@ function edit_(who, q) {
 /** a student's own edits; admins can ask for everyone's (the history) */
 function edits_(who, q) {
   if (q && q.all) { if (!who.admin) throw new Error('admin'); return { ok: true, ed: allEdits_() }; }
-  return { ok: true, ed: editsFor_(who.email), inv: invitesFor_(who.email) };
+  return { ok: true, ed: editsFor_(who.email), inv: invitesFor_(who.email), gone: goneFor_(who.email, q && q.mine) };
+}
+
+/** of the classes this student's device lists ({t, c, j: when they joined}), the ones a teacher removed them from
+    after they joined, or deleted (the teacher saved since the student joined and the class is gone) */
+function goneFor_(email, mine) {
+  try {
+    if (!Array.isArray(mine) || !mine.length) return [];
+    var sh = sheet_(CLS, CLS_HEAD), out = [], recs = {};
+    mine.slice(0, 20).forEach(function (k) {
+      var t = low_(k && k.t), cid = String((k && k.c) || ''), j = Number(k && k.j) || 0;
+      if (!t || !cid) return;
+      if (!(t in recs)) {
+        var row = find_(sh, t, CLS_HEAD.length), r = null;
+        if (row) { try { r = JSON.parse(readParts_(sh, [row], CLS_HEAD.length)[0]); r._t = Number(sh.getRange(row, 3).getValue()) || 0; } catch (e) { r = null; } }
+        recs[t] = r;
+      }
+      var r = recs[t];
+      if (!r || !r.data || !Array.isArray(r.data.classes)) return;
+      var c = r.data.classes.filter(function (x) { return String(x.id) === cid; })[0];
+      if (!c) { if (r._t > j + 60000) out.push({ t: t, c: cid, why: 'deleted' }); return; }
+      if ((c.students || []).some(function (x) { return low_(x.email) === email; })) return;
+      var when = c.removed && Number(c.removed[email]);
+      if (when && when > j) out.push({ t: t, c: cid, why: 'removed' });
+    });
+    return out;
+  } catch (e) { return []; }
 }
 
 /** classes whose teacher put this student on the class list (so the student can join without a link or code) */
