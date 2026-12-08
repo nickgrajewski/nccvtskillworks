@@ -54,6 +54,8 @@ function doPost(e) {
       case 'setsave': return out_(setSave_(who, q));
       case 'setdel':  return out_(setDel_(who, q));
       case 'teacherdel': return out_(teacherDel_(who, q));
+      case 'lt':      return out_(loadTest_(who, q));
+      case 'ltclear': return out_(loadTestClear_(who));
       case 'pull':    return out_(pull_(who, q));
       case 'admin':   return out_(admin_(who, q));
       case 'ping':    return out_({ ok: true, email: who.email, staff: who.staff, admin: who.admin });
@@ -81,9 +83,7 @@ function rebuildViews() {
   var ct = sheet_(CLS, CLS_HEAD), cm = meta_(ct, CLS_HEAD.length);
   var texts = readParts_(ct, cm.map(function (m) { return m.row; }), CLS_HEAD.length);
   cm.forEach(function (m, i) { try { teacherViews_(low_(m.v[0]), JSON.parse(texts[i])); } catch (e) {} });
-  meta_(sheet_(STU, STU_HEAD), STU_HEAD.length).forEach(function (m) {
-    try { var sm = JSON.parse(String(m.v[5] || '{}')); rosterStats_(low_(m.v[0]), stats_(sm.p, sm.dy), Number(m.v[2]) || Date.now()); } catch (e) {}
-  });
+  refreshRosterStats_(0);
 }
 
 /* ---------- who is asking ---------- */
@@ -134,7 +134,6 @@ function push_(who, q) {
   if (sumText.length > CHUNK) { sum.r = []; sumText = JSON.stringify(sum); }
   if (sumText.length > CHUNK) { sum.dy = sum.dy.slice(-30); sumText = JSON.stringify(sum).slice(0, CHUNK); }
   write_(STU, STU_HEAD, who.email, [who.email, String(rec.name || '').slice(0, 80), now, teachers.join(','), 0, sumText], text);
-  try { rosterStats_(who.email, stats_(src, rec.payload.dy), now); } catch (e) {}
   return { ok: true, t: now };
 }
 
@@ -217,6 +216,7 @@ function pull_(who, q) {
   rows.forEach(function (m, i) {
     try { recs.push({ email: String(m.v[0]), t: Number(m.v[2]), rec: JSON.parse(texts[i]) }); } catch (e) {}
   });
+  maybeRosterStats_();
   return { ok: true, now: now, total: total, recs: recs };
 }
 
@@ -237,6 +237,7 @@ function admin_(who, q) {
   cm.forEach(function (m, i) {
     try { var j = JSON.parse(texts[i]); teachers.push({ email: String(m.v[0]), name: String(m.v[1]), t: Number(m.v[2]), by: String(j.by || j.email || ''), data: j.data }); } catch (e) {}
   });
+  maybeRosterStats_();
   return { ok: true, now: now, students: students, teachers: teachers, nStudents: sm.length, nTeachers: meta_(ct, CLS_HEAD.length).length };
 }
 
@@ -402,6 +403,56 @@ function teacherViews_(email, rec) {
   });
   replaceRows_(CL, CL_HEAD, email, cl, [0, 2]);
   replaceRows_(RO, RO_HEAD, email, ro, [0, 2, 5]);
+}
+
+/** every few minutes, during a teacher's or admin's request (never a student's): bring the Rosters numbers up to date
+    for students who saved since the last refresh. Student saves stay quick and never wait on each other. */
+var RS_EVERY = 5 * 60 * 1000;
+function maybeRosterStats_() {
+  try {
+    var c = CacheService.getScriptCache(), last = Number(c.get('rs:last')) || 0;
+    if (Date.now() - last < RS_EVERY) return;
+    var lock = LockService.getScriptLock();
+    if (!lock.tryLock(0)) return;
+    try { c.put('rs:last', String(Date.now()), 21600); refreshRosterStats_(last); } finally { lock.releaseLock(); }
+  } catch (e) {}
+}
+function refreshRosterStats_(since) {
+  var ro = view_(RO, RO_HEAD), n = ro.getLastRow() - 1;
+  if (n < 1) return 0;
+  var st = sheet_(STU, STU_HEAD), meta = meta_(st, 3).filter(function (m) { return Number(m.v[2]) > since; });
+  if (!meta.length) return 0;
+  var sums = meta.length > 40 ? (function () { var col = st.getRange(2, 6, st.getLastRow() - 1, 1).getValues(); return meta.map(function (m) { return col[m.row - 2][0]; }); })()
+    : meta.map(function (m) { return st.getRange(m.row, 6).getValue(); });
+  var by = {};
+  meta.forEach(function (m, i) { try { var sm = JSON.parse(String(sums[i] || '{}')); by[low_(m.v[0])] = stats_(sm.p, sm.dy).concat([new Date(Number(m.v[2]))]); } catch (e) {} });
+  var block = ro.getRange(2, 7, n, 8).getValues(), dirty = 0;
+  for (var i = 0; i < block.length; i++) {
+    var s = by[low_(block[i][0])];
+    if (!s) continue;
+    var old = block[i][7];
+    if (old instanceof Date && old.getTime() >= s[6].getTime()) continue;
+    for (var k = 0; k < 7; k++) block[i][k + 1] = s[k];
+    dirty++;
+  }
+  if (dirty) ro.getRange(2, 8, n, 7).setValues(block.map(function (r) { return r.slice(1); }));
+  return dirty;
+}
+
+/* ---------- load test (admins): writes realistic student-sized records to a separate "Load Test" tab ---------- */
+var LT = 'Load Test', LT_HEAD = ['Slot', 'Name', 'Updated', 'Parts'];
+function loadTest_(who, q) {
+  if (!who.admin) throw new Error('admin');
+  var t0 = Date.now(), slot = Math.max(1, Math.min(5000, Math.floor(Number(q.slot) || 1))), kb = Math.max(1, Math.min(200, Number(q.kb) || 20));
+  var text = JSON.stringify({ app: 'skillworks-loadtest', slot: slot, t: t0, pad: new Array(Math.round(kb * 1024)).join('x') });
+  write_(LT, LT_HEAD, 'slot-' + slot, ['slot-' + slot, 'Simulated student ' + slot, t0, 0], text);
+  return { ok: true, ms: Date.now() - t0 };
+}
+function loadTestClear_(who) {
+  if (!who.admin) throw new Error('admin');
+  var ss = CFG.sheetId ? SpreadsheetApp.openById(CFG.sheetId) : SpreadsheetApp.getActive(), sh = ss.getSheetByName(LT);
+  if (sh) ss.deleteSheet(sh);
+  return { ok: true };
 }
 
 /** a student saved: refresh the numbers on that student's roster rows (skipped if busy; the teacher's next save catches up) */
