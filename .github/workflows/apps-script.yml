@@ -1,0 +1,35 @@
+# Updates the SkillWorks beta server (Apps Script) whenever gas/ changes on main.
+# Uploads gas/ to the script and moves the existing web app deployment to the new version,
+# so the /exec address never changes. Secrets: CLASPRC_JSON, SCRIPT_ID, DEPLOYMENT_ID.
+name: Update Apps Script
+on:
+  push:
+    branches: [main]
+    paths: ['gas/**']
+  workflow_dispatch:
+concurrency: apps-script
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install -g @google/clasp@3
+      - name: Sign in and point at the script
+        env:
+          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+          SCRIPT_ID: ${{ secrets.SCRIPT_ID }}
+        run: |
+          printf '%s' "$CLASPRC_JSON" > ~/.clasprc.json
+          printf '{"scriptId":"%s","rootDir":"gas"}' "$SCRIPT_ID" > .clasp.json
+      - name: Upload the code
+        run: clasp push --force
+      - name: Move the web app to the new version
+        env:
+          DEPLOYMENT_ID: ${{ secrets.DEPLOYMENT_ID }}
+        run: clasp create-deployment -i "$DEPLOYMENT_ID" -d "SkillWorks $(git rev-parse --short HEAD)"
+      - name: Forget the sign-in
+        if: always()
+        run: rm -f ~/.clasprc.json

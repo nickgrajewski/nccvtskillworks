@@ -1,0 +1,449 @@
+/**
+ * SkillWorks beta server (Google Apps Script; data in the Google Sheet named by CFG.sheetId).
+ *
+ * Stores each student's progress and each teacher's class list in this Sheet, so teachers and
+ * administrators read one place instead of hundreds of shared Drive files.
+ *
+ * Every request carries the person's Google access token from the SkillWorks site. Before reading or
+ * writing anything, this script asks Google who the token belongs to and checks that it was issued to
+ * the SkillWorks sign-in (the client ID below) for a school account.
+ *
+ *   Students  write only their own record, and read only their own record.
+ *   Teachers  read only the students who joined one of their classes.
+ *   Admins    (listed below) read every class list and a summary of every student, and can change
+ *             any teacher's classes (the teacher's dashboard picks up the change).
+ *
+ * Deploy: Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone.
+ * ("Anyone" lets the SkillWorks page reach the script; the token check above decides who gets data.)
+ */
+var CFG = {
+  // the Google Sheet that holds the data (works whether the script was made inside the Sheet or on its own)
+  sheetId: '1ZPeByg-cBODgSlovMx4kELM4bKavc6G-uM-1RkLbxdg',
+  clientId: '905436248578-cnjlntkdh9gdsd53kib5sq7q6gn5rhqs.apps.googleusercontent.com',
+  studentDomains: ['students.nccvt.k12.de.us'],
+  staffDomains: ['nccvt.k12.de.us'],
+  staffEmails: ['skillworks@nccvotech.com'],   // single staff accounts outside the staff domains
+  admins: ['nick.grajewski@nccvt.k12.de.us', 'skillworks@nccvotech.com']
+};
+
+var CHUNK = 45000;          // characters per cell (a cell holds 50,000)
+var MAX_LEN = 1500000;      // largest record accepted, in characters
+var STU = 'Students', CLS = 'Classes';
+var CL = 'Class List', RO = 'Rosters';   // readable tabs the script keeps up to date (edit classes in the dashboard, not here)
+var CL_HEAD = ['Teacher', 'Teacher email', 'Class', 'Course', 'Period', 'Students', 'Co-teachers', 'Class changed', 'Class ID'];
+var RO_HEAD = ['Teacher', 'Teacher email', 'Class', 'Course', 'Period', 'Student', 'Student email', 'Lessons practiced', 'Questions answered', 'Accuracy %', 'Lessons mastered (90+)', 'Days practiced', 'Last practiced', 'Stats as of', 'Class ID'];
+var SETS = 'Skill Sets', SETS_HEAD = ['Id', 'Name', 'Updated', 'By', 'Lessons', 'Lesson ids'];   // district skill sets (Mission 1000 and others)
+var COURSES = {alg1:'Algebra 1',geometry:'Geometry',alg2:'Algebra 2',stats:'Statistics',precalc:'Pre-Calculus',calc:'Honors Calculus',sat:'SAT Math',satrw:'SAT Reading and Writing',ela1:'ELA 1',ela1h:'Honors ELA 1',ela2:'ELA 2',ela2h:'Honors ELA 2',ela3:'ELA 3',ela3h:'Honors ELA 3',ela4:'ELA 4',ela4h:'Honors ELA 4',gs:'Global Studies',ce:'Civics and Economics',ush:'U.S. History'};
+var STU_HEAD = ['Email', 'Name', 'Updated', 'Teachers', 'Parts', 'Summary'];  // data parts start in column G
+var CLS_HEAD = ['Email', 'Name', 'Updated', 'Parts'];                          // data parts start in column E
+
+function doGet() {
+  return out_({ ok: true, app: 'skillworks-beta', time: Date.now() });
+}
+
+function doPost(e) {
+  try {
+    var q = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    var who = whoIs_(q.tok);
+    switch (q.op) {
+      case 'push':    return out_(push_(who, q));
+      case 'me':      return out_(me_(who));
+      case 'classes': return out_(classes_(who, q));
+      case 'mine':    return out_(mine_(who));
+      case 'sets':    return out_(sets_(who));
+      case 'setsave': return out_(setSave_(who, q));
+      case 'setdel':  return out_(setDel_(who, q));
+      case 'teacherdel': return out_(teacherDel_(who, q));
+      case 'pull':    return out_(pull_(who, q));
+      case 'admin':   return out_(admin_(who, q));
+      case 'ping':    return out_({ ok: true, email: who.email, staff: who.staff, admin: who.admin });
+    }
+    throw new Error('op');
+  } catch (err) {
+    var m = String((err && err.message) || err);
+    return out_({ ok: false, error: /^[a-z]{2,10}$/.test(m) ? m : 'server' });
+  }
+}
+
+/** Run once from the editor (optional): creates the two tabs and asks for permissions. */
+function setup() {
+  sheet_(STU, STU_HEAD);
+  sheet_(CLS, CLS_HEAD);
+  view_(CL, CL_HEAD);
+  view_(RO, RO_HEAD);
+  rebuildViews();
+  UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?access_token=x', { muteHttpExceptions: true });
+}
+
+/** Run from the editor any time: rebuilds Class List and Rosters from everything already saved (setup runs it too). */
+function rebuildViews() {
+  [[CL, CL_HEAD], [RO, RO_HEAD]].forEach(function (v) { var sh = view_(v[0], v[1]), n = sh.getLastRow() - 1; if (n > 0) sh.getRange(2, 1, n, v[1].length).clearContent(); });
+  var ct = sheet_(CLS, CLS_HEAD), cm = meta_(ct, CLS_HEAD.length);
+  var texts = readParts_(ct, cm.map(function (m) { return m.row; }), CLS_HEAD.length);
+  cm.forEach(function (m, i) { try { teacherViews_(low_(m.v[0]), JSON.parse(texts[i])); } catch (e) {} });
+  meta_(sheet_(STU, STU_HEAD), STU_HEAD.length).forEach(function (m) {
+    try { var sm = JSON.parse(String(m.v[5] || '{}')); rosterStats_(low_(m.v[0]), stats_(sm.p, sm.dy), Number(m.v[2]) || Date.now()); } catch (e) {}
+  });
+}
+
+/* ---------- who is asking ---------- */
+function whoIs_(tok) {
+  if (!tok || typeof tok !== 'string' || tok.length > 4096) throw new Error('token');
+  var cache = CacheService.getScriptCache();
+  var key = 't:' + Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, tok));
+  var hit = cache.get(key);
+  if (hit) return JSON.parse(hit);
+  var r = UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?access_token=' + encodeURIComponent(tok), { muteHttpExceptions: true });
+  if (r.getResponseCode() !== 200) throw new Error('token');
+  var ti = JSON.parse(r.getContentText());
+  if (ti.azp !== CFG.clientId && ti.aud !== CFG.clientId) throw new Error('token');
+  var email = ti.email && String(ti.email_verified) !== 'false' ? String(ti.email) : '';
+  if (!email) {
+    // the SkillWorks token has Drive access, so Drive can say whose it is
+    var a = UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)',
+      { headers: { Authorization: 'Bearer ' + tok }, muteHttpExceptions: true });
+    if (a.getResponseCode() !== 200) throw new Error('token');
+    email = String(((JSON.parse(a.getContentText()) || {}).user || {}).emailAddress || '');
+  }
+  email = email.toLowerCase();
+  var dom = email.split('@')[1] || '';
+  var staff = CFG.staffDomains.indexOf(dom) >= 0 || CFG.staffEmails.indexOf(email) >= 0, student = CFG.studentDomains.indexOf(dom) >= 0;
+  if (!staff && !student) throw new Error('domain');
+  var who = { email: email, staff: staff, admin: CFG.admins.indexOf(email) >= 0 };
+  var ttl = Math.min(Number(ti.expires_in) || 300, 3600) - 30;
+  if (ttl > 0) cache.put(key, JSON.stringify(who), ttl);
+  return who;
+}
+
+/* ---------- students ---------- */
+function push_(who, q) {
+  var text = String(q.rec || '');
+  if (!text || text.length > MAX_LEN) throw new Error(text ? 'big' : 'bad');
+  var rec = JSON.parse(text);
+  if (!rec || rec.app !== 'skillworks-share' || low_(rec.email) !== who.email || !rec.payload || low_(rec.payload.email) !== who.email) throw new Error('bad');
+  var teachers = [];
+  (rec.classes || []).forEach(function (k) {
+    var t = low_(k && k.t);
+    if (t && isStaff_(t) && teachers.indexOf(t) < 0) teachers.push(t);
+  });
+  var now = Date.now();
+  var p = {}, src = rec.payload.p || {};
+  for (var k in src) if (Array.isArray(src[k])) p[k] = src[k].slice(0, 4).concat(src[k][5] ? [0, src[k][5]] : []);
+  var sum = { classes: rec.classes || [], p: p, r: Array.isArray(rec.payload.r) ? rec.payload.r.slice(0, 20) : [], dy: Array.isArray(rec.payload.dy) ? rec.payload.dy.slice(-180) : [] };
+  var sumText = JSON.stringify(sum);
+  if (sumText.length > CHUNK) { sum.r = []; sumText = JSON.stringify(sum); }
+  if (sumText.length > CHUNK) { sum.dy = sum.dy.slice(-30); sumText = JSON.stringify(sum).slice(0, CHUNK); }
+  write_(STU, STU_HEAD, who.email, [who.email, String(rec.name || '').slice(0, 80), now, teachers.join(','), 0, sumText], text);
+  try { rosterStats_(who.email, stats_(src, rec.payload.dy), now); } catch (e) {}
+  return { ok: true, t: now };
+}
+
+function me_(who) {
+  var row = find_(sheet_(STU, STU_HEAD), who.email, STU_HEAD.length);
+  return { ok: true, rec: row ? JSON.parse(readParts_(sheet_(STU, STU_HEAD), [row], STU_HEAD.length)[0] || 'null') : null };
+}
+
+/* ---------- teachers ---------- */
+function classes_(who, q) {
+  if (!who.staff) throw new Error('staff');
+  var text = String(q.rec || '');
+  if (!text || text.length > MAX_LEN * 3) throw new Error(text ? 'big' : 'bad');
+  var rec = JSON.parse(text), target = low_(rec && rec.email);
+  if (!rec || rec.app !== 'skillworks-classes' || !target || !rec.data || !Array.isArray(rec.data.classes)) throw new Error('bad');
+  // an admin may save any staff member's classes (editing their dashboard); everyone else only their own
+  if (target !== who.email) {
+    if (!who.admin) throw new Error('bad');
+    if (!isStaff_(target)) throw new Error('bad');
+  }
+  var sh = sheet_(CLS, CLS_HEAD), row = find_(sh, target, CLS_HEAD.length);
+  // someone else saved after this copy was loaded: refuse, so the newer change isn't lost
+  var curT = row ? Number(sh.getRange(row, 3).getValue()) || 0 : 0;
+  if (row && q.base != null) {
+    if (curT > (Number(q.base) || 0)) {
+      var old = null;
+      try { old = JSON.parse(readParts_(sh, [row], CLS_HEAD.length)[0]); } catch (e) {}
+      if (low_(old && (old.by || old.email)) !== who.email) throw new Error('stale');
+    }
+  }
+  rec.email = target;
+  rec.by = who.email;
+  text = JSON.stringify(rec);
+  var now = Math.max(Date.now(), curT + 1);   // always later than the copy it replaces
+  write_(CLS, CLS_HEAD, target, [target, String(rec.name || '').slice(0, 80), now, 0], text);
+  try { teacherViews_(target, rec); } catch (e) {}
+  return { ok: true, t: now };
+}
+
+/** an admin removes a teacher they added by mistake (only while the teacher has no classes) */
+function teacherDel_(who, q) {
+  if (!who.admin) throw new Error('admin');
+  var email = low_(q.email), sh = sheet_(CLS, CLS_HEAD), lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var row = find_(sh, email, CLS_HEAD.length);
+    if (!row) return { ok: true };
+    var rec = null;
+    try { rec = JSON.parse(readParts_(sh, [row], CLS_HEAD.length)[0]); } catch (e) {}
+    if (rec && rec.data && Array.isArray(rec.data.classes) && rec.data.classes.length) throw new Error('bad');
+    sh.deleteRow(row);
+    CacheService.getScriptCache().remove('r:' + CLS + ':' + email);
+  } finally { lock.releaseLock(); }
+  try { replaceRows_(CL, CL_HEAD, email, [], [0, 2]); replaceRows_(RO, RO_HEAD, email, [], [0, 2, 5]); } catch (e) {}
+  return { ok: true };
+}
+
+/** a teacher's own saved classes (so their dashboard can pick up an admin's changes) */
+function mine_(who) {
+  if (!who.staff) throw new Error('staff');
+  var sh = sheet_(CLS, CLS_HEAD), row = find_(sh, who.email, CLS_HEAD.length);
+  if (!row) return { ok: true, t: 0, rec: null };
+  var rec = null;
+  try { rec = JSON.parse(readParts_(sh, [row], CLS_HEAD.length)[0]); } catch (e) {}
+  return { ok: true, t: Number(sh.getRange(row, 3).getValue()) || 0, rec: rec };
+}
+
+/** the students who joined one of this teacher's classes and changed since `since` */
+function pull_(who, q) {
+  if (!who.staff) throw new Error('staff');
+  var since = Number(q.since) || 0, now = Date.now();
+  var sh = sheet_(STU, STU_HEAD), meta = meta_(sh, STU_HEAD.length), rows = [], total = 0;
+  meta.forEach(function (m) {
+    if ((',' + m.v[3] + ',').indexOf(',' + who.email + ',') < 0) return;
+    total++;
+    if (Number(m.v[2]) > since) rows.push(m);
+  });
+  var texts = readParts_(sh, rows.map(function (m) { return m.row; }), STU_HEAD.length);
+  var recs = [];
+  rows.forEach(function (m, i) {
+    try { recs.push({ email: String(m.v[0]), t: Number(m.v[2]), rec: JSON.parse(texts[i]) }); } catch (e) {}
+  });
+  return { ok: true, now: now, total: total, recs: recs };
+}
+
+/* ---------- administrators ---------- */
+function admin_(who, q) {
+  if (!who.admin) throw new Error('admin');
+  var since = Number(q.since) || 0, now = Date.now();
+  var st = sheet_(STU, STU_HEAD), sm = meta_(st, STU_HEAD.length), students = [];
+  var changed = sm.filter(function (m) { return Number(m.v[2]) > since; });
+  changed.forEach(function (m) {
+    try {
+      var s = JSON.parse(String(m.v[5] || '{}'));
+      students.push({ email: String(m.v[0]), name: String(m.v[1]), t: Number(m.v[2]), classes: s.classes || [], p: s.p || {}, r: s.r || [], dy: s.dy || [] });
+    } catch (e) {}
+  });
+  var ct = sheet_(CLS, CLS_HEAD), cm = meta_(ct, CLS_HEAD.length).filter(function (m) { return Number(m.v[2]) > since; });
+  var texts = readParts_(ct, cm.map(function (m) { return m.row; }), CLS_HEAD.length), teachers = [];
+  cm.forEach(function (m, i) {
+    try { var j = JSON.parse(texts[i]); teachers.push({ email: String(m.v[0]), name: String(m.v[1]), t: Number(m.v[2]), by: String(j.by || j.email || ''), data: j.data }); } catch (e) {}
+  });
+  return { ok: true, now: now, students: students, teachers: teachers, nStudents: sm.length, nTeachers: meta_(ct, CLS_HEAD.length).length };
+}
+
+/* ---------- Sheet storage: one row per person, long JSON split across cells ---------- */
+function sheet_(name, head) {
+  var ss = CFG.sheetId ? SpreadsheetApp.openById(CFG.sheetId) : SpreadsheetApp.getActive(), sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name);
+    sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+/** metadata columns for every row (no data parts, so it stays fast) */
+function meta_(sh, w) {
+  var n = sh.getLastRow() - 1;
+  if (n < 1) return [];
+  var head = Math.min(w, sh.getLastColumn());
+  return sh.getRange(2, 1, n, head).getValues().map(function (v, i) { return { row: i + 2, v: v }; })
+    .filter(function (m) { return m.v[0]; });
+}
+
+function find_(sh, email, w) {
+  var cache = CacheService.getScriptCache(), key = 'r:' + sh.getName() + ':' + email, hit = Number(cache.get(key));
+  if (hit && hit <= sh.getLastRow() && String(sh.getRange(hit, 1).getValue()).toLowerCase() === email) return hit;
+  var n = sh.getLastRow() - 1;
+  if (n < 1) return 0;
+  var col = sh.getRange(2, 1, n, 1).getValues();
+  for (var i = col.length - 1; i >= 0; i--) {
+    if (String(col[i][0]).toLowerCase() === email) { cache.put(key, String(i + 2), 21600); return i + 2; }
+  }
+  return 0;
+}
+
+function write_(name, head, email, metaRow, text) {
+  var sh = sheet_(name, head), w = head.length;
+  var parts = [];
+  for (var i = 0; i < text.length; i += CHUNK) parts.push(text.slice(i, i + CHUNK));
+  var partsCol = head.indexOf('Parts');
+  metaRow[partsCol] = parts.length;
+  var row = find_(sh, email, w);
+  if (!row) {
+    // a new person: hold the lock so two first saves can't make two rows
+    var lock = LockService.getScriptLock();
+    lock.waitLock(20000);
+    try {
+      row = find_(sh, email, w);
+      if (!row) {
+        row = sh.getLastRow() + 1;
+        sh.getRange(row, 1).setValue(email);
+        SpreadsheetApp.flush();
+        CacheService.getScriptCache().put('r:' + name + ':' + email, String(row), 21600);
+      }
+    } finally { lock.releaseLock(); }
+  }
+  var old = Number(sh.getRange(row, partsCol + 1).getValue()) || 0;
+  // a leading apostrophe keeps Sheets from reading text as a formula or number (it isn't stored)
+  var cells = metaRow.map(function (v, k) { return k > 0 && typeof v === 'string' && v ? "'" + v : v; })
+    .concat(parts.map(function (t) { return "'" + t; }));
+  for (var j = parts.length; j < old; j++) cells.push('');
+  if (sh.getMaxColumns() < cells.length) sh.insertColumnsAfter(sh.getMaxColumns(), cells.length - sh.getMaxColumns());
+  sh.getRange(row, 1, 1, cells.length).setValues([cells]);
+}
+
+/** the joined data parts of the given rows, in the same order */
+function readParts_(sh, rows, w) {
+  if (!rows.length) return [];
+  var partsCol = w === STU_HEAD.length ? 5 : 4;   // 1-based column of "Parts"
+  var maxCol = sh.getLastColumn();
+  if (maxCol <= w) return rows.map(function () { return ''; });
+  var lo = Math.min.apply(null, rows), hi = Math.max.apply(null, rows), span = hi - lo + 1, out = [];
+  if (span <= rows.length * 3) {
+    // the rows sit close together: one read for the whole block
+    var block = sh.getRange(lo, 1, span, maxCol).getValues();
+    rows.forEach(function (r) { var v = block[r - lo]; out.push(v.slice(w, w + (Number(v[partsCol - 1]) || 0)).join('')); });
+  } else {
+    rows.forEach(function (r) {
+      var n = Number(sh.getRange(r, partsCol).getValue()) || 0;
+      out.push(n ? sh.getRange(r, w + 1, 1, n).getValues()[0].join('') : '');
+    });
+  }
+  return out;
+}
+
+/* ---------- district skill sets: lessons picked from any course, which any teacher can use as a class's course ---------- */
+function sets_(who) {
+  if (!who.staff) throw new Error('staff');
+  return { ok: true, sets: meta_(sheet_(SETS, SETS_HEAD), SETS_HEAD.length).map(function (m) {
+    return { id: String(m.v[0]), n: String(m.v[1]), t: Number(m.v[2]) || 0, by: String(m.v[3]), i: String(m.v[5] || '').split(',').filter(String) };
+  }) };
+}
+
+function setSave_(who, q) {
+  if (!who.admin) throw new Error('admin');
+  var s = q.set || {}, n = String(s.n || '').replace(/[<>&"'`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  var ids = (Array.isArray(s.i) ? s.i : []).map(String).filter(function (x, k, a) { return /^[a-z0-9]+:[A-Za-z0-9._-]+$/.test(x) && a.indexOf(x) === k; });
+  if (!n || !ids.length || ids.length > 400) throw new Error('bad');
+  var id = /^d[a-z0-9]{4,24}$/.test(String(s.id || '')) ? String(s.id) : 'd' + Utilities.getUuid().replace(/-/g, '').slice(0, 12).toLowerCase();
+  var sh = sheet_(SETS, SETS_HEAD), now = Date.now(), lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var row = find_(sh, id, SETS_HEAD.length);
+    if (!row) { if (s.id) throw new Error('gone'); row = sh.getLastRow() + 1; }
+    sh.getRange(row, 1, 1, 6).setValues([[id, "'" + n, now, who.email, ids.length, "'" + ids.join(',')]]);
+  } finally { lock.releaseLock(); }
+  return { ok: true, id: id, t: now };
+}
+
+function setDel_(who, q) {
+  if (!who.admin) throw new Error('admin');
+  var sh = sheet_(SETS, SETS_HEAD), lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var row = find_(sh, String(q.id || ''), SETS_HEAD.length);
+    if (row) { sh.deleteRow(row); CacheService.getScriptCache().remove('r:' + SETS + ':' + String(q.id)); }
+  } finally { lock.releaseLock(); }
+  return { ok: true };
+}
+
+/* ---------- readable tabs: Class List (one row per class) and Rosters (one row per student in a class) ---------- */
+function view_(name, head) {
+  var ss = CFG.sheetId ? SpreadsheetApp.openById(CFG.sheetId) : SpreadsheetApp.getActive(), sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name, name === CL ? 0 : 1);
+    sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+    sh.protect().setDescription('SkillWorks rebuilds this tab. Change classes in the Class Dashboard.').setWarningOnly(true);
+  }
+  return sh;
+}
+
+/** lesson stats from a progress map p {lesson: [score, answered, correct, lastTime, ...]} and practice days dy */
+function stats_(p, dy) {
+  var n = 0, q = 0, c = 0, m = 0, last = 0;
+  for (var k in (p || {})) {
+    var v = p[k];
+    if (!Array.isArray(v) || !(Number(v[1]) > 0)) continue;
+    n++; q += Number(v[1]) || 0; c += Number(v[2]) || 0;
+    if (Number(v[0]) >= 90) m++;
+    last = Math.max(last, Number(v[3]) || 0);
+  }
+  return [n, q, q ? Math.round(100 * c / q) : '', m, Array.isArray(dy) ? dy.length : 0, last ? new Date(last) : ''];
+}
+
+/** a teacher saved classes: replace that teacher's rows in both tabs */
+function teacherViews_(email, rec) {
+  var d = rec.data, tname = String(rec.name || email).slice(0, 80), cl = [], ro = [];
+  var oldRo = rows_(view_(RO, RO_HEAD), RO_HEAD.length), keep = {};
+  oldRo.forEach(function (r) { if (low_(r[1]) === email) keep[r[14] + '|' + low_(r[6])] = r; });
+  d.classes.forEach(function (c) {
+    var studs = Array.isArray(c.students) ? c.students : [], course = COURSES[c.course] || (c.mx && c.mx.n ? 'Skill set: ' + c.mx.n : String(c.course || ''));
+    cl.push([tname, email, String(c.name || ''), course, String(c.period || ''), studs.length,
+      (c.co || []).map(function (x) { return typeof x === 'string' ? x : (x && x.email) || ''; }).join(', '),
+      c.mt ? new Date(Number(c.mt)) : '', String(c.id || '')]);
+    studs.forEach(function (st) {
+      var se = low_(st.email), r = (d.reports || {})[se], old = keep[c.id + '|' + se];
+      var at = r && Number(r.at) || 0, s = r ? stats_(r.p, r.dy) : ['', '', '', '', '', ''];
+      // keep newer numbers a student already sent straight to the server
+      if (old && old[13] instanceof Date && old[13].getTime() > at) { s = old.slice(7, 13); at = old[13].getTime(); }
+      ro.push([tname, email, String(c.name || ''), course, String(c.period || ''), String(st.name || ''), se].concat(s, [at ? new Date(at) : '', String(c.id || '')]));
+    });
+  });
+  replaceRows_(CL, CL_HEAD, email, cl, [0, 2]);
+  replaceRows_(RO, RO_HEAD, email, ro, [0, 2, 5]);
+}
+
+/** a student saved: refresh the numbers on that student's roster rows (skipped if busy; the teacher's next save catches up) */
+function rosterStats_(email, s, now) {
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return;
+  try {
+    var sh = view_(RO, RO_HEAD), n = sh.getLastRow() - 1;
+    if (n < 1) return;
+    var col = sh.getRange(2, 7, n, 1).getValues();
+    for (var i = 0; i < col.length; i++) {
+      if (low_(col[i][0]) === email) sh.getRange(i + 2, 8, 1, 7).setValues([s.concat([new Date(now)])]);
+    }
+  } finally { lock.releaseLock(); }
+}
+
+function rows_(sh, w) {
+  var n = sh.getLastRow() - 1;
+  return n < 1 ? [] : sh.getRange(2, 1, n, w).getValues().filter(function (r) { return r[0] !== '' || r[1] !== ''; });
+}
+
+/** swap one teacher's rows (matched on column B) for new ones, keep everyone else's, sorted for reading */
+function replaceRows_(name, head, email, rows, sortCols) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var sh = view_(name, head), w = head.length, old = rows_(sh, w), n0 = sh.getLastRow() - 1;
+    var all = old.filter(function (r) { return low_(r[1]) !== email; }).concat(rows);
+    all.sort(function (a, b) {
+      for (var i = 0; i < sortCols.length; i++) {
+        var x = String(a[sortCols[i]]).toLowerCase(), y = String(b[sortCols[i]]).toLowerCase();
+        if (x !== y) return x < y ? -1 : 1;
+      }
+      return 0;
+    });
+    var out = all.map(function (r) { return r.map(function (v) { return typeof v === 'string' && v ? "'" + v : v; }); });
+    if (out.length) sh.getRange(2, 1, out.length, w).setValues(out);
+    if (n0 > out.length) sh.getRange(out.length + 2, 1, n0 - out.length, w).clearContent();
+  } finally { lock.releaseLock(); }
+}
+
+/* ---------- helpers ---------- */
+function low_(s) { return String(s || '').toLowerCase().trim(); }
+function isStaff_(email) { return CFG.staffDomains.indexOf(email.split('@')[1] || '') >= 0 || CFG.staffEmails.indexOf(email) >= 0; }
+function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
