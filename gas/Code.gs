@@ -56,6 +56,8 @@ function doPost(e) {
       case 'setdel':  return out_(setDel_(who, q));
       case 'teacherdel': return out_(teacherDel_(who, q));
       case 'lt':      return out_(loadTest_(who, q));
+      case 'edit':    return out_(edit_(who, q));
+      case 'edits':   return out_(edits_(who, q));
       case 'ltclear': return out_(loadTestClear_(who));
       case 'pull':    return out_(pull_(who, q));
       case 'admin':   return out_(admin_(who, q));
@@ -132,9 +134,10 @@ function push_(who, q) {
   var now = Date.now();
   var p = {}, src = rec.payload.p || {};
   for (var k in src) if (Array.isArray(src[k])) p[k] = src[k].slice(0, 4).concat(src[k][5] ? [0, src[k][5]] : []);
-  var sum = { classes: rec.classes || [], p: p, r: Array.isArray(rec.payload.r) ? rec.payload.r.slice(0, 20) : [], dy: Array.isArray(rec.payload.dy) ? rec.payload.dy.slice(-180) : [] };
+  var sat = Array.isArray(rec.payload.sat) ? rec.payload.sat.filter(Array.isArray).slice(-30).map(function (x) { return [x[0], x[1], x[2], 0, x[4], 0, x[6], x[7], 0, x[9], 0, x[11], x[12], x[13], x[14]]; }) : [];
+  var sum = { classes: rec.classes || [], p: p, r: Array.isArray(rec.payload.r) ? rec.payload.r.slice(0, 20) : [], dy: Array.isArray(rec.payload.dy) ? rec.payload.dy.slice(-180) : [], sat: sat };
   var sumText = JSON.stringify(sum);
-  if (sumText.length > CHUNK) { sum.r = []; sumText = JSON.stringify(sum); }
+  if (sumText.length > CHUNK) { sum.r = []; sum.sat = sum.sat.slice(-10); sumText = JSON.stringify(sum); }
   if (sumText.length > CHUNK) { sum.dy = sum.dy.slice(-30); sumText = JSON.stringify(sum).slice(0, CHUNK); }
   write_(STU, STU_HEAD, who.email, [who.email, String(rec.name || '').slice(0, 80), now, teachers.join(','), 0, sumText], text);
   return { ok: true, t: now };
@@ -142,7 +145,7 @@ function push_(who, q) {
 
 function me_(who) {
   var row = find_(sheet_(STU, STU_HEAD), who.email, STU_HEAD.length);
-  return { ok: true, rec: row ? JSON.parse(readParts_(sheet_(STU, STU_HEAD), [row], STU_HEAD.length)[0] || 'null') : null };
+  return { ok: true, rec: row ? JSON.parse(readParts_(sheet_(STU, STU_HEAD), [row], STU_HEAD.length)[0] || 'null') : null, ed: editsFor_(who.email) };
 }
 
 /* ---------- teachers ---------- */
@@ -212,12 +215,12 @@ function pull_(who, q) {
   meta.forEach(function (m) {
     if ((',' + m.v[3] + ',').indexOf(',' + who.email + ',') < 0) return;
     total++;
-    if (Number(m.v[2]) > since) rows.push(m);
+    if (Number(m.v[2]) >= since) rows.push(m);   // >= so a save in the same millisecond as the last check isn't missed
   });
   var texts = readParts_(sh, rows.map(function (m) { return m.row; }), STU_HEAD.length);
   var recs = [];
   rows.forEach(function (m, i) {
-    try { recs.push({ email: String(m.v[0]), t: Number(m.v[2]), rec: JSON.parse(texts[i]) }); } catch (e) {}
+    try { recs.push({ email: String(m.v[0]), t: Number(m.v[2]), rec: JSON.parse(texts[i]), ed: editsFor_(String(m.v[0]).toLowerCase()) }); } catch (e) {}
   });
   maybeRosterStats_();
   return { ok: true, now: now, total: total, recs: recs };
@@ -228,14 +231,14 @@ function admin_(who, q) {
   if (!who.admin) throw new Error('admin');
   var since = Number(q.since) || 0, now = Date.now();
   var st = sheet_(STU, STU_HEAD), sm = meta_(st, STU_HEAD.length), students = [];
-  var changed = sm.filter(function (m) { return Number(m.v[2]) > since; });
+  var changed = sm.filter(function (m) { return Number(m.v[2]) >= since; });
   changed.forEach(function (m) {
     try {
       var s = JSON.parse(String(m.v[5] || '{}'));
-      students.push({ email: String(m.v[0]), name: String(m.v[1]), t: Number(m.v[2]), classes: s.classes || [], p: s.p || {}, r: s.r || [], dy: s.dy || [] });
+      students.push({ email: String(m.v[0]), name: String(m.v[1]), t: Number(m.v[2]), classes: s.classes || [], p: s.p || {}, r: s.r || [], dy: s.dy || [], sat: s.sat || [], ed: editsFor_(String(m.v[0]).toLowerCase()) });
     } catch (e) {}
   });
-  var ct = sheet_(CLS, CLS_HEAD), cm = meta_(ct, CLS_HEAD.length).filter(function (m) { return Number(m.v[2]) > since; });
+  var ct = sheet_(CLS, CLS_HEAD), cm = meta_(ct, CLS_HEAD.length).filter(function (m) { return Number(m.v[2]) >= since; });
   var texts = readParts_(ct, cm.map(function (m) { return m.row; }), CLS_HEAD.length), teachers = [];
   cm.forEach(function (m, i) {
     try { var j = JSON.parse(texts[i]); teachers.push({ email: String(m.v[0]), name: String(m.v[1]), t: Number(m.v[2]), by: String(j.by || j.email || ''), data: j.data }); } catch (e) {}
@@ -448,6 +451,59 @@ function refreshRosterStats_(since) {
   }
   if (dirty) ro.getRange(2, 8, n, 7).setValues(block.map(function (r) { return r.slice(1); }));
   return dirty;
+}
+
+/* ---------- score edits (admins): fill in, change, or delete a lesson score, an assignment grade, or an SAT practice test ----------
+   Every edit is a new row (nothing is overwritten), so the tab is also the history. Each page applies a student's edits
+   in time order on top of their own record; an edit stops applying to a lesson once the student practices it again
+   (their device took the edit first, so practice continues from the edited score). */
+var ED = 'Score Edits', ED_HEAD = ['Id', 'Student', 'Kind', 'Item', 'Action', 'Value', 'Note', 'By', 'When', 'Before'];
+var ED_KINDS = { l: 'Lesson score', a: 'Assignment grade', s: 'SAT practice test' };
+function allEdits_() {
+  var c = CacheService.getScriptCache(), hit = c.get('ed:all');
+  if (hit) return JSON.parse(hit);
+  var sh = sheet_(ED, ED_HEAD), n = sh.getLastRow() - 1, out = [];
+  if (n > 0) sh.getRange(2, 1, n, ED_HEAD.length).getValues().forEach(function (r) {
+    if (!r[0]) return;
+    var k = { 'Lesson score': 'l', 'Assignment grade': 'a', 'SAT practice test': 's' }[String(r[2])] || String(r[2]);
+    var v = null; try { v = r[5] === '' ? null : JSON.parse(String(r[5])); } catch (e) { v = null; }
+    out.push({ id: String(r[0]), st: low_(r[1]), k: k, key: String(r[3]), op: String(r[4]) === 'Delete' ? 'del' : String(r[4]) === 'Back to automatic' ? 'clr' : 'set', v: v, note: String(r[6] || ''), by: String(r[7] || ''), at: Number(r[8]) || 0, old: String(r[9] || '') });
+  });
+  out.sort(function (a, b) { return a.at - b.at; });
+  var t = JSON.stringify(out);
+  if (t.length < 90000) c.put('ed:all', t, 21600);
+  return out;
+}
+function editsFor_(email) { return allEdits_().filter(function (e) { return e.st === email; }); }
+function edit_(who, q) {
+  if (!who.admin) throw new Error('admin');
+  var e = q.e || {}, st = low_(e.st), k = String(e.k || ''), key = String(e.key || '').slice(0, 80), op = e.op === 'del' ? 'del' : e.op === 'clr' ? 'clr' : 'set', v = null;
+  if (!/^[^@\s]+@[^@\s]+$/.test(st) || !ED_KINDS[k] || !key) throw new Error('bad');
+  if (k === 'l' && !/^[a-z0-9]+:[A-Za-z0-9._-]+$/.test(key)) throw new Error('bad');
+  if (op === 'set') {
+    if (k === 's') {
+      v = {};
+      ['rw', 'math'].forEach(function (x) { var n = Number(e.v && e.v[x]); if (e.v && e.v[x] != null && e.v[x] !== '') { if (!(n >= 120 && n <= 800)) throw new Error('bad'); v[x] = Math.round(n / 10) * 10; } });
+      if (v.rw == null && v.math == null) throw new Error('bad');
+    } else {
+      v = Number(e.v);
+      if (!(v >= 0 && v <= 100)) throw new Error('bad');
+      v = Math.round(v);
+    }
+  }
+  var now = Date.now(), id = 'e' + now.toString(36) + Utilities.getUuid().replace(/-/g, '').slice(0, 6);
+  if (op === 'clr' && k !== 'a') throw new Error('bad');
+  sheet_(ED, ED_HEAD).appendRow([id, st, ED_KINDS[k], "'" + key, op === 'del' ? 'Delete' : op === 'clr' ? 'Back to automatic' : 'Set', v == null ? '' : "'" + JSON.stringify(v), "'" + String(e.note || '').replace(/[<>]/g, '').slice(0, 200), who.email, now, "'" + String(e.old || '').slice(0, 60)]);
+  CacheService.getScriptCache().remove('ed:all');
+  // mark the student as changed so teachers' and admins' next check picks the edit up
+  var sh = sheet_(STU, STU_HEAD), row = find_(sh, st, STU_HEAD.length);
+  if (row) sh.getRange(row, 3).setValue(now);
+  return { ok: true, id: id, at: now, e: { id: id, st: st, k: k, key: key, op: op, v: v, note: String(e.note || '').slice(0, 200), by: who.email, at: now, old: String(e.old || '') } };
+}
+/** a student's own edits; admins can ask for everyone's (the history) */
+function edits_(who, q) {
+  if (q && q.all) { if (!who.admin) throw new Error('admin'); return { ok: true, ed: allEdits_() }; }
+  return { ok: true, ed: editsFor_(who.email) };
 }
 
 /* ---------- load test (admins): writes realistic student-sized records to a separate "Load Test" tab ---------- */
