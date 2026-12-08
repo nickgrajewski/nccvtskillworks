@@ -503,7 +503,7 @@ function edit_(who, q) {
 /** a student's own edits; admins can ask for everyone's (the history) */
 function edits_(who, q) {
   if (q && q.all) { if (!who.admin) throw new Error('admin'); return { ok: true, ed: allEdits_() }; }
-  return { ok: true, ed: editsFor_(who.email), inv: invitesFor_(who.email), gone: goneFor_(who.email, q && q.mine) };
+  return { ok: true, ed: editsFor_(who.email), inv: invitesFor_(who.email), gone: goneFor_(who.email, q && q.mine), has: !!find_(sheet_(STU, STU_HEAD), who.email, STU_HEAD.length) };
 }
 
 /** of the classes this student's device lists ({t, c, j: when they joined}), the ones a teacher removed them from
