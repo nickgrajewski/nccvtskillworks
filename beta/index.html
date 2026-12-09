@@ -1524,13 +1524,23 @@ button.linkbtn,a.linkbtn,.dsline .btn{min-height:32px;display:inline-flex;align-
 .xmenu{align-self:center}.xmenu>summary.btn{display:inline-flex;align-items:center;min-height:38px;padding:.5em .95em}
 .xmenu>summary.btn{line-height:1.2;box-sizing:border-box;height:38px}
 .betatag a{color:#fff;text-decoration:underline;font-weight:700}
+/* mastery milestones and the challenge zone */
+.fb.cz,.fb.pr{margin-top:12px;border-left:4px solid var(--gold);background:color-mix(in srgb,var(--gold) 14%,var(--card));padding:14px 18px;border-radius:var(--r-md)}
+.fb.pr{border-left-color:var(--blue);background:var(--blue-tint)}
+.fb.cz h3,.fb.pr h3{margin:0 0 4px;font:800 1.125rem/1.25 var(--display);color:var(--ink)}
+.fb.cz p,.fb.pr p{margin:0;color:var(--ink)}
+.xtnote{margin:10px 0 0;color:var(--muted);font-size:.9375rem}
+.mxk.wide{width:auto;padding-inline:12px;font-size:.875rem}
+.mhow{width:100%;border-collapse:collapse;margin:12px 0}.mhow th,.mhow td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}.mhow th{font-size:.8125rem;color:var(--muted)}
+.vt{border-collapse:collapse;margin:10px 0}.vt th,.vt td{border:1px solid var(--line);padding:6px 12px;text-align:center}.vt th{background:var(--blue-tint)}
+.mhow td:first-child{white-space:nowrap}
 
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>(function(){var P="swt:",I="test-",S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;if(P){S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)}}try{if(I){var o=indexedDB.open;indexedDB.open=function(n,v){return o.call(indexedDB,I+n,v)}}}catch(e){}})();</script>
-<script>window.SW_SITE={"dash": "dashboard.html", "app": "./", "google": {"clientId": "905436248578-cnjlntkdh9gdsd53kib5sq7q6gn5rhqs.apps.googleusercontent.com", "hd": ""}, "studentDomains": ["students.nccvt.k12.de.us"], "staffDomains": ["nccvt.k12.de.us"], "admins": ["nick.grajewski@nccvt.k12.de.us", "skillworks@nccvotech.com", "david.king@nccvt.k12.de.us"], "gas": "https://script.google.com/macros/s/AKfycbzH7qUezQK_IuNNe6sKHDCtR62XeCR4DFDEyEgXxIH_ZU6Mde4juGLifK9zpcDlsaOaCg/exec", "staffEmails": ["skillworks@nccvotech.com"], "store": "swt:", "idb": "test-", "drive": {"key": "swt", "name": "Test - "}, "env": "test", "build": "1796776447"};</script>
+<script>window.SW_SITE={"dash": "dashboard.html", "app": "./", "google": {"clientId": "905436248578-cnjlntkdh9gdsd53kib5sq7q6gn5rhqs.apps.googleusercontent.com", "hd": ""}, "studentDomains": ["students.nccvt.k12.de.us"], "staffDomains": ["nccvt.k12.de.us"], "admins": ["nick.grajewski@nccvt.k12.de.us", "skillworks@nccvotech.com", "david.king@nccvt.k12.de.us"], "gas": "https://script.google.com/macros/s/AKfycbzH7qUezQK_IuNNe6sKHDCtR62XeCR4DFDEyEgXxIH_ZU6Mde4juGLifK9zpcDlsaOaCg/exec", "staffEmails": ["skillworks@nccvotech.com"], "store": "swt:", "idb": "test-", "drive": {"key": "swt", "name": "Test - "}, "env": "test", "build": "1796778854"};</script>
 <script>
 const SEAL="data:image/png;base64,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";
 
@@ -8425,7 +8435,7 @@ function warmItems(){const c=cobj(),cur=currentTopic(c),ti=cur?c.topics.indexOf(
   c.topics.slice(0,Math.max(ti,0)).forEach(t=>t.skills.forEach(s=>pool.push(s)));
   if(pool.length<3)pool=ALL.filter(s=>s.course===c&&!isSat(s)&&(prog[s.id]||{}).n);
   if(pool.length<3)pool=c.topics[0].skills.slice();
-  const w=s=>{const p=prog[s.id];return p&&p.n?(p.score>=70?3:2):1},bag=[];pool.forEach(s=>{for(let i=0;i<w(s);i++)bag.push(s)});
+  const w=s=>{const p=prog[s.id];return p&&p.n?(p.score>=80?3:2):1},bag=[];pool.forEach(s=>{for(let i=0;i<w(s);i++)bag.push(s)});
   const pickd=[];for(const s of shuffle(bag)){if(!pickd.includes(s))pickd.push(s);if(pickd.length===5)break}
   while(pickd.length<5)pickd.push(pick(pool));return pickd}
 
@@ -8446,11 +8456,15 @@ const KEY='math-practice-v1';
 let prog={};try{prog=JSON.parse(localStorage.getItem(KEY))||{};const old=JSON.parse(localStorage.getItem('alg1-practice-v1')||'null');if(old&&!prog._migrated){for(const k in old)if(!prog['alg1:'+k])prog['alg1:'+k]=old[k];prog._migrated=1}for(const k in prog){const n=satKey(k);if(n!==k){if(!prog[n])prog[n]=prog[k];delete prog[k]}}}catch(e){prog={}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(prog))}catch(e){}};
 const sp=id=>prog[id]||(prog[id]={score:0,n:0,c:0,h:[0]});
-const level=s=>s<40?1:s<75?2:3;
+/* difficulty follows the score, as on IXL: 1 below 40, 2 from 40, 3 from 75, and 4 (the challenge zone) from 90 */
+const level=s=>s<40?1:s<75?2:s<90?3:4;
 /* Honors ELA students start ELA lessons at Level 2 */
 const lvl=sk=>{const L=level(sp(sk.id).score);return sk.bank&&/^ela/.test(sk.bank)&&cobj().honors?Math.max(2,L):L};
-const zone=s=>s>=100?'Mastered':s>=90?'Challenge Zone':s>=70?'Proficient':'Building Skill';
-const gain=s=>s<50?10:s<70?7:s<80?5:s<90?3:2,loss=s=>s<50?3:s<70?5:s<80?6:s<90?8:10;
+const zone=s=>s>=100?'Mastered':s>=90?'Challenge Zone':s>=80?'Proficient':'Building Skill';
+/* points per answer, modeled on IXL's SmartScore guide: big gains and small penalties while learning, then in the
+   challenge zone (90+) a correct answer adds 1–2 points and a miss costs 6–8 (IXL: +1 to 2, −3 to 8). From 90, mastery
+   takes 8 correct answers in a row; from 0 it takes at least 21. */
+const gain=s=>s<50?10:s<70?7:s<80?5:s<90?3:s<94?2:1,loss=s=>s<50?2:s<70?4:s<80?5:s<95?6:8;
 const app=document.getElementById('app');
 let S={view:'home'},flash='';
 let course=(()=>{const h=location.hash.slice(1);if(COURSES.some(c=>c.id===h))return h;try{const c=localStorage.getItem('mp-course');if(COURSES.some(x=>x.id===c))return c}catch(e){}return'alg1'})();
@@ -8480,8 +8494,19 @@ function qKey(q){const e=qText(q);return(e!=null?e:strip(String(q.prompt).split(
 const RECENT_KEY='mp-recent';let RECENT=(()=>{try{return JSON.parse(localStorage.getItem(RECENT_KEY))||{}}catch(e){return{}}})();
 const qHash=q=>{const t=strip(String(q.prompt))+'|'+(q.kind==='mc'?strip(q.choices[q.answer]):JSON.stringify(q.answer));let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return(h>>>0).toString(36)};
 function markSeen(q){const r=RECENT[q.sid]||[],h=qHash(q),i=r.indexOf(h);if(i>=0)r.splice(i,1);r.push(h);RECENT[q.sid]=r.slice(-60);try{localStorage.setItem(RECENT_KEY,JSON.stringify(RECENT))}catch(e){}}
+/* one question at level L. Lessons were written for levels 1–3; level 4 (the challenge zone) uses the lesson's
+   challenge generator when it has one (CHALLENGE, three times in four), and otherwise its hardest level. In practice
+   and review, a math multiple-choice question becomes a typed one when its answer can be typed: always in the
+   challenge zone, and below it whenever the answer is more than a plain number (a fraction, radical, inequality,
+   list of solutions, polynomial, or equation). */
+const xtOn=s=>(s.course.subject==='math'||s.course.id==='sat')&&((typeof MX_FORCE!=='undefined'&&MX_FORCE)||(typeof S==='object'&&S!==null&&['practice','review'].includes(S.view)));
+function qMake(s,L){const ch=L>=4&&typeof CHALLENGE!=='undefined'?CHALLENGE[s.id]:null;let q=null;
+  if(ch&&Math.random()<.75){try{q=ch()}catch(e){q=null}}
+  if(!q)q=s.gen(Math.min(L,3));q.key=q.key||qKey(q);q.sid=s.id;if(L>=4)q.cz=1;
+  if(q.kind==='mc'&&typeof xtFromMC==='function'&&xtOn(s)){try{const t=xtFromMC(q,{all:L>=4});if(t){if(L>=4)t.cz=1;return t}}catch(e){}}
+  return q}
 function genQ(s,L,peek){const r=RECENT[s.id]||[];let best=null,bestAge=-1;
-  for(let i=0;i<(peek?1:30);i++){const q=s.gen(L);q.key=qKey(q);q.sid=s.id;const at=r.indexOf(qHash(q));if(at<0){best=q;break}if(best===null||at<bestAge){best=q;bestAge=at}}
+  for(let i=0;i<(peek?1:30);i++){const q=qMake(s,L);const at=r.indexOf(qHash(q));if(at<0){best=q;break}if(best===null||at<bestAge){best=q;bestAge=at}}
   if(!peek)markSeen(best);return best}
 
 /* ---------- assignments ---------- */
@@ -8554,6 +8579,7 @@ function qHTML(q){
   let h=`<div class="prompt">${q.prompt}</div>${es?`<p class="es" lang="es"><span>En español:</span> ${es}</p>`:''}${tools?`<div class="qtools">${tools}</div>`:''}`;
   if(q.kind==='num')h+=`<div class="ans"><input id="a1" autocomplete="off" spellcheck="false" aria-label="Your answer"></div>${q.hintText?`<p class="hint">${q.hintText}</p>`:q.frac?'<p class="hint">You can enter a fraction like 3/4 or −2/5.</p>':''}`;
   else if(q.kind==='expr')h+=mxInput(q);
+  else if(q.kind==='xt')h+=xtInput(q);
   else if(q.kind==='pair')h+=`<div class="ans"><span class="pair"><span class="pr">(</span> <input id="a1" aria-label="x-coordinate" autocomplete="off"> <span class="pr">,</span> <input id="a2" aria-label="y-coordinate" autocomplete="off"> <span class="pr">)</span></span></div>`;
   else if(q.kind==='two')h+=`<div class="choices" role="group" aria-label="Part A choices">${q.choices.map((c,i)=>`<button class="choice" data-ch="${i}" aria-pressed="false">${c}</button>`).join('')}</div><p class="qstem"><span class="partlbl">Part B</span> ${q.stemB}</p><div class="choices" role="group" aria-label="Part B choices">${q.choicesB.map((c,i)=>`<button class="choice" data-chb="${i}" aria-pressed="false">${c}</button>`).join('')}</div>`;
   else h+=`<div class="choices" role="group" aria-label="Answer choices">${q.choices.map((c,i)=>`<button class="choice" data-ch="${i}" aria-pressed="false">${c}</button>`).join('')}</div>`;
@@ -8568,16 +8594,17 @@ function renderPractice(){
 function scorePanel(p){
   return`<p class="lbl">Mastery Score</p><div><span class="big">${p.score}</span>${S.delta?`<span class="delta ${S.delta>0?'up':'down'}">${S.delta>0?'+':'−'}${Math.abs(S.delta)}</span>`:''}</div><p class="zone">${zone(p.score)}</p>
    ${scoreChart(p.h)}<div class="stats"><div><b>${p.n}</b>Answered</div><div><b>${p.c}</b>Correct</div></div>
-   <p class="note">Each correct answer raises the score, and each miss lowers it a little. Questions get harder as the score climbs. Above the dashed line is the challenge zone; 100 means mastered.</p>`}
+   <p class="note">${typeof masteryNote==='function'?masteryNote(p.score):''}</p>`}
 function focusFirst(){if(typeof mxWire==='function')mxWire();const el=document.getElementById('a1')||document.querySelector('.choice');if(el&&matchMedia('(hover:hover)').matches)el.focus({preventScroll:true})}
 function parseNum(s){s=String(s).trim().replace(/[−–—]/g,'-').replace(/[\s,$%°π]/g,'');if(!s)return NaN;
   const m=s.match(/^(-?\d*\.?\d+)\/(-?\d*\.?\d+)$/);if(m)return Number(m[1])/Number(m[2]);
   return /^-?(\d+\.?\d*|\.\d+)$/.test(s)?Number(s):NaN}
-function ansText(q){if(q.kind==='two')return`Part A: ${q.choices[q.answer]}<br>Part B: ${q.choicesB[q.answerB]}`;if(q.kind==='num'||q.kind==='expr')return q.ansHTML||N(q.answer);if(q.kind==='pair')return`(${N(q.answer[0])}, ${N(q.answer[1])})`;return q.choices[q.answer]}
+function ansText(q){if(q.kind==='two')return`Part A: ${q.choices[q.answer]}<br>Part B: ${q.choicesB[q.answerB]}`;if(q.kind==='num'||q.kind==='expr'||q.kind==='xt')return q.ansHTML||N(q.answer);if(q.kind==='pair')return`(${N(q.answer[0])}, ${N(q.answer[1])})`;return q.choices[q.answer]}
 function grade(){
   const q=S.q,w=document.getElementById('warn');let ok;
   if(q.kind==='num'){const raw=document.getElementById('a1').value,v=parseNum(raw);if(isNaN(v)){w.textContent='Enter a number, like −4, 2.5, or 3/4.';return null}ok=Math.abs(v-q.answer)<=(q.tol??1e-6);S.inp={v,raw}}
   else if(q.kind==='expr'){const raw=document.getElementById('a1').value,r=mxCheck(q,raw);if(r.msg){w.textContent=r.msg;return null}ok=r.ok;S.inp={raw,n:r.n}}
+  else if(q.kind==='xt'){const raw=document.getElementById('a1').value,r=xtCheck(q,raw);if(r.msg){w.textContent=r.msg;return null}ok=!!r.ok;S.inp={raw,part:r.part}}
   else if(q.kind==='pair'){const a=parseNum(document.getElementById('a1').value),b=parseNum(document.getElementById('a2').value);if(isNaN(a)||isNaN(b)){w.textContent='Enter both coordinates as numbers.';return null}ok=Math.abs(a-q.answer[0])<1e-6&&Math.abs(b-q.answer[1])<1e-6;S.inp={a,b}}
   else if(q.kind==='two'){if(S.sel==null||S.selB==null){w.textContent='Answer both Part A and Part B.';return null}ok=S.sel===q.answer&&S.selB===q.answerB;S.inp={sel:S.sel,selB:S.selB}}
   else{if(S.sel==null){w.textContent='Choose an answer.';return null}ok=S.sel===q.answer;S.inp={sel:S.sel}}
@@ -8592,6 +8619,7 @@ function mistakeOf(q,inp){
   if(q.kind==='two'){if(inp.sel!==q.answer){const lab=(q.ctag&&q.ctag[inp.sel])||'Part A: chose a wrong answer';return{label:'Part A: '+lab.replace(/^Part A: /,''),wrong:strip(q.choices[inp.sel])}}const lab=(q.ctagB&&q.ctagB[inp.selB])||'Chose evidence that doesn’t support the answer';return{label:'Part B: '+lab,wrong:strip(q.choicesB[inp.selB])}}
   if(q.kind==='mc'){const lab=q.ctag?(q.ctag[inp.sel]||'Chose a different wrong answer'):`Chose “${strip(q.choices[inp.sel])}”`;return{label:lab,wrong:strip(q.choices[inp.sel])}}
   if(q.kind==='expr')return mxMistake(q,inp);
+  if(q.kind==='xt')return xtMistake(q,inp);
   if(q.kind==='pair'){const[x,y]=q.answer,{a,b}=inp,w=`(${N(a)}, ${N(b)})`;
     if(near(a,y,0)&&near(b,x,0)&&x!==y)return{label:'Swapped the x- and y-coordinates',wrong:w};
     if(near(Math.abs(a),Math.abs(x),0)&&near(Math.abs(b),Math.abs(y),0))return{label:'Sign error in a coordinate',wrong:w};
@@ -8615,7 +8643,9 @@ function submitPractice(){
     feedback(ok,'Keep Practicing',next?`<button class="btn ghost" data-act="asg-next">Next Assignment Lesson</button>`:'');
     document.getElementById('fb').innerHTML=`<div class="fb ok"><h3>Goal Reached</h3><p>You reached ${a.g} on ${S.skill.name}. ${next?'On to the next lesson in this assignment.':'That was the last lesson. Assignment complete!'}</p></div>`}
   else{feedback(ok,mastered?'Keep Practicing':'Next Question',mastered?`<button class="btn ghost" data-act="nextskill">Go to the Next Skill</button>`:ok?'':`<button class="btn ghost" data-act="similar">Try a Similar One</button>`);
-    if(mastered)document.getElementById('fb').innerHTML=`<div class="fb ok"><h3>Skill Mastered</h3><p>You reached 100 on ${S.skill.name}. Keep practicing to stay sharp, or move on to the next skill.</p></div>`}
+    if(mastered)document.getElementById('fb').innerHTML=`<div class="fb ok"><h3>Skill Mastered</h3><p>You reached 100 on ${S.skill.name}. Keep practicing to stay sharp, or move on to the next skill.</p></div>`
+    else if(ok&&old<90&&p.score>=90)document.getElementById('fb').insertAdjacentHTML('beforeend',`<div class="fb cz"><h3>${LANG==='es'?'¡Estás en la Zona de reto!':'You’re in the Challenge Zone'}</h3><p>${LANG==='es'?'Ahora las preguntas son más difíciles y las escribes tú, sin opciones. Cada respuesta correcta suma menos y cada error resta más. Contesta bien hasta llegar a 100 para dominar la destreza.':'Questions are harder now, and you type every answer you can: no choices to pick from. Each correct answer adds less and each miss costs more. Keep answering correctly to reach 100 and master the skill.'}</p></div>`);
+    else if(ok&&old<80&&p.score>=80)document.getElementById('fb').insertAdjacentHTML('beforeend',`<div class="fb pr"><h3>${LANG==='es'?'Competente':'Proficient'}</h3><p>${LANG==='es'?'Llegaste a 80. Sigue: el reto empieza en 90.':'You reached 80. Keep going: the Challenge Zone starts at 90.'}</p></div>`)}
   const ban=document.getElementById('asgban');if(ban)ban.outerHTML=asgBanner();
   document.getElementById('sc').innerHTML=scorePanel(p)}
 function nextSkill(){const list=ALL.filter(s=>s.course===S.skill.course),i=list.indexOf(S.skill),n=list.slice(i+1).find(s=>sp(s.id).score<100)||list[(i+1)%list.length];practice(n.id)}
@@ -9367,10 +9397,10 @@ let barsShown=false;
 function continueSkill(){const c=cobj();if(!c||!c.topics.length)return null;const l=lastSkill(c);if(l&&sp(l.id).score<90)return l;const cur=currentTopic(c);let t=cur&&cur.t;if(!t){const l=lastSkill(c);t=l?c.topics.find(x=>x.skills.includes(l)):c.topics[0]}return t&&t.skills.length?nextIn(t):null}
 function upNextHTML(c,cur){const es=LANG==='es';let t=cur&&cur.t,live=cur&&cur.live;
   if(!t){const l=lastSkill(c);t=l?c.topics.find(x=>x.skills.includes(l)):c.topics[0]}if(!t||!t.skills.length)return'';
-  const sk=t.skills,sc=sk.map(s=>prog[s.id]?prog[s.id].score:0),avg=Math.round(sc.reduce((a,b)=>a+b,0)/sk.length),prof=sc.filter(v=>v>=70).length,nx=nextIn(t),unit=/^Unit/.test(t.short);
+  const sk=t.skills,sc=sk.map(s=>prog[s.id]?prog[s.id].score:0),avg=Math.round(sc.reduce((a,b)=>a+b,0)/sk.length),prof=sc.filter(v=>v>=80).length,nx=nextIn(t),unit=/^Unit/.test(t.short);
   const fresh=!sk.some(s=>prog[s.id]);
   const when=cur?(es?`${live?'En clase':'Próximamente'}: ${fd(cur.r[0])} – ${fd(cur.r[1])}. `:`${live?'In class':'Coming up'} ${fd(cur.r[0])} – ${fd(cur.r[1])}. `):'';
-  const tally=es?`${prof} de ${sk.length} lecciones en 70 o más.`:`${prof} of ${sk.length} lessons at 70 or higher.`;
+  const tally=es?`${prof} de ${sk.length} lecciones en 80 o más (competente).`:`${prof} of ${sk.length} lessons at 80 or higher (proficient).`;
   const anim=!barsShown&&matchMedia('(prefers-reduced-motion: no-preference)').matches;barsShown=true;
   const bars=sk.map((s,i)=>{const v=sc[i],started=!!prog[s.id],lab=s.label||s.code;
     return`<li class="${s===nx?'nx':''}${v>=100?' done':''}"><button class="bar" data-sk="${s.id}" style="--v:${v};--i:${i}" title="${mpEsc(lab+' '+s.name)}" aria-label="${mpEsc(lab+' '+s.name)}, ${started?(es?'puntaje ':'score ')+v:(es?'nueva':'new')}${s===nx?(es?', siguiente':', next up'):''}"><span class="fill"></span></button><span class="bc">${lab}</span><span class="bv">${started?(v>=100?'✓':v):'–'}</span></li>`}).join('');
@@ -9763,6 +9793,557 @@ function mxMistake(q,inp){const raw=String(inp.raw).slice(0,60);let n=inp.n;
 {const f=practice;practice=function(){MX_FORCE=true;try{return f.apply(this,arguments)}finally{MX_FORCE=false}}}
 /* Read Aloud: say typed-answer math in words */
 Object.assign(ES,{'Your answer':'Tu respuesta'});
+/* ---------- typed math, extended: ≤ ≥ < >, ±, |x|, ∛, i, π, degrees, lists of answers, "no solution" ----------
+   This sits beside the original typed-answer engine (mathexpr.js) and uses the same expression tree, so the
+   existing form checks (standard form, factored, single term, slope-intercept) work on what it reads.
+
+   It does three jobs:
+   1. reads what a student types (MXE.parse) and checks it against an answer (xtCheck), including the form
+      the answer has to be written in (simplest radical form, lowest terms, a + bi, solved inequality, …);
+   2. turns a multiple-choice math question into a typed one when the answer is something a student can type
+      and there is exactly one right answer (xtFromMC);
+   3. builds typed questions directly for the challenge-zone generators (xtq).
+
+   Answer classes (q.cls):
+     val   one value with no variable: 7, −3/4, 2√5, 3 − 2i, 5π/6
+     set   a list of values: x = −3 and x = 2, x = ±4, 30°, 150°, no solution, all real numbers
+     ineq  an inequality solved for its variable: x ≥ −2, −1 < x ≤ 4, x < 0 or x > 3, y ≤ 2x + 1
+     poly  an expression in standard form, factored form, or a single term
+     eq    an equation: y = mx + b, y = ax² + bx + c, Ax + By = C, y = a·bˣ */
+
+const MXE={};
+MXE.FN=['sqrt','cbrt','abs','log','ln','sin','cos','tan'];
+
+/* ---- 1. reading what students type ---- */
+MXE.norm=src=>String(src).replace(/^\s*[a-hj-z]\s*\(\s*[a-z]\s*\)\s*=/i,'y=').replace(/ /g,' ').replace(/[−–—]/g,'-').replace(/[·×∙]/g,'*').replace(/÷/g,'/')
+  .replace(/<=|=</g,'≤').replace(/>=|=>/g,'≥').replace(/\+\/-|\+\s*\/\s*-/g,'±').replace(/²/g,'^2').replace(/³/g,'^3')
+  .replace(/\bno\s+real\s+solutions?\b|\bno\s+solutions?\b|\bnone\b/gi,'∅').replace(/\ball\s+real\s+numbers\b|\binfinitely\s+many(\s+solutions)?\b/gi,'ℝ')
+  .replace(/\s+(and|or)\s+|\s*;\s*/gi,',').replace(/\bonly\b/gi,'');
+MXE.tok=(src,opt={})=>{const s=MXE.norm(src).replace(/\s+/g,'');const out=[];let i=0;
+  while(i<s.length){const c=s[i];
+    if(/[0-9.]/.test(c)){let j=i;while(j<s.length&&/[0-9.]/.test(s[j]))j++;const t=s.slice(i,j);if((t.match(/\./g)||[]).length>1||t==='.')throw new Error('Check the decimal point in '+t+'.');out.push({k:'n',v:Number(t),dec:t.includes('.')});i=j;continue}
+    if(/[a-zA-Z]/.test(c)){const rest=s.slice(i).toLowerCase(),fn=MXE.FN.find(f=>rest.startsWith(f));
+      if(fn){out.push({k:'f',v:fn});i+=fn.length;continue}
+      if(rest.startsWith('pi')){out.push({k:'pi'});i+=2;continue}
+      const v=c.toLowerCase();if(v==='i'&&opt.cx){out.push({k:'I'});i++;continue}out.push({k:'v',v});i++;continue}
+    if(c==='√'){out.push({k:'f',v:'sqrt'});i++;continue}if(c==='∛'){out.push({k:'f',v:'cbrt'});i++;continue}
+    if(c==='π'){out.push({k:'pi'});i++;continue}if(c==='°'){out.push({k:'deg'});i++;continue}
+    if(c==='∅'){out.push({k:'none'});i++;continue}if(c==='ℝ'){out.push({k:'all'});i++;continue}
+    if('≤≥<>='.includes(c)){out.push({k:'rel',v:c});i++;continue}
+    if('+-*/^(),±|'.includes(c)){out.push({k:c});i++;continue}
+    if(c==='['||c==='{'){out.push({k:'('});i++;continue}if(c===']'||c==='}'){out.push({k:')'});i++;continue}
+    if(c==='∞')throw new Error('SkillWorks can’t take ∞ as a typed answer here.');
+    throw new Error(`SkillWorks doesn’t know the symbol “${c}”.`)}
+  return out};
+MXE.parse=(src,opt={})=>{const T=MXE.tok(src,opt);let i=0,absD=0;const pk=()=>T[i],nx=()=>T[i++];
+  const startsAtom=t=>t&&(['n','v','(','f','pi','I'].includes(t.k)||(t.k==='|'&&absD===0));
+  const lastIsVar=n=>n.t==='v'||(n.t==='^'&&n.a.t==='v');
+  function list(){const a=[rel()];while(pk()&&pk().k===','){nx();a.push(rel())}return a.length===1?a[0]:{t:'list',a}}
+  function rel(){const a=[sum()],ops=[];while(pk()&&pk().k==='rel'){ops.push(nx().v);a.push(sum())}
+    if(!ops.length)return a[0];if(ops.length===1&&ops[0]==='=')return{t:'=',l:a[0],r:a[1]};return{t:'rel',a,ops}}
+  function sum(){if(pk()&&(pk().k==='none'||pk().k==='all')){const t=nx();return{t:t.k}}
+    let node=null;const terms=[];let first=true;
+    const flush=()=>terms.length===0?node:(node?{t:'+',a:[node,...terms.splice(0)]}:(terms.length===1?terms.splice(0)[0]:{t:'+',a:terms.splice(0)}));
+    while(true){let op=null;const t=pk();
+      if(first){if(t&&['-','+','±'].includes(t.k)){op=nx().k}}else{if(!t||!['-','+','±'].includes(t.k))break;op=nx().k}
+      const tm=term();
+      if(op==='±'){const A=first?null:flush();node={t:'pm',a:A,b:tm}}
+      else terms.push(op==='-'?{t:'neg',a:tm}:tm);first=false}
+    return flush()}
+  function term(){const fs=[unary()];
+    while(true){const t=pk();if(t&&t.k==='*'){nx();fs.push(unary())}else if(t&&t.k==='/'){nx();fs.push({t:'inv',a:unary()})}
+      else if(startsAtom(t)){if(t.k==='n'&&fs.length&&lastIsVar(fs[fs.length-1]))throw new Error('Use ^ for exponents, like x^2.');fs.push(power())}else break}
+    return fs.length===1?fs[0]:{t:'*',a:fs}}
+  function unary(){const t=pk();if(t&&t.k==='-'){nx();return{t:'neg',a:unary()}}if(t&&t.k==='+'){nx();return unary()}if(t&&t.k==='±'){nx();return{t:'pm',a:null,b:unary()}}return power()}
+  function power(){let b=atom();if(pk()&&pk().k==='deg'){nx();b={...b,deg:1}}if(pk()&&pk().k==='^'){nx();const e=unary();return{t:'^',a:b,b:e}}return b}
+  function atom(){const t=nx();if(!t)throw new Error('Your answer seems to end too soon.');
+    if(t.k==='n')return{t:'n',v:t.v,dec:t.dec};if(t.k==='v')return{t:'v',n:t.v};if(t.k==='pi')return{t:'n',v:Math.PI,pi:1};if(t.k==='I')return{t:'I'};
+    if(t.k==='f'){const a=pk()&&pk().k==='('?atom():power();return{t:'f',n:t.v,a}}
+    if(t.k==='('){if(pk()&&pk().k===')')throw new Error('Empty parentheses.');const e=sum();if(!pk()||pk().k!==')')throw new Error('A parenthesis is missing.');nx();return{...e,p:1}}
+    if(t.k==='|'){absD++;const e=sum();if(!pk()||pk().k!=='|')throw new Error('An absolute value bar | is missing.');nx();absD--;return{t:'f',n:'abs',a:e}}
+    if(t.k===')')throw new Error('There’s an extra closing parenthesis.');
+    if(t.k==='rel')throw new Error('Something is missing before the '+(t.v==='='?'equals sign':'inequality sign')+'.');
+    if(t.k===',')throw new Error('Something is missing before the comma.');
+    throw new Error(`Something is missing near “${t.k}”.`)}
+  const r=list();if(i<T.length)throw new Error(T[i].k===')'?'There’s an extra closing parenthesis.':'Check your answer. Part of it couldn’t be read.');return r};
+
+/* ---- 2. values, with complex numbers and ± (an expression can stand for several values) ---- */
+const C={add:(a,b)=>[a[0]+b[0],a[1]+b[1]],mul:(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]],
+  inv:a=>{const d=a[0]*a[0]+a[1]*a[1];return[a[0]/d,-a[1]/d]},neg:a=>[-a[0],-a[1]],
+  pow(a,b){if(Math.abs(b[1])<1e-12&&Number.isInteger(Math.round(b[0]*1e9)/1e9)&&Math.abs(b[0])<=40){let n=Math.round(b[0]),r=[1,0],x=a;if(n<0){x=C.inv(a);n=-n}for(let k=0;k<n;k++)r=C.mul(r,x);return r}
+    if(Math.abs(a[1])<1e-12&&a[0]>0&&Math.abs(b[1])<1e-12)return[Math.pow(a[0],b[0]),0];
+    if(Math.abs(a[1])<1e-12&&a[0]<0&&Math.abs(b[1])<1e-12){const d=Math.round(1/b[0]);if(Math.abs(1/b[0]-d)<1e-9&&d%2===1)return[-Math.pow(-a[0],b[0]),0]}
+    const r=Math.hypot(a[0],a[1]),th=Math.atan2(a[1],a[0]);if(r===0)return[0,0];const lr=Math.log(r),re=b[0]*lr-b[1]*th,im=b[1]*lr+b[0]*th;return[Math.exp(re)*Math.cos(im),Math.exp(re)*Math.sin(im)]},
+  sqrt(a){if(Math.abs(a[1])<1e-12)return a[0]>=0?[Math.sqrt(a[0]),0]:[0,Math.sqrt(-a[0])];const r=Math.hypot(a[0],a[1]);return[Math.sqrt((r+a[0])/2),Math.sign(a[1])*Math.sqrt((r-a[0])/2)]}};
+const real1=(f,a)=>Math.abs(a[1])<1e-12?[f(a[0]),0]:[NaN,NaN];
+MXE.vals=(n,env={})=>{const cap=a=>a.slice(0,32);const cart=(A,B,f)=>{const o=[];for(const x of A)for(const y of B)o.push(f(x,y));return cap(o)};
+  switch(n.t){case'n':return[[n.v,0]];case'I':return[[0,1]];case'v':return[env[n.n]!=null?[env[n.n],0]:[NaN,NaN]];
+    case'neg':return MXE.vals(n.a,env).map(C.neg);case'inv':return MXE.vals(n.a,env).map(C.inv);
+    case'+':return n.a.reduce((acc,x)=>cart(acc,MXE.vals(x,env),C.add),[[0,0]]);
+    case'*':return n.a.reduce((acc,x)=>cart(acc,MXE.vals(x,env),C.mul),[[1,0]]);
+    case'^':return cart(MXE.vals(n.a,env),MXE.vals(n.b,env),C.pow);
+    case'pm':{const A=n.a?MXE.vals(n.a,env):[[0,0]],B=MXE.vals(n.b,env);return cap([...cart(A,B,C.add),...cart(A,B,(x,y)=>C.add(x,C.neg(y)))])}
+    case'f':{const A=MXE.vals(n.a,env);switch(n.n){case'sqrt':return A.map(C.sqrt);case'cbrt':return A.map(a=>real1(Math.cbrt,a));case'abs':return A.map(a=>[Math.hypot(a[0],a[1]),0]);
+      case'log':return A.map(a=>real1(Math.log10,a));case'ln':return A.map(a=>real1(Math.log,a));case'sin':return A.map(a=>real1(Math.sin,a));case'cos':return A.map(a=>real1(Math.cos,a));case'tan':return A.map(a=>real1(Math.tan,a))}return[[NaN,NaN]]}
+    default:return[[NaN,NaN]]}};
+const cEq=(a,b)=>Math.abs(a[0]-b[0])<=1e-9*Math.max(1,Math.abs(a[0]),Math.abs(b[0]))&&Math.abs(a[1]-b[1])<=1e-9*Math.max(1,Math.abs(a[1]),Math.abs(b[1]));
+/* the same values, ignoring order and repeats */
+MXE.sameSet=(A,B)=>A.every(a=>B.some(b=>cEq(a,b)))&&B.every(b=>A.some(a=>cEq(a,b)));
+MXE.nodeVars=n=>{const s=new Set();const go=x=>{if(!x||typeof x!=='object')return;if(x.t==='v')s.add(x.n);for(const k of['a','b','l','r'])if(x[k]){if(Array.isArray(x[k]))x[k].forEach(go);else go(x[k])}};go(n);return s};
+MXE.has=(n,f)=>{let hit=false;const go=x=>{if(hit||!x||typeof x!=='object')return;if(f(x)){hit=true;return}for(const k of['a','b','l','r'])if(x[k]){if(Array.isArray(x[k]))x[k].forEach(go);else go(x[k])}};go(n);return hit};
+/* nodes the original engine understands (so its form checks can run) */
+MXE.plain=n=>!MXE.has(n,x=>['pm','I','rel','list','none','all'].includes(x.t)||(x.t==='f'&&x.n!=='sqrt'));
+
+/* ---- 3. simplest form for a value: lowest terms, simplified radicals, no radical in a denominator, like terms combined ---- */
+const sqFree=k=>{for(let d=2;d*d<=k;d++)if(k%(d*d)===0)return false;return true};
+const cubeFree=k=>{for(let d=2;d*d*d<=k;d++)if(k%(d*d*d)===0)return false;return true};
+const isInt=n=>n&&n.t==='n'&&!n.pi&&Number.isInteger(n.v)&&!n.dec;
+/* one term: optional sign, at most one number, at most one fraction bar, at most one radical, i, π */
+function xtTerm(n,es){let sign=1;while(n.t==='neg'){sign=-sign;n=n.a}const fs=n.t==='*'?n.a:[n];let num=null,den=null,rad=null,I=0,pi=0;const M=m=>({msg:m});
+  for(const f of fs){
+    if(f.t==='n'&&f.pi){if(pi)return M(es?'Combina los factores de π.':'Combine the π factors.');pi=1;continue}
+    if(f.t==='n'){if(num!=null)return M(es?'Multiplica los números entre sí.':'Multiply the numbers together into one number.');num=f.v;continue}
+    if(f.t==='inv'){if(den!=null)return M(es?'Escribe una sola fracción.':'Write it as a single fraction.');const d=f.a;
+      if(d.t==='f'&&(d.n==='sqrt'||d.n==='cbrt'))return M(es?'Racionaliza el denominador: no dejes una raíz en el denominador.':'Rationalize the denominator: don’t leave a square root in the denominator.');
+      if(!isInt(d)||d.v<=0)return M(es?'El denominador debe ser un número entero positivo.':'Write the denominator as a positive whole number.');den=d.v;continue}
+    if(f.t==='I'){if(I)return M(es?'Simplifica i · i = −1.':'Simplify: i · i = −1.');I=1;continue}
+    if(f.t==='f'&&(f.n==='sqrt'||f.n==='cbrt')){if(rad)return M(es?'Multiplica las raíces en una sola raíz.':'Multiply the radicals into one radical.');const a=f.a.t==='neg'?null:f.a;
+      if(f.a.t==='neg'||(isInt(f.a)&&f.a.v<0))return M(es?'Escribe la raíz cuadrada de un número negativo con i, como √−9 = 3i.':'Write the square root of a negative number using i, like √−9 = 3i.');
+      if(!isInt(a))return M(es?'Simplifica lo que está dentro de la raíz.':'Simplify what’s inside the radical to a single whole number.');
+      if(a.v<2)return M(es?'Simplifica la raíz.':'Simplify the radical: √0 = 0 and √1 = 1.');
+      if(f.n==='sqrt'&&!sqFree(a.v))return M(es?'Simplifica la raíz: saca los factores que son cuadrados perfectos, como √12 = 2√3.':'Simplify the square root: take out any perfect-square factor, like √12 = 2√3.');
+      if(f.n==='cbrt'&&!cubeFree(a.v))return M(es?'Simplifica la raíz cúbica.':'Simplify the cube root: take out any perfect-cube factor.');
+      rad=f.n+':'+a.v;continue}
+    if(f.t==='^')return M(es?'Calcula la potencia.':'Work out the power. Write the value without an exponent.');
+    return M(es?'Simplifica tu respuesta a un solo valor.':'Simplify your answer to a single value.')}
+  if(num===null)num=1;if(den!=null&&Number.isInteger(num)&&gcd(num,den)!==1)return M(es?'Reduce la fracción a su mínima expresión.':'Reduce the fraction to lowest terms.');
+  if(den!=null&&!Number.isInteger(num))return M(es?'Usa números enteros en la fracción.':'Use whole numbers in the fraction.');
+  if(num===0&&(rad||I||pi||den))return M(es?'Simplifica: cero por cualquier cosa es cero.':'Simplify: zero times anything is 0.');
+  return{basis:(rad||'1')+(I?'·i':'')+(pi?'·π':''),num:sign*num,den:den||1}}
+function xtSimplest(n,es){
+  if(n.t==='=')n=n.r;
+  if(n.t==='pm'){const a=n.a?xtSimplest(n.a,es):'';if(a)return a;return xtSimplest(n.b,es)}
+  /* (a ± b√k)/d with a single fraction bar under a group */
+  if(n.t==='*'&&n.a.length===2&&n.a[0].p&&(n.a[0].t==='+'||n.a[0].t==='pm')&&n.a[1].t==='inv'){const d=n.a[1].a;if(d.t==='f')return es?'Racionaliza el denominador.':'Rationalize the denominator.';
+    if(!isInt(d)||d.v<=1)return es?'El denominador debe ser un número entero mayor que 1.':'Write the denominator as a whole number greater than 1.';
+    const inner=n.a[0].t==='pm'?[n.a[0].a,n.a[0].b].filter(Boolean):n.a[0].a;const ts=inner.map(t=>xtTerm(t,es));const bad=ts.find(t=>t.msg);if(bad)return bad.msg;
+    if(ts.some(t=>t.den!==1))return es?'Escribe una sola fracción.':'Write it as a single fraction.';
+    const g=ts.reduce((g,t)=>gcd(g,t.num),d.v);if(g!==1)return es?'Reduce la fracción: divide todo entre su factor común.':'Reduce the fraction: divide every part by their common factor.';
+    if(new Set(ts.map(t=>t.basis)).size!==ts.length)return es?'Combina los términos semejantes.':'Combine like terms.';return''}
+  const terms=n.t==='+'?n.a:[n];const ts=terms.map(t=>t.p&&t.t==='+'?{msg:es?'Quita los paréntesis y simplifica.':'Remove the parentheses and simplify.'}:xtTerm(t,es));const bad=ts.find(t=>t.msg);if(bad)return bad.msg;
+  if(new Set(ts.map(t=>t.basis)).size!==ts.length)return es?'Combina los términos semejantes.':'Combine like terms.';
+  if(ts.some(t=>t.num===0)&&ts.length>1)return es?'Quita el término cero.':'Leave out any term that is 0.';
+  return''}
+
+/* ---- 4. answer HTML from a multiple-choice question, as typed text ---- */
+function xtFromHTML(html){const box=document.createElement('div');box.innerHTML=String(html);let bad=false,deg=false;
+  const kids=n=>[...n.childNodes].map(walk).join('');
+  const walk=n=>{if(n.nodeType===3)return n.nodeValue;if(n.nodeType!==1)return'';const tag=n.tagName.toLowerCase(),cls=String(n.className||'');
+    if(['svg','img','table','br','sub','ul','ol','div','p','b','strong','em','u'].includes(tag)&&tag!=='em'){if(tag==='b'||tag==='strong')return kids(n);bad=true;return''}
+    if(tag==='sup')return'^('+kids(n)+')';
+    if(tag==='span'&&/\bfr\b/.test(cls)&&n.children.length===2)return'(('+walk(n.children[0])+')/('+walk(n.children[1])+'))';
+    if(tag==='span'&&/\brad\b/.test(cls))return'('+kids(n)+')';
+    return kids(n)};
+  let s=kids(box);if(bad)return null;s=s.replace(/ /g,' ').trim();
+  /* names of points, segments, and angles (JK, △ABC) are not algebra */if(/[A-Z]{2}|[△∠≅∥⊥]/.test(s))return null;if(/°/.test(s))deg=true;
+  if(/[a-z]{3,}/i.test(s.replace(/\b(sqrt|cbrt|abs|log|ln|sin|cos|tan|pi|and|or|only)\b/gi,'').replace(/no\s+(real\s+)?solutions?|all\s+real\s+numbers/gi,'')))return null;
+  return{src:s,deg}}
+
+/* ---- 5. what kind of answer this is, and how it must be written ---- */
+function xtClassify(src,opt={}){let n;try{n=MXE.parse(src,opt)}catch(e){return null}
+  const items=n.t==='list'?n.a:[n],vars=MXE.nodeVars(n);
+  if(n.t==='none'||n.t==='all')return{cls:'set',n};
+  /* inequality: every item a chain of < > ≤ ≥ with one variable alone on one side */
+  if(items.every(x=>x.t==='rel'&&x.ops.every(o=>o!=='=')))return{cls:'ineq',n,v:[...vars]};
+  /* a list of values, or x = value(s) */
+  const isVal=x=>!MXE.nodeVars(x).size;const valItem=x=>(x.t==='='&&x.l.t==='v'&&isVal(x.r))||isVal(x);
+  if(items.every(valItem)){const single=items.length===1&&!MXE.has(items[0],y=>y.t==='pm');const v=items.find(x=>x.t==='=');return{cls:single?'val':'set',n,v:v?v.l.n:null}}
+  if(items.length!==1)return null;
+  if(n.t==='='){const yl=(n.l.t==='v'&&n.l.n==='y')?n.r:null;if(yl&&MXE.plain(yl)&&!MXE.nodeVars(yl).has('y')){
+      if(typeof mxSlope==='function'&&MX.poly(yl)&&MX.deg(MX.poly(yl))<=1&&mxSlope(n,n)==='')return{cls:'eq',n,form:'slope'};
+      if(MX.poly(yl)&&mxExpanded(yl))return{cls:'eq',n,form:'yexp'};
+      if(xtExpo(yl))return{cls:'eq',n,form:'expo'};
+      if(xtVertex(yl))return{cls:'eq',n,form:'vertex'};
+      if(MX.poly(yl)&&yl.t==='*'&&mxFactored(yl,yl))return{cls:'eq',n,form:'yfac'};return null}
+    if(MXE.plain(n.l)&&MXE.plain(n.r)&&xtStd(n))return{cls:'eq',n,form:'std'};return null}
+  if(!MXE.plain(n)||!MX.poly(n))return null;
+  if(mxMono(n)&&vars.size)return{cls:'poly',n,form:'mono'};
+  if(mxExpanded(n))return{cls:'poly',n,form:'expanded'};
+  if((n.t==='*'||(n.t==='^'&&n.a.p))&&mxFactored(n,n))return{cls:'poly',n,form:'factored'};
+  return null}
+/* y = a·bˣ: a number times (number)^(x) */
+function xtExpo(r){if(r.t==='neg')r=r.a;const fs=r.t==='*'?r.a:[r];if(fs.length>2)return false;const pw=fs.find(f=>f.t==='^');if(!pw)return false;const oth=fs.filter(f=>f!==pw);
+  if(oth.some(f=>!(f.t==='n'||(f.t==='neg'&&f.a.t==='n'))))return false;if(MXE.nodeVars(pw.a).size)return false;return pw.b.t==='v'}
+/* y = a(x − h)² + k */
+function xtVertex(r){const ts=r.t==='+'?r.a:[r];if(ts.length>2)return false;const sq=ts.find(t=>{let u=t.t==='neg'?t.a:t;const fs=u.t==='*'?u.a:[u];const p=fs.find(f=>f.t==='^');return p&&p.a.p&&p.b.t==='n'&&p.b.v===2&&fs.filter(f=>f!==p).every(f=>f.t==='n')});
+  if(!sq)return false;const k=ts.find(t=>t!==sq);return!k||!MXE.nodeVars(k).size}
+/* Ax + By = C with whole numbers and A > 0 */
+function xtStd(n){const L=n.l,R=n.r;if(MXE.nodeVars(R).size||!isIntish(R))return false;const P=MX.poly(L);if(!P||MX.deg(P)!==1||P['']!==undefined)return false;
+  if(!mxExpanded(L))return false;const cs=Object.values(P);if(!cs.every(Number.isInteger))return false;return true}
+const isIntish=n=>isInt(n)||(n.t==='neg'&&isInt(n.a));
+
+/* ---- 6. checking a typed answer ---- */
+const xtEs=()=>typeof LANG!=='undefined'&&LANG==='es';
+function xtItems(n){return n.t==='list'?n.a:[n]}
+function xtValuesOf(n,es){let vals=[],msg='';for(const it of xtItems(n)){if(it.t==='none'||it.t==='all')continue;const x=it.t==='='?it.r:it;vals.push(...MXE.vals(x))}return{vals,msg}}
+function xtCheck(q,raw){const es=xtEs();if(!String(raw).trim())return{msg:es?'Escribe tu respuesta.':'Type your answer.'};let n;
+  try{n=MXE.parse(raw,{cx:q.cx})}catch(e){return{msg:e.message}}const K=q.kn||(q.kn=MXE.parse(q.answer,{cx:q.cx}));
+  if(q.cls==='val'||q.cls==='set'){
+    const kNone=K.t==='none',kAll=K.t==='all',sNone=n.t==='none',sAll=n.t==='all';
+    if(kNone||kAll||sNone||sAll)return{ok:(kNone&&sNone)||(kAll&&sAll),n};
+    const items=xtItems(n);for(const it of items){if(it.t==='rel')return{msg:es?'Esta respuesta es un valor, no una desigualdad.':'This answer is a value, not an inequality.'};
+      if(it.t==='='&&!(it.l.t==='v'))return{msg:es?'Escribe la variable a la izquierda, como x = 3.':'Put the variable on the left, like x = 3.'};
+      const x=it.t==='='?it.r:it;if(MXE.nodeVars(x).size)return{msg:es?'Tu respuesta debe ser un número, sin variables.':'Your answer should be a number, with no variables left in it.'}}
+    const sv=xtValuesOf(n).vals,kv=xtValuesOf(K).vals;if(sv.some(v=>!isFinite(v[0])||!isFinite(v[1])))return{msg:es?'Revisa tu respuesta: no se puede calcular.':'Check your answer: part of it can’t be worked out.'};
+    if(!MXE.sameSet(sv,kv)){if(q.cls==='set'&&sv.length&&kv.length&&sv.every(v=>kv.some(k=>cEq(k,v)))&&sv.length<kv.length)return{ok:false,n,part:true};return{ok:false,n}}
+    if(q.cls==='set'&&new Set(kv.map(v=>v[0].toFixed(8)+','+v[1].toFixed(8))).size>1&&items.length===1&&!MXE.has(n,y=>y.t==='pm')&&!MXE.has(K,y=>y.t==='pm'))return{ok:false,n,part:true};
+    for(const it of items){const m=xtSimplest(it.t==='='?it.r:it,es);if(m)return{msg:(es?'Es correcto, pero simplifica: ':'That’s the right value, but simplify it. ')+m}}
+    return{ok:true}}
+  if(q.cls==='ineq')return xtIneq(q,n,K,es);
+  if(q.cls==='poly'){if(!MXE.plain(n))return{msg:es?'Escribe una expresión.':'Write an expression.'};if(n.t==='='||n.t==='rel')return{msg:es?'Escribe solo la expresión, sin signo de igual.':'Write just the expression, without an equals sign.'};
+    const kv=MX.vars(K);for(const v of MX.vars(n))if(!kv.has(v))return{msg:`Your answer uses ${v}, but this question only uses ${[...kv].join(' and ')||'numbers'}.`};
+    if(!MX.same(n,K))return{ok:false,n};
+    if(q.form==='expanded'&&!mxExpanded(n))return{msg:es?'Es igual, pero escríbelo en forma estándar.':'That’s equal, but write it in standard form: multiply out the parentheses and combine like terms.'};
+    if(q.form==='mono'&&(!mxMono(n)||/\//.test(raw)))return{msg:es?'Es igual, pero simplifícalo a un solo término.':'That’s equal, but simplify it to a single term, like 6x^5.'};
+    if(q.form==='factored'&&!mxFactored(n,K))return{msg:es?'Es igual, pero factorízalo por completo.':'That’s equal, but factor it completely: write it as a product, and take out any common factor first.'};
+    if(q.form==='ratmono'){const m=xtRatMono(n,es);if(m)return{msg:m}}
+    return{ok:true}}
+  if(q.cls==='eq')return xtEq(q,n,K,es);
+  return{msg:'?'}}
+/* inequalities: same solution set (tested on both sides of every boundary), and solved for the variable */
+function xtIneq(q,n,K,es){const items=xtItems(n);
+  if(n.t==='none'||n.t==='all'||items.some(x=>x.t!=='rel'))return items.some(x=>x.t==='='||x.t==='none'||x.t==='all')?{ok:false,n}:{msg:es?'Escribe una desigualdad, como x ≥ 3.':'Write an inequality, like x ≥ 3.'};
+  const kvars=MXE.nodeVars(K);for(const v of MXE.nodeVars(n))if(!kvars.has(v))return{msg:`Your answer uses ${v}, but this question uses ${[...kvars].join(' and ')}.`};
+  const solved=q.solveFor||(kvars.size===1?[...kvars][0]:'y');
+  const truth=(N,env)=>xtItems(N).some(r=>r.ops.every((op,i)=>{const a=MXE.vals(r.a[i],env)[0][0],b=MXE.vals(r.a[i+1],env)[0][0];return op==='<'?a<b-1e-9:op==='>'?a>b+1e-9:op==='≤'?a<=b+1e-9:a>=b-1e-9}));
+  /* sample points: every boundary in the key, just either side of it, and points far away */
+  const vs=[...kvars];const pts=[];const bnd=[];
+  if(vs.length===1){xtItems(K).forEach(r=>r.a.forEach(s=>{if(!MXE.nodeVars(s).size){const v=MXE.vals(s)[0][0];if(isFinite(v))bnd.push(v)}}));
+    const base=[-1000,-37.3,-7.7,-2.1,0.37,3.3,8.9,41.1,1000];bnd.forEach(b=>base.push(b,b-1e-4,b+1e-4,b-0.6,b+0.6));base.forEach(x=>pts.push({[vs[0]]:x}))}
+  else{const sv=solved,ov=vs.find(v=>v!==sv);for(let a=-6;a<=6;a+=0.75)for(let b=-9;b<=9;b+=0.6)pts.push({[ov]:a+0.013,[sv]:b+0.007});
+    /* points on the key's boundary and just off it, so < and ≤ are told apart */
+    for(let a=-5;a<=5;a+=1.25)xtItems(K).forEach(r=>r.a.forEach(sd=>{if(sd.t==='v'&&sd.n===sv)return;const bv=MXE.vals(sd,{[ov]:a})[0][0];if(isFinite(bv))[0,1e-4,-1e-4].forEach(d=>pts.push({[ov]:a,[sv]:bv+d}))}))}
+  for(const e of pts)if(truth(n,e)!==truth(K,e))return{ok:false,n};
+  /* form: the variable alone on one side of each sign, a simplified number (or expression in the other variable) on the other */
+  for(const r of items){const bare=r.a.filter(s=>s.t==='v'&&s.n===solved).length;if(bare<1||r.a.some(s=>!(s.t==='v'&&s.n===solved)&&MXE.nodeVars(s).has(solved)))return{msg:es?`Es equivalente, pero despeja ${solved}: deja ${solved} sola en un lado.`:`That’s equivalent, but solve for ${solved}: get ${solved} by itself on one side.`};
+    for(const s of r.a){if(s.t==='v'&&s.n===solved)continue;if(!MXE.nodeVars(s).size){const m=xtSimplest(s,es);if(m)return{msg:(es?'Simplifica el número: ':'That’s equivalent, but simplify the number. ')+m}}
+      else if(MXE.plain(s)&&!(mxExpanded(s)||mxSlope({t:'=',l:{t:'v',n:'y'},r:s},null)===''))return{msg:es?'Simplifica el lado derecho.':'That’s equivalent, but simplify the other side, like y < 2x + 1.'}}}
+  return{ok:true}}
+/* equations */
+function xtEq(q,n,K,es){if(n.t!=='=')return{msg:es?'Escribe la ecuación completa.':'Write the whole equation'+(q.form==='std'?', like 2x + 3y = 6.':', starting with y =.')};
+  if(!MXE.plain(n.l)||!MXE.plain(n.r))return{msg:es?'Revisa la ecuación.':'Check your equation.'};
+  if(q.form==='std'){const D=x=>MX.poly({t:'+',a:[x.l,{t:'neg',a:x.r}]});const A=D(n),B=D(K);if(!A)return{msg:es?'Escribe una ecuación lineal.':'Write a linear equation.'};
+    const ks=new Set([...Object.keys(A),...Object.keys(B)]);let ratio=null;for(const k of ks){const a=A[k]||0,b=B[k]||0;if(!a&&!b)continue;if(!a||!b)return{ok:false,n};const r=a/b;if(ratio==null)ratio=r;else if(Math.abs(r-ratio)>1e-9)return{ok:false,n}}
+    if(!xtStd(n))return{msg:es?'Es la misma recta, pero escríbela en forma estándar Ax + By = C con números enteros.':'That’s the same line, but write it in standard form, Ax + By = C, with whole numbers.'};
+    const P=MX.poly(n.l),cs=[...Object.values(P),MXE.vals(n.r)[0][0]].map(v=>Math.round(v));if(cs.reduce((g,v)=>gcd(g,v),0)!==1)return{msg:es?'Divide entre el factor común.':'That’s the same line, but divide every term by their common factor.'};
+    const xc=P['x^1']||0;if(xc<0)return{msg:es?'Haz que el coeficiente de x sea positivo.':'That’s the same line, but standard form starts with a positive x-coefficient.'};return{ok:true}}
+  const side=n.l.t==='v'&&n.l.n==='y'?n.r:null;if(!side||MXE.nodeVars(side).has('y'))return{msg:es?'Despeja y: escribe y = …':'Solve for y: write the equation as y = ….'};
+  const kr=K.r;if(!MX.same(side,kr))return{ok:false,n:side};
+  const fm={slope:()=>mxSlope(n,K)===''||mxSlope(n,K)==='',yexp:()=>mxExpanded(side),expo:()=>xtExpo(side),vertex:()=>xtVertex(side),yfac:()=>side.t==='*'&&mxFactored(side,kr)}[q.form];
+  if(q.form==='slope'&&mxSlope(n,K))return{msg:es?'Es igual, pero escríbelo en la forma y = mx + b.':'That’s equal, but write it in slope-intercept form, y = mx + b, with the right side simplified.'};
+  if(fm&&!fm())return{msg:{yexp:'That’s equal, but write the right side in standard form, like y = 2x^2 − 3x + 1.',expo:'That’s equal, but write it as y = a·b^x, like y = 3(2)^x.',vertex:'That’s equal, but write it in vertex form, y = a(x − h)^2 + k.',yfac:'That’s equal, but write the right side in factored form.'}[q.form]||'Check the form.'};
+  return{ok:true}}
+/* a single fraction of monomials with positive exponents: 3x^2/(4y^5) */
+function xtRatMono(n,es){const neg=MXE.has(n,x=>x.t==='^'&&(x.b.t==='neg'||(x.b.t==='n'&&x.b.v<0)));if(neg)return es?'Escribe la respuesta sin exponentes negativos.':'That’s equal, but write it with only positive exponents.';
+  const fs=n.t==='neg'?(n.a.t==='*'?n.a.a:[n.a]):(n.t==='*'?n.a:[n]);const top=[],bot=[];for(const f of fs){if(f.t==='inv'){const d=f.a;(d.t==='*'?d.a:[d]).forEach(x=>bot.push(x))}else top.push(f)}
+  const ok=arr=>{const t={t:'*',a:arr.length?arr:[{t:'n',v:1}]};return mxMono(arr.length===1?arr[0]:t)};if(!ok(top)||!ok(bot))return es?'Simplifica a una sola fracción.':'That’s equal, but simplify it to a single fraction, like 3x^2/(4y^5).';
+  const tv=MX.vars({t:'*',a:top.length?top:[{t:'n',v:1}]}),bv=MX.vars({t:'*',a:bot.length?bot:[{t:'n',v:1}]});for(const v of tv)if(bv.has(v))return es?'Combina las variables iguales.':'That’s equal, but each variable should appear only once.';
+  const cn=top.filter(x=>x.t==='n').map(x=>x.v)[0]??1,cd=bot.filter(x=>x.t==='n').map(x=>x.v)[0]??1;if(Number.isInteger(cn)&&Number.isInteger(cd)&&gcd(cn,cd)!==1)return es?'Reduce los coeficientes.':'That’s equal, but reduce the numbers to lowest terms.';return''}
+
+/* ---- 7. readable preview ---- */
+function xtHTML(src,cx){let n;try{n=MXE.parse(src,{cx})}catch(e){return null}const num=v=>{const r=Math.round(v*1e6)/1e6;return(r<0?'−':'')+Math.abs(r)};
+  const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+  const h=n=>{let s;switch(n.t){case'n':s=n.pi?'π':num(n.v);break;case'v':s=`<i>${n.n}</i>`;break;case'I':s='<i>i</i>';break;
+    case'neg':s='−'+h(n.a);break;case'inv':s='1/'+h(n.a);break;case'none':return es()?'sin solución':'no solution';case'all':return es()?'todos los números reales':'all real numbers';
+    case'+':s=n.a.map((x,i)=>i===0?h(x):x.t==='neg'?' − '+h(x.a):' + '+h(x)).join('');break;
+    case'pm':s=(n.a?h(n.a)+' ± ':'±')+h(n.b);break;
+    case'*':{const top=n.a.filter(x=>x.t!=='inv'),bot=n.a.filter(x=>x.t==='inv').map(x=>x.a);const join=a=>a.map((x,i)=>i&&(x.t==='n'&&!x.pi)?' · '+h(x):h(x)).join('');
+      s=bot.length?fr(top.length?join(top):'1',join(bot)):join(top);break}
+    case'^':s=h(n.a)+'<sup>'+h(n.b)+'</sup>';break;
+    case'f':s=n.n==='abs'?'|'+h(n.a)+'|':n.n==='sqrt'?'√<span class="rad">'+h({...n.a,p:0})+'</span>':n.n==='cbrt'?'∛<span class="rad">'+h({...n.a,p:0})+'</span>':n.n+'('+h({...n.a,p:0})+')';break;
+    case'=':return h(n.l)+' = '+h(n.r);case'rel':return n.a.map((x,i)=>(i?' '+n.ops[i-1]+' ':'')+h(x)).join('');
+    case'list':return n.a.map(h).join(', ');default:s=''}
+    if(n.deg)s+='°';return n.p?'('+s+')':s};const es=xtEs;return h(n)}
+
+/* ---- 8. the input: a text box, the keys this answer needs, and a live preview ---- */
+const XTK={x:['x','x','x'],y:['y','y','y'],sq:['^2','x²','squared'],pow:['^','xⁿ','exponent'],op:['(','(','open parenthesis'],cp:[')',')','close parenthesis'],
+  plus:['+','+','plus'],minus:['-','−','minus'],times:['*','·','times'],div:['/','÷','fraction bar'],eq:['=','=','equals'],sqrt:['√(','√','square root'],cbrt:['∛(','∛','cube root'],
+  pm:['±','±','plus or minus'],lt:['<','<','less than'],gt:['>','>','greater than'],le:['≤','≤','less than or equal to'],ge:['≥','≥','greater than or equal to'],
+  abs:['|','|x|','absolute value bar'],i:['i','i','imaginary unit i'],pi:['π','π','pi'],deg:['°','°','degrees'],comma:[', ',',','comma, between answers'],
+  or:[' or ','or','or'],none:['no solution','no solution','no solution'],all:['all real numbers','all real numbers','all real numbers'],bs:['BS','⌫','delete']};
+function xtKeys(q){const a=q.answer,k=[],V=q.vars||[...MXE.nodeVars(q.kn||MXE.parse(a,{cx:q.cx}))];
+  V.forEach(v=>k.push(v==='x'?'x':v==='y'?'y':null));if(V.some(v=>v!=='x'&&v!=='y'))k.push(...V.filter(v=>v!=='x'&&v!=='y').map(v=>'v:'+v));
+  if(q.cls==='poly'||q.cls==='eq'){k.push('sq','pow')}else if(/\^/.test(a))k.push('pow');
+  k.push('op','cp','plus','minus','div');if(q.cls==='poly'||q.cls==='eq'||/\*/.test(a))k.push('times');
+  if(q.cls==='eq'||q.cls==='set')k.push('eq');if(/sqrt|√/.test(a)||q.cls==='set'||q.cls==='val')k.push('sqrt');if(/cbrt|∛/.test(a))k.push('cbrt');
+  if(q.cls==='set'||/±/.test(a))k.push('pm');if(q.cls==='ineq')k.push('lt','gt','le','ge','or');
+  if(/abs|\|/.test(a))k.push('abs');if(q.cx)k.push('i');if(/π|pi/.test(a))k.push('pi');if(q.deg)k.push('deg');
+  if(q.cls==='set')k.push('comma','none','all');k.push('bs');
+  return[...new Set(k.filter(Boolean))].map(x=>x.startsWith('v:')?[x.slice(2),x.slice(2),x.slice(2)]:XTK[x])}
+function xtInput(q){const es=xtEs(),keys=xtKeys(q);
+  const tip={val:es?'Escribe un solo valor simplificado, como 2√3 o −3/4.':'Type one simplified value, like 2√3 or −3/4.',
+    set:es?'Escribe todas las soluciones separadas por comas, como x = −3, 2.':'Type every solution, separated by commas, like x = −3, 2. Use ± when it fits.',
+    ineq:es?'Escribe la desigualdad despejada, como x ≥ −2 o −1 < x ≤ 4.':'Type the inequality solved for the variable, like x ≥ −2 or −1 < x ≤ 4.',
+    poly:{expanded:es?'Escribe la forma estándar, como 3x^2 − 5x + 2.':'Write it in standard form, like 3x^2 − 5x + 2.',factored:es?'Escribe un producto, como 2(x + 4)(x − 1).':'Write it as a product, like 2(x + 4)(x − 1).',mono:es?'Escribe un solo término, como 6x^5.':'Write a single term, like 6x^5.',ratmono:es?'Escribe una fracción con exponentes positivos, como 3x^2/(4y^5).':'Write one fraction with positive exponents, like 3x^2/(4y^5).'}[q.form],
+    eq:{slope:'Write the whole equation, like y = 2x − 3.',std:'Write it in standard form, like 2x + 3y = 6.',yexp:'Write the whole equation, like y = 2x^2 − 3x + 1.',expo:'Write the whole equation, like y = 3(2)^x.',vertex:'Write the whole equation, like y = 2(x − 1)^2 + 3.',yfac:'Write the whole equation, like y = (x − 1)(x + 3).'}[q.form]}[q.cls]||'';
+  const lab=([v,l])=>l==='x'||l==='y'||/^[a-z]$/.test(l)?`<i>${l}</i>`:l==='x²'?'<i>x</i>²':l==='xⁿ'?'<i>a</i><sup>n</sup>':l==='|x|'?'|<i>x</i>|':l==='i'?'<i>i</i>':l;
+  return`<div class="ans mx"><label class="sr" for="a1">${es?'Tu respuesta':'Your answer'}</label><input id="a1" class="mxin xtin" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="mx-h mx-p">
+   <p class="mxprev" id="mx-p" aria-live="polite"><span class="mxl">${es?'Se ve así:':'Looks like:'}</span> <span id="mx-v" class="mxv"></span></p></div>
+   <div class="mxkb" role="group" aria-label="${es?'Teclas de matemáticas':'Math keys'}">${keys.map(k=>`<button type="button" class="mxk${k[0]==='BS'?' bs':''}${k[1].length>4?' wide':''}" data-mx="${mpEsc(k[0])}" aria-label="${k[2]}">${lab(k)}</button>`).join('')}</div>
+   <p class="hint" id="mx-h">${tip} ${es?'Usa ^ para exponentes y / para fracciones.':'Use ^ for exponents and / for fractions; you can also type sqrt( for √, <= for ≤, and +/- for ±.'}</p>`}
+/* the original preview code calls mxHTML; for these inputs, use the extended reader */
+{const p0=mxPaint;mxPaint=function(){const i=document.getElementById('a1');if(!i||!i.classList.contains('xtin'))return p0();const v=document.getElementById('mx-v');if(!v)return;const t=i.value.trim();
+  if(!t){v.innerHTML='';v.parentElement.classList.remove('on');return}const h=xtHTML(t,S&&S.q&&S.q.cx);v.parentElement.classList.add('on');v.innerHTML=h||`<span class="muted">${xtEs()?'Sigue escribiendo…':'Keep typing…'}</span>`}}
+
+/* ---- 9. multiple choice → typed, when the answer can be typed and only one answer is right ---- */
+const XT_SKIP=/\bnot\b|\bexcept\b|\bcould\b|\bmight\b|\bpossible\b|\bapproximat|\bestimate|\bbest\b|\bclosest\b|\bnearest\b|\bround|\breasonable\b|\bwhich (point|ordered pair|graph|table|statement|situation|model|equation could)\b|\ba solution\b|\bin the solution set\b|\bsatisf|\bmakes? .* true\b|\bequivalent\b|\bidentity\b|\bwhich (two|three)\b|\bgreatest\b.*\bvalue of [a-z]\b.*\bfor which\b/i;
+function xtFromMC(q,opt={}){if(!q||q.kind!=='mc'||!q.choices||typeof document==='undefined')return null;const P=strip(String(q.prompt));if(XT_SKIP.test(P))return null;if(/<svg|<table/.test(q.prompt)&&!opt.fig)return null;
+  const A=xtFromHTML(q.choices[q.answer]);if(!A)return null;const cx=/(^|[^a-z])i($|[^a-z(])/i.test(A.src.replace(/pi|sin/gi,''));
+  const c=xtClassify(A.src,{cx});if(!c)return null;
+  /* the other choices must be the same kind of thing (so this really is a "find the value" question) */
+  const others=q.choices.map((h,i)=>i===q.answer?null:xtFromHTML(h)).filter((x,i)=>i!==q.answer);if(others.some(o=>!o))return null;
+  const oc=others.map(o=>xtClassify(o.src,{cx}));if(oc.some(x=>!x))return null;
+  /* a plain whole number or decimal stays multiple choice below the challenge zone */
+  const simple=c.cls==='val'&&!/[√π/]|sqrt|\bi\b|cbrt/.test(A.src.replace(/\bpi\b/,'π'));
+  if(simple&&!opt.all)return null;
+  /* values in the key must already be in simplest form, or the question can't fairly ask for it */
+  if(c.cls==='val'||c.cls==='set'){for(const it of xtItems(c.n)){if(it.t==='none'||it.t==='all')continue;if(xtSimplest(it.t==='='?it.r:it,false))return null}}
+  if(c.cls==='val'&&MXE.vals(c.n).some(v=>!isFinite(v[0])))return null;
+  const wrong=q.choices.map((h,i)=>i===q.answer?null:[xtFromHTML(h).src,(q.ctag&&q.ctag[i])||null]).filter(Boolean);
+  const vars=[...MXE.nodeVars(c.n)];
+  const out={kind:'xt',from:'mc',prompt:q.prompt+`<p class="xtnote">${xtEs()?'Escribe tu respuesta.':'Type your answer.'}</p>`,answer:A.src,cls:c.cls,form:c.form||null,cx,deg:A.deg,vars,
+    ansHTML:q.choices[q.answer],explain:q.explain,wrong,solveFor:c.cls==='ineq'?(vars.includes('y')&&vars.length>1?'y':vars[0]):null,key:q.key,sid:q.sid,code:q.code};
+  /* safety: the question's own answer must pass, and no other choice may */
+  try{if(!xtCheck(out,out.answer).ok)return null;out.kn=null;for(const[w]of wrong){if(xtCheck({...out,kn:null},w).ok)return null}}catch(e){return null}out.kn=null;return out}
+/* typed question built directly (challenge-zone generators) */
+function xtq(prompt,answer,explain,o={}){const cx=!!o.cx,c=o.cls?{cls:o.cls,form:o.form||null,n:MXE.parse(answer,{cx})}:xtClassify(answer,{cx});if(!c)throw new Error('xtq: unreadable answer '+answer);
+  const vars=[...MXE.nodeVars(c.n)];return{kind:'xt',prompt,answer,cls:c.cls,form:o.form||c.form||null,cx,deg:!!o.deg,vars,ansHTML:o.ansHTML||xtHTML(answer,cx),explain,wrong:o.wrong||[],solveFor:o.solveFor||(c.cls==='ineq'?(vars.includes('y')&&vars.length>1?'y':vars[0]):null)}}
+/* which mistake a wrong typed answer matches */
+function xtMistake(q,inp){const raw=String(inp.raw).slice(0,60);
+  try{const n=MXE.parse(inp.raw,{cx:q.cx});for(const[w,label]of q.wrong||[]){if(!label)continue;const r=xtCheck({...q,answer:w,kn:null},inp.raw);if(r.ok||(r.msg&&/right value|equivalent|equal/.test(r.msg)))return{label,wrong:raw}}
+    if(q.cls==='val'||q.cls==='set'){const sv=xtValuesOf(n).vals,kv=xtValuesOf(MXE.parse(q.answer,{cx:q.cx})).vals;if(sv.length&&MXE.sameSet(sv.map(C.neg),kv))return{label:'Sign error',wrong:raw};if(inp.part)return{label:'Found only some of the solutions',wrong:raw}}}catch(e){}
+  return{label:'Other wrong answer',wrong:raw}}
+Object.assign(ES,{'Type your answer.':'Escribe tu respuesta.'});
+/* ---------- the mastery score, explained to students ----------
+   The score works like IXL's SmartScore. It isn't a percent correct: it measures how well a student knows the lesson
+   right now. 80 is proficient, 90 starts the Challenge Zone, and 100 is mastered.
+
+   Level     Score     Questions
+   1         0–39      the lesson's starting questions
+   2         40–74     harder questions, more steps
+   3         75–89     the lesson's hardest questions
+   4         90–100    Challenge Zone: harder questions written for it where a lesson has them, and in math every
+                       answer that can be typed is typed (no choices)
+
+   Points: +10 / −2 below 50, +7 / −4 to 70, +5 / −5 to 80, +3 / −6 to 90, then +2 / −6 to 94 and +1 / −8 above.
+   In math, answers that are more than a plain number (fractions, radicals, inequalities, solution lists,
+   polynomials, equations) are typed at every level. */
+function masteryNote(s){const es=LANG==='es';const more=`<button class="linkbtn" data-act="mastery-how">${es?'Cómo funciona el puntaje':'How the score works'}</button>`;
+  if(s>=100)return(es?'Dominado. Sigue practicando para mantenerte en forma: un error te regresa a la Zona de reto. ':'Mastered. Keep practicing to stay sharp: a miss drops you back into the Challenge Zone. ')+more;
+  if(s>=90)return(es?'Zona de reto: preguntas más difíciles que escribes tú. Cada acierto suma 1 o 2 puntos; cada error resta 6 a 8. ':'Challenge Zone: harder questions, and you type the answers. Each correct answer adds 1 or 2 points; each miss costs 6 to 8. ')+more;
+  if(s>=80)return(es?'Competente. La Zona de reto empieza en 90. ':'Proficient. The Challenge Zone starts at 90. ')+more;
+  return(es?'Cada acierto sube el puntaje y cada error lo baja un poco. Las preguntas se vuelven más difíciles al subir. 80 es competente, 90 es la Zona de reto y 100 es dominado. ':'Each correct answer raises the score, and each miss lowers it a little. Questions get harder as it climbs. 80 is proficient, 90 starts the Challenge Zone, and 100 is mastered. ')+more}
+function masteryHow(){const es=LANG==='es';
+  const rows=es?[['0–79','Aprendiendo','Las preguntas empiezan fáciles y se vuelven más difíciles. Los aciertos suben mucho el puntaje y los errores lo bajan poco.'],
+      ['80–89','Competente','Ya entiendes bien la lección. Muchos maestros piden 80.'],
+      ['90–99','Zona de reto','Las preguntas más difíciles. En matemáticas escribes cada respuesta que se pueda escribir. Cada acierto suma 1 o 2 puntos y cada error resta 6 a 8.'],
+      ['100','Dominado','Contestaste bien las preguntas más difíciles muchas veces seguidas.']]
+    :[['0–79','Learning','Questions start easier and get harder. Correct answers raise the score a lot, and misses lower it a little.'],
+      ['80–89','Proficient','You understand the lesson well. Many teachers set 80 as the goal.'],
+      ['90–99','Challenge Zone','The hardest questions. In math, you type every answer that can be typed. Each correct answer adds 1 or 2 points and each miss costs 6 to 8.'],
+      ['100','Mastered','You answered the hardest questions correctly many times in a row.']];
+  openDialog(`<h2>${es?'Cómo funciona el puntaje de dominio':'How the Mastery Score Works'}</h2>
+   <p>${es?'El puntaje no es un porcentaje de aciertos. Mide qué tan bien sabes la lección ahora mismo, como el SmartScore de IXL.':'The score isn’t a percent correct. It measures how well you know the lesson right now, like IXL’s SmartScore.'}</p>
+   <table class="mhow"><thead><tr><th>${es?'Puntaje':'Score'}</th><th>${es?'Nivel':'Level'}</th><th>${es?'Qué significa':'What it means'}</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table>
+   <p>${es?'Desde 0, llegar a 100 toma por lo menos 21 respuestas correctas seguidas; desde 90, toma 8. Un error cerca de 100 te baja, así que dominar una lección significa contestar bien de forma constante.':'From 0, reaching 100 takes at least 21 correct answers in a row; from 90 it takes 8. A miss near the top drops you back, so mastering a lesson means answering correctly again and again.'}</p>
+   <p>${es?'Después de 100 puedes seguir practicando. Las preguntas siguen siendo de la Zona de reto.':'After 100 you can keep practicing. Questions stay at Challenge Zone level.'}</p>
+   <div class="act"><button class="btn" data-act="close">${es?'Cerrar':'Close'}</button></div>`)}
+document.addEventListener('click',e=>{if(e.target.closest('[data-act="mastery-how"]')){e.preventDefault();masteryHow()}});
+/* ---------- Challenge Zone questions (score 90+), Algebra 1 ----------
+   Each lesson's challenge questions stay inside that lesson of the enVision Algebra 1 scope and sequence: the same
+   skill, asked at its most demanding: more steps, fractions and negatives, the reverse problem, or a context.
+   Every answer is typed. A lesson without an entry here uses its hardest level (3) in the challenge zone, with
+   every answer that can be typed turned into a typed answer. */
+const CHALLENGE={};
+const czFr=(n,d)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d);n/=g;d/=g;return d===1?String(n):`${n}/${d}`};
+const czFH=(n,d)=>F(n,d);
+const czNum=(prompt,n,d,explain,o={})=>num(prompt,n/d,explain,{ansHTML:czFH(n,d),frac:d!==1,...o});
+const czSg=b=>b<0?'−':'+';
+const czTA=(c,v)=>c===1?v:c===-1?'-'+v:c+v;               /* typed coefficient*variable */
+const czLin=(m,b,v='x')=>{let s=m===0?'':czTA(m,v);if(b)s+=(s?(b<0?'-':'+'):(b<0?'-':''))+Math.abs(b);return s||'0'};
+
+/* ===== Topic 1: Solving Equations and Inequalities ===== */
+CHALLENGE['alg1:1.0']=()=>{const r=R(1,3);
+  if(r===1){const d=pick([3,4,5,6]),n=pick([1,2,3,5].filter(v=>gcd(v,d)===1)),x=d*RNZ(-6,6),b=RNZ(-9,9),c=n*x/d+b;
+    return num(`Solve for ${X}.`+eq(`${F(n,d)}${X}${pm(b)} = ${N(c)}`),x,[`${undo(b)}: ${F(n,d)}${X} = ${N(c-b)}`,`Multiply both sides by ${F(d,n)}, the reciprocal of ${F(n,d)}: ${X} = ${N(c-b)} · ${F(d,n)} = ${N(x)}`])}
+  if(r===2){const a=pick([0.2,0.4,0.5,1.5,2.5,-0.5,-1.5]),x=RNZ(-8,8)*2,b=pick([1.2,-2.4,3.6,-0.8,4.5]),c=r4(a*x+b);
+    return num(`Solve for ${X}.`+eq(`${N(a)}${X} ${b<0?'−':'+'} ${N(Math.abs(b))} = ${N(c)}`),x,[`${undo(b)}: ${N(a)}${X} = ${N(r4(c-b))}`,`Divide both sides by ${N(a)}: ${X} = ${N(r4(c-b))} ÷ ${par(a)} = ${N(x)}`])}
+  const k=pick([2,3,4,5]),x=k*RNZ(-7,7),b=RNZ(-9,9),c=-x/k+b;
+  return num(`Solve for ${X}.`+eq(`${N(b)} − <span class="fr"><span>${X}</span><span>${k}</span></span> = ${N(c)}`),x,[`Subtract ${N(b)} from both sides: −<span class="fr"><span>${X}</span><span>${k}</span></span> = ${N(c-b)}`,`Multiply both sides by −${k}: ${X} = ${N(x)}`])};
+CHALLENGE['alg1:1.2']=()=>{const r=R(1,3);
+  if(r===1){const a=R(2,5),b=RNZ(-6,6),c=R(2,4),d=RNZ(-6,6),x=RNZ(-7,7),k=a-c;if(k===0)return CHALLENGE['alg1:1.2']();const rhs=a*(x+b)-c*(x+d);
+    return num(`Solve for ${X}.`+eq(`${a}(${lin(1,b)}) − ${c}(${lin(1,d)}) = ${N(rhs)}`),x,[`Distribute: ${lin(a,a*b)} − ${c}${X}${pm(-c*d)} = ${N(rhs)}`,`Combine like terms: ${lin(k,a*b-c*d)} = ${N(rhs)}`,`${undo(a*b-c*d)}: ${ex([[k,X]])} = ${N(rhs-a*b+c*d)}`,`Divide by ${N(k)}: ${X} = ${N(x)}`])}
+  if(r===2){const p=pick([[2,3],[3,4],[4,6],[2,5],[3,5]]),[m,n]=p,L=m*n/gcd(m,n),x=L*RNZ(-3,3)+pick([0,L]),a=RNZ(-5,5),b=RNZ(-5,5),rhs=(x+a)/m+(x+b)/n;
+    if(!Number.isInteger(rhs*1)&&Math.abs(rhs*L-Math.round(rhs*L))>1e-9)return CHALLENGE['alg1:1.2']();
+    const R2=Math.round(rhs*L);return czNum(`Solve for ${X}.`+eq(`<span class="fr"><span>${lin(1,a)}</span><span>${m}</span></span> + <span class="fr"><span>${lin(1,b)}</span><span>${n}</span></span> = ${F(R2,L)}`),x,1,[`Multiply every term by the least common denominator, ${L}: ${L/m}(${lin(1,a)}) + ${L/n}(${lin(1,b)}) = ${N(R2)}`,`Distribute and combine: ${lin(L/m+L/n,L/m*a+L/n*b)} = ${N(R2)}`,`Solve: ${X} = ${N(x)}`])}
+  const a=pick([2,3,4,-2,-3]),b=RNZ(-5,5),c=RNZ(-9,9),d=pick([2,3,5,7]);let x;do{x=RNZ(-9,9)}while(false);const rhs=a*(d*x+b)+c;
+  return num(`Solve for ${X}.`+eq(`${N(a)}(${lin(d,b)})${pm(c)} = ${N(rhs)}`),x,[`${undo(c)}: ${N(a)}(${lin(d,b)}) = ${N(rhs-c)}`,`Divide by ${N(a)}: ${lin(d,b)} = ${N((rhs-c)/a)}`,`${undo(b)}: ${d}${X} = ${N((rhs-c)/a-b)}`,`Divide by ${d}: ${X} = ${N(x)}`])};
+CHALLENGE['alg1:1.3']=()=>{const t=pick(['one','one','one','none','inf']),k=pick([2,3,4]),m=RNZ(-5,5),j=pick([2,3,5]),n=RNZ(-6,6);
+  /* k(x + m) + j·x = (k + j)x + something */
+  if(t==='inf'){const lhs=`${k}(${lin(1,m)}) + ${j}${X}${pm(n)}`,rhs=lin(k+j,k*m+n);
+    return xtq(`Solve for ${X}. If there is no solution, type <b>no solution</b>; if every number works, type <b>all real numbers</b>.`+eq(`${lhs} = ${rhs}`),'all real numbers',[`Distribute and combine like terms on the left: ${lin(k+j,k*m+n)}`,`Both sides are the same expression, so every value of ${X} makes the equation true: all real numbers.`],{cls:'set'})}
+  if(t==='none'){const r=RNZ(-6,6),lhs=`${k}(${lin(1,m)}) + ${j}${X}${pm(n)}`,rhs=lin(k+j,k*m+n+r);
+    return xtq(`Solve for ${X}. If there is no solution, type <b>no solution</b>; if every number works, type <b>all real numbers</b>.`+eq(`${lhs} = ${rhs}`),'no solution',[`Distribute and combine like terms on the left: ${lin(k+j,k*m+n)}`,`Subtract ${k+j}${X} from both sides: ${N(k*m+n)} = ${N(k*m+n+r)}. That is never true, so there is no solution.`],{cls:'set'})}
+  let c;do{c=RNZ(-6,8)}while(c===k||Math.abs(c)===1);const x=RNZ(-8,8),p=pick([2,3,4]),q=RNZ(-5,5),d=k*(x+m)-c*p*x-c*q;
+  /* k(x + m) = c(px + q) + d   → (k − cp)x = cq + d − km */
+  const co=k-c*p;if(co===0)return CHALLENGE['alg1:1.3']();
+  return xtq(`Solve for ${X}. If there is no solution, type <b>no solution</b>; if every number works, type <b>all real numbers</b>.`+eq(`${k}(${lin(1,m)}) = ${N(c)}(${lin(p,q)})${pm(d)}`),`x = ${x}`,[`Distribute both sides: ${lin(k,k*m)} = ${lin(c*p,c*q+d)}`,`Move the ${X}-terms to one side and the numbers to the other: ${ex([[co,X]])} = ${N(c*q+d-k*m)}`,...(co===1?[]:[`Divide by ${N(co)}: ${X} = ${N(x)}`])],{cls:'set'})};
+CHALLENGE['alg1:1.5']=()=>{const r=R(1,3);
+  if(r===1){/* −a x + b ≥ c → flip */const a=pick([2,3,4,5,6]),x0=RNZ(-6,6),b=RNZ(-9,9),c=-a*x0+b,op=pick(['<','>','≤','≥']),flip={'<':'>','>':'<','≤':'≥','≥':'≤'}[op];
+    return xtq(`Solve the inequality.`+eq(`${N(b)} − ${a}${X} ${op} ${N(c)}`),`x ${flip} ${x0}`,[`Subtract ${N(b)} from both sides: −${a}${X} ${op} ${N(c-b)}`,`Divide both sides by −${a}. Dividing by a negative number reverses the inequality sign: ${X} ${flip} ${N(x0)}`])}
+  if(r===2){/* compound and: lo ≤ a x + b < hi */const a=pick([2,3,4,-2,-3]),lo=RNZ(-6,2),hi=lo+R(2,7),b=RNZ(-8,8),L=a*lo+b,H=a*hi+b;const o1=pick(['≤','<']),o2=pick(['≤','<']);
+    if(a>0)return xtq(`Solve the compound inequality.`+eq(`${N(L)} ${o1} ${lin(a,b)} ${o2} ${N(H)}`),`${lo} ${o1} x ${o2} ${hi}`,[`${undo(b)} in all three parts: ${N(L-b)} ${o1} ${a}${X} ${o2} ${N(H-b)}`,`Divide all three parts by ${a}: ${N(lo)} ${o1} ${X} ${o2} ${N(hi)}`]);
+    const A=-a;return xtq(`Solve the compound inequality.`+eq(`${N(H)} ${o1} ${lin(a,b)} ${o2} ${N(L)}`),`${lo} ${o2} x ${o1} ${hi}`,[`${undo(b)} in all three parts: ${N(H-b)} ${o1} −${A}${X} ${o2} ${N(L-b)}`,`Divide all three parts by −${A} and reverse both signs: ${N(hi)} ${o1==='<'?'>':'≥'} ${X} ${o2==='<'?'>':'≥'} ${N(lo)}`,`Written from least to greatest: ${N(lo)} ${o2} ${X} ${o1} ${N(hi)}`])}
+  /* variables on both sides */const a=R(2,7),c=R(-5,8);if(a===c)return CHALLENGE['alg1:1.5']();const x0=RNZ(-6,6),b=RNZ(-9,9),d=(a-c)*x0+b,op=pick(['<','>','≤','≥']),flip={'<':'>','>':'<','≤':'≥','≥':'≤'}[op],co=a-c,res=co>0?op:flip;
+  return xtq(`Solve the inequality.`+eq(`${lin(a,b)} ${op} ${lin(c,d)}`),`x ${res} ${x0}`,[`Subtract ${N(c)}${X} from both sides: ${lin(co,b)} ${op} ${N(d)}`,`${undo(b)}: ${ex([[co,X]])} ${op} ${N(d-b)}`,`Divide by ${N(co)}${co<0?' and reverse the sign':''}: ${X} ${res} ${N(x0)}`])};
+
+/* ===== Topic 2: Linear Equations ===== */
+CHALLENGE['alg1:2.1']=()=>{const r=R(1,2);
+  if(r===1){/* two points, fractional slope */const d=pick([2,3,4,5]),n=RNZ(-5,5);if(gcd(n,d)!==1)return CHALLENGE['alg1:2.1']();const x1=d*RNZ(-2,2),b=RNZ(-6,6),x2=x1+d*pick([1,2]),y1=n*x1/d+b,y2=n*x2/d+b;
+    return xtq(`Write the equation of the line through (${N(x1)}, ${N(y1)}) and (${N(x2)}, ${N(y2)}) in slope-intercept form.`,`y = ${n}/${d}x${b?(b<0?'-':'+')+Math.abs(b):''}`,[`Slope: <i>m</i> = (${N(y2)} − ${par(y1)}) ÷ (${N(x2)} − ${par(x1)}) = ${F(y2-y1,x2-x1)}`,`Use a point to find <i>b</i>: ${N(y1)} = ${F(n,d)}(${N(x1)}) + <i>b</i>, so <i>b</i> = ${N(b)}`,`${Y} = ${F(n,d)}${X}${pm(b)}`],{form:'slope'})}
+  /* context: rate and starting amount */const fee=pick([45,60,75,90]),rate=pick([35,40,55,65]),h1=R(2,4),h2=h1+R(1,3);
+  return xtq(`A plumber charges a flat fee plus an hourly rate. A ${h1}-hour job costs $${fee+rate*h1}, and a ${h2}-hour job costs $${fee+rate*h2}. Write an equation for the cost <i>y</i>, in dollars, of an <i>x</i>-hour job.`,`y = ${rate}x + ${fee}`,[`The rate is the slope: (${fee+rate*h2} − ${fee+rate*h1}) ÷ (${h2} − ${h1}) = ${rate} dollars per hour.`,`The flat fee is the <i>y</i>-intercept: ${fee+rate*h1} − ${rate}(${h1}) = ${fee}.`,`${Y} = ${rate}${X} + ${fee}`],{form:'slope'})};
+CHALLENGE['alg1:2.3']=()=>{const r=R(1,2);
+  if(r===1){/* slope-intercept with fraction → standard form */const d=pick([2,3,4,5]),n=RNZ(-5,5);if(gcd(n,d)!==1)return CHALLENGE['alg1:2.3']();const b=RNZ(-7,7);
+    /* y = (n/d)x + b → −n x + d y = d b → make A positive */let A=-n,B=d,Cc=d*b;if(A<0){A=-A;B=-B;Cc=-Cc}
+    return xtq(`Write this equation in standard form, <i>Ax</i> + <i>By</i> = <i>C</i>, where <i>A</i>, <i>B</i>, and <i>C</i> are integers and <i>A</i> is positive.`+eq(`${Y} = ${F(n,d)}${X}${pm(b)}`),`${czLin(A,0)}${B<0?'-':'+'}${Math.abs(B)===1?'':Math.abs(B)}y = ${Cc}`,[`Multiply both sides by ${d} to clear the fraction: ${d}${Y} = ${lin(n,d*b)}`,`Move the ${X}-term to the left: ${ex([[-n,X],[d,Y]])} = ${N(d*b)}`,A===-n?`${A>0?'':''}That is standard form: ${ex([[A,X],[B,Y]])} = ${N(Cc)}`:`Multiply by −1 so <i>A</i> is positive: ${ex([[A,X],[B,Y]])} = ${N(Cc)}`],{form:'std'})}
+  /* intercepts of Ax + By = C (fractions allowed) */const A=RNZ(-6,6),B=RNZ(-6,6),Cc=RNZ(-12,12)||5,which=pick(['x','y']);const v=which==='x'?[Cc,A]:[Cc,B];
+  return czNum(`What is the <i>${which}</i>-intercept of the line?`+eq(`${ex([[A,X],[B,Y]])} = ${N(Cc)}`)+`<p class="small muted">Type the ${which}-coordinate as a number or fraction.</p>`,v[0],v[1],[`At the <i>${which}</i>-intercept, ${which==='x'?Y:X} = 0.`,`${N(which==='x'?A:B)}${which==='x'?X:Y} = ${N(Cc)}, so ${which==='x'?X:Y} = ${F(v[0],v[1])}`])};
+CHALLENGE['alg1:2.2']=()=>{/* point-slope from two points, answer in slope-intercept */const d=pick([2,3,4]),n=RNZ(-6,6);if(gcd(n,d)!==1)return CHALLENGE['alg1:2.2']();const x1=d*RNZ(-2,2)+pick([0,d]),y1=RNZ(-8,8),x2=x1+d,y2=y1+n,b=y1-n*x1/d;
+  if(!Number.isInteger(b*d))return CHALLENGE['alg1:2.2']();const bs=czFr(Math.round(b*d),d);
+  return xtq(`A line passes through (${N(x1)}, ${N(y1)}) and (${N(x2)}, ${N(y2)}). Use point-slope form to find its equation, then write it in slope-intercept form.`,`y = ${n}/${d}x${b?(b<0?' - ':' + ')+czFr(Math.abs(Math.round(b*d)),d):''}`,[`Slope: (${N(y2)} − ${par(y1)}) ÷ (${N(x2)} − ${par(x1)}) = ${F(n,d)}`,`Point-slope form: ${Y} − ${par(y1)} = ${F(n,d)}(${X} − ${par(x1)})`,`Distribute and solve for ${Y}: ${Y} = ${F(n,d)}${X}${b?` ${b<0?'−':'+'} ${F(Math.abs(Math.round(b*d)),d)}`:''}`],{form:'slope'})};
+CHALLENGE['alg1:2.4']=()=>{/* through a point, parallel or perpendicular to a line given in standard form */const perp=Math.random()<.6,A=pick([1,2,3,4,-2,-3]),B=pick([1,2,3,4,-1,-2]),Cc=RNZ(-12,12),m=-A/B;
+  const k=perp?B/A:m,kn=perp?B:-A,kd=perp?A:B;const g=gcd(kn,kd),KN=(kd<0?-kn:kn)/g,KD=Math.abs(kd)/g;const x1=KD*RNZ(-3,3),y1=RNZ(-7,7),b=y1-KN*x1/KD;
+  const ks=KD===1?String(KN):`${KN}/${KD}`;
+  return xtq(`Write the equation of the line through (${N(x1)}, ${N(y1)}) that is ${perp?'perpendicular':'parallel'} to the line below. Use slope-intercept form.`+eq(`${ex([[A,X],[B,Y]])} = ${N(Cc)}`),`y = ${KD===1?czTA(KN,'x').replace(/^1x/,'x'):ks+'x'}${b?(b<0?'-':'+')+Math.abs(b):''}`,[`Solve the given line for ${Y} to find its slope: ${Y} = ${fx(-A,B)} + …, so its slope is ${F(-A,B)}.`,perp?`A perpendicular line has the opposite reciprocal slope: ${F(KN,KD)}.`:`A parallel line has the same slope: ${F(KN,KD)}.`,`Use the point: ${N(y1)} = ${F(KN,KD)}(${N(x1)}) + <i>b</i>, so <i>b</i> = ${N(b)}.`,`${Y} = ${fx(KN,KD)}${pm(b)}`],{form:'slope'})};
+
+/* ===== Topic 3: Linear Functions ===== */
+CHALLENGE['alg1:3.1']=()=>{const r=R(1,2);
+  if(r===1){const a=RNZ(-3,3),b=RNZ(-6,6),c=RNZ(-9,9),m=RNZ(-4,4),k=RNZ(-5,5),p=RNZ(-3,3),q=RNZ(-3,3);const f=x=>a*x*x+b*x+c,g=x=>m*x+k;const v=f(p)-2*g(q);
+    return num(`Use the functions below. Find <i>f</i>(${N(p)}) − 2<i>g</i>(${N(q)}).`+eq(`<i>f</i>(${X}) = ${poly([a,b,c])}`)+eq(`<i>g</i>(${X}) = ${lin(m,k)}`),v,[`<i>f</i>(${N(p)}) = ${N(a)}(${N(p)})<sup>2</sup> ${czSg(b)} ${N(Math.abs(b))}(${N(p)}) ${czSg(c)} ${N(Math.abs(c))} = ${N(f(p))}`,`<i>g</i>(${N(q)}) = ${N(m)}(${N(q)}) ${czSg(k)} ${N(Math.abs(k))} = ${N(g(q))}`,`${N(f(p))} − 2(${N(g(q))}) = ${N(v)}`])}
+  const m=RNZ(-5,5),k=RNZ(-9,9),x=RNZ(-8,8),t=m*x+k;
+  return xtq(`For <i>f</i>(${X}) = ${lin(m,k)}, find the value of ${X} for which <i>f</i>(${X}) = ${N(t)}.`,`x = ${x}`,[`Set the function equal to ${N(t)}: ${lin(m,k)} = ${N(t)}`,`${undo(k)}: ${ex([[m,X]])} = ${N(t-k)}`,`Divide by ${N(m)}: ${X} = ${N(x)}`],{cls:'set'})};
+CHALLENGE['alg1:3.2']=()=>{const a=RNZ(-4,4),b=a+pick([2,3,4,-2,-3]),m=RNZ(-5,5),k=RNZ(-8,8),fa=m*a+k,fb=m*b+k;
+  if(Math.random()<.5)return xtq(`A linear function <i>f</i> has <i>f</i>(${N(a)}) = ${N(fa)} and <i>f</i>(${N(b)}) = ${N(fb)}. Write a rule for <i>f</i>(${X}) in slope-intercept form, starting with <i>y</i> =.`,`y = ${czLin(m,k)}`,[`Slope: (${N(fb)} − ${par(fa)}) ÷ (${N(b)} − ${par(a)}) = ${N(m)}`,`Find the <i>y</i>-intercept: ${N(fa)} = ${N(m)}(${N(a)}) + <i>b</i>, so <i>b</i> = ${N(k)}.`,`<i>f</i>(${X}) = ${lin(m,k)}`],{form:'slope'});
+  let c;do{c=RNZ(-6,6)}while(c===a||c===b);return num(`A linear function <i>f</i> has <i>f</i>(${N(a)}) = ${N(fa)} and <i>f</i>(${N(b)}) = ${N(fb)}. What is <i>f</i>(${N(c)})?`,m*c+k,[`Slope: (${N(fb)} − ${par(fa)}) ÷ (${N(b)} − ${par(a)}) = ${N(m)}`,`<i>f</i>(${X}) = ${lin(m,k)}`,`<i>f</i>(${N(c)}) = ${N(m*c+k)}`])};
+CHALLENGE['alg1:3.5']=()=>{/* line of fit from two points, predict */const x1=R(2,5),x2=x1+R(3,6),m=pick([1.5,2.5,3,4.5,-1.5,-2]),b=pick([12,20,35,48,60]),y1=r4(m*x1+b),y2=r4(m*x2+b),xp=x2+R(2,5);
+  return num(`A line of fit passes through (${x1}, ${N(y1)}) and (${x2}, ${N(y2)}). Write its equation and use it to predict <i>y</i> when <i>x</i> = ${xp}.`,r4(m*xp+b),[`Slope: (${N(y2)} − ${N(y1)}) ÷ (${x2} − ${x1}) = ${N(m)}`,`<i>b</i> = ${N(y1)} − ${N(m)}(${x1}) = ${N(b)}, so <i>y</i> = ${N(m)}<i>x</i> + ${N(b)}.`,`<i>y</i> = ${N(m)}(${xp}) + ${N(b)} = ${N(r4(m*xp+b))}`],{tol:.01})};
+CHALLENGE['alg1:3.6']=()=>{const m=pick([1.2,2.4,-0.8,3.5,0.6]),b=pick([5,12.5,30,8]),xs=[R(1,3),R(4,6),R(7,9)],res=xs.map(()=>pick([-2.1,1.4,-0.6,2.3,0.9,-1.7,0.5]));const i=R(0,2),x=xs[i],act=r4(m*x+b+res[i]);
+  return num(`The line of fit for a data set is <i>ŷ</i> = ${N(m)}<i>x</i> ${b<0?'−':'+'} ${N(Math.abs(b))}. One data point is (${x}, ${N(act)}). What is the residual for that point?`,r4(res[i]),[`Predicted value: ${N(m)}(${x}) + ${N(b)} = ${N(r4(m*x+b))}`,`Residual = actual − predicted = ${N(act)} − ${N(r4(m*x+b))} = ${N(r4(res[i]))}`,res[i]>0?'A positive residual means the point lies above the line.':'A negative residual means the point lies below the line.'],{tol:.001})};
+
+/* ===== Topic 4: Systems of Linear Equations and Inequalities ===== */
+
+CHALLENGE['alg1:4.1']=()=>{/* graphing: both lines in slope-intercept form with fractional slopes */const x=2*RNZ(-3,3),y=RNZ(-6,6);let m1,m2;do{m1=pick([1,-1,2,-2,3])/pick([1,2]);m2=pick([1,-1,-3,3,1/2,-1/2,-3/2])}while(m1===m2);
+  const b1=y-m1*x,b2=y-m2*x;const sh=(m,b)=>`${Number.isInteger(m)?cP(m):(m<0?'−':'')+F(Math.abs(m)*2,2)}${X}${pm(b)}`;
+  return pair(`What is the solution of the system? Graph both lines, or solve algebraically.`+sys(`${Y} = ${sh(m1,b1)}`,`${Y} = ${sh(m2,b2)}`),[x,y],[`The solution is where the lines cross.`,`Set the right sides equal and solve for ${X}: ${X} = ${N(x)}.`,`Substitute to find ${Y}: ${Y} = ${N(y)}.`,`The solution is (${N(x)}, ${N(y)}).`])};
+CHALLENGE['alg1:4.2']=()=>{/* substitution where one equation must be rearranged first */const x=RNZ(-6,6),y=RNZ(-6,6),m=RNZ(-4,4),k=y-m*x,a=pick([2,3,4,-2,-3]),b=pick([2,3,5,-2,-3]),c=a*x+b*y;
+  /* first equation: −m x + y = k  (so y = m x + k) */
+  return pair(`Solve the system by substitution.`+sys(`${ex([[-m,X],[1,Y]])} = ${N(k)}`,`${ex([[a,X],[b,Y]])} = ${N(c)}`),[x,y],[`Solve the first equation for ${Y}: ${Y} = ${lin(m,k)}`,`Substitute into the second: ${N(a)}${X} ${czSg(b)} ${N(Math.abs(b))}(${lin(m,k)}) = ${N(c)}`,a+b*m===1?`Combine and solve: ${X} = ${N(x)}`:`Combine and solve: ${ex([[a+b*m,X]])} = ${N(c-b*k)}, so ${X} = ${N(x)}`,`Then ${Y} = ${m===1?'':m===-1?'−':N(m)}(${N(x)}) ${czSg(k)} ${N(Math.abs(k))} = ${N(y)}. The solution is (${N(x)}, ${N(y)}).`])};
+CHALLENGE['alg1:4.3']=()=>{/* elimination needing both equations multiplied */const x=RNZ(-6,6),y=RNZ(-6,6);let a,b,c,d;do{a=pick([2,3,4,5,-3]);b=pick([3,4,5,-2,-4]);c=pick([3,5,7,-2,-4]);d=pick([2,3,-3,-5,6])}while(a*d-b*c===0||c%a===0||a%c===0||d%b===0||b%d===0);
+  const e=a*x+b*y,f=c*x+d*y,L=Math.abs(a*c)/gcd(a,c);
+  return pair(`Solve the system by elimination.`+sys(`${ex([[a,X],[b,Y]])} = ${N(e)}`,`${ex([[c,X],[d,Y]])} = ${N(f)}`),[x,y],[`Neither variable cancels yet, so multiply both equations. To eliminate ${X}, make its coefficients ${L} and −${L}: multiply the first by ${N(L/a)} and the second by ${N(-L/c)}.`,`Add the equations: ${ex([[b*L/a-d*L/c,Y]])} = ${N(e*L/a-f*L/c)}, so ${Y} = ${N(y)}.`,`Substitute to find ${X}: ${X} = ${N(x)}.`,`The solution is (${N(x)}, ${N(y)}).`])};
+CHALLENGE['alg1:4.4']=()=>{/* write the inequality from the boundary through two points, line style, and shading */const m=RNZ(-3,3),b=RNZ(-5,5),x1=RNZ(-3,0),x2=x1+R(1,3),y1=m*x1+b,y2=m*x2+b,solid=Math.random()<.5,above=Math.random()<.5;
+  const op=above?(solid?'≥':'>'):(solid?'≤':'<');
+  return xtq(`The boundary line of an inequality’s graph passes through (${N(x1)}, ${N(y1)}) and (${N(x2)}, ${N(y2)}). The line is <b>${solid?'solid':'dashed'}</b>, and the region <b>${above?'above':'below'}</b> the line is shaded. Write the inequality, solved for <i>y</i>.`,`y ${op} ${czLin(m,b)}`,[`Slope: (${N(y2)} − ${par(y1)}) ÷ (${N(x2)} − ${par(x1)}) = ${N(m)}; <i>y</i>-intercept: ${N(b)}. The boundary is ${Y} = ${lin(m,b)}.`,`${solid?'A solid line means points on the line are included: use ≤ or ≥.':'A dashed line means points on the line are not included: use < or >.'}`,`${above?'Shading above means greater values of':'Shading below means smaller values of'} ${Y}: ${Y} ${op} ${lin(m,b)}.`],{solveFor:'y'})};
+CHALLENGE['alg1:4.5']=()=>{/* for what k is (x0, k) a solution of the system? */const x0=RNZ(-3,3),m1=RNZ(-2,2),b1=RNZ(-4,2),m2=RNZ(-3,3),gap=R(2,6),b2=m1*x0+b1+gap-m2*x0;const lo=m1*x0+b1,hi=m2*x0+b2;const o1=pick(['≥','>']),o2=pick(['≤','<']);
+  const loO=o1==='≥'?'≤':'<',hiO=o2;return xtq(`For what values of <i>k</i> is the point (${N(x0)}, <i>k</i>) a solution of the system?`+sys(`${Y} ${o1} ${lin(m1,b1)}`,`${Y} ${o2} ${lin(m2,b2)}`),`${lo} ${loO} k ${hiO} ${hi}`,[`Substitute ${X} = ${N(x0)} into each inequality.`,`First: <i>k</i> ${o1} ${N(m1)}(${N(x0)}) ${czSg(b1)} ${N(Math.abs(b1))} = ${N(lo)}`,`Second: <i>k</i> ${o2} ${N(m2)}(${N(x0)}) ${czSg(b2)} ${N(Math.abs(b2))} = ${N(hi)}`,`Both must be true: ${N(lo)} ${loO} <i>k</i> ${hiO} ${N(hi)}`],{solveFor:'k'})};
+
+/* ===== Topic 6: Exponents and Exponential Functions ===== */
+CHALLENGE['alg1:6.0']=()=>{const r=R(1,3);
+  if(r===1){/* (a x^p y^q)^-n with negative exponents → positive exponents */const a=pick([2,3,4]),p=RNZ(-4,4),q=RNZ(-4,4),n=pick([2,3]);if(p===0||q===0)return CHALLENGE['alg1:6.0']();
+    const ex2=(v,e)=>e===1?v:`${v}^${e}`;const xp=-p*n,yp=-q*n,co=Math.pow(a,n);const top=[],bot=[];(xp>0?top:bot).push(ex2('x',Math.abs(xp)));(yp>0?top:bot).push(ex2('y',Math.abs(yp)));
+    const ans=(top.length?top.join(''):'1')+'/('+co+bot.join('')+')';
+    return xtq(`Simplify. Write your answer with only positive exponents.`+eq(`(${a}${X}<sup>${N(p)}</sup>${Y}<sup>${N(q)}</sup>)<sup>−${n}</sup>`),ans,[`Raise each factor to the power −${n}: ${a}<sup>−${n}</sup>${X}<sup>${N(xp)}</sup>${Y}<sup>${N(yp)}</sup>`,`A negative exponent means a reciprocal: ${a}<sup>−${n}</sup> = 1/${co}, and move any variable with a negative exponent to the denominator.`,`The answer is ${xtHTML(ans)}.`],{cls:'poly',form:'ratmono'})}
+  if(r===2){/* numeric: (n/d)^-k */const n=pick([2,3,4,5]),d=pick([3,5,7].filter(v=>gcd(v,n)===1)),k=pick([2,3]);
+    return czNum(`Evaluate.`+eq(`(${F(n,d)})<sup>−${k}</sup>`),Math.pow(d,k),Math.pow(n,k),[`A negative exponent flips the fraction: (${F(n,d)})<sup>−${k}</sup> = (${F(d,n)})<sup>${k}</sup>`,`= ${F(Math.pow(d,k),Math.pow(n,k))}`])}
+  /* quotient with mixed exponents */const a=R(2,6),b=R(2,4),p=R(2,7),q=RNZ(-3,3),s=R(1,4),t=R(1,5);const k=a*b;const xp=p-q,yp=s-t;if(xp===0||yp===0)return CHALLENGE['alg1:6.0']();
+  const ex2=(v,e)=>e===1?v:`${v}^${e}`;const top=[String(a)],bot=[];(xp>0?top:bot).push(ex2('x',Math.abs(xp)));(yp>0?top:bot).push(ex2('y',Math.abs(yp)));
+  const ans=top.join('')+(bot.length?'/('+bot.join('')+')':'');
+  return xtq(`Simplify. Write your answer with only positive exponents.`+eq(`<span class="fr big"><span>${k}${X}<sup>${p}</sup>${Y}<sup>${s}</sup></span><span>${b}${X}<sup>${N(q)}</sup>${Y}<sup>${t}</sup></span></span>`),ans,[`Divide the coefficients: ${k} ÷ ${b} = ${a}.`,`Subtract exponents of ${X}: ${p} − ${par(q)} = ${xp}. Of ${Y}: ${s} − ${t} = ${yp}.`,`Move any negative exponent to the denominator: ${xtHTML(ans)}.`],{cls:'poly',form:'ratmono'})};
+CHALLENGE['alg1:6.2']=()=>{/* write y = a·b^x from two points */const a=pick([2,3,4,5,-2,-3]),b=pick([2,3,4,5]),x1=R(1,2),x2=x1+1,y1=a*Math.pow(b,x1),y2=a*Math.pow(b,x2);
+  if(Math.random()<.5)return xtq(`An exponential function of the form <i>y</i> = <i>a</i> · <i>b</i><sup><i>x</i></sup> passes through (${x1}, ${N(y1)}) and (${x2}, ${N(y2)}). Write the function.`,`y = ${a}(${b})^x`,[`Divide the <i>y</i>-values: ${N(y2)} ÷ ${par(y1)} = ${b}. That is <i>b</i>, the growth factor.`,`Find <i>a</i>: ${N(y1)} = <i>a</i> · ${b}<sup>${x1}</sup>, so <i>a</i> = ${N(a)}.`,`<i>y</i> = ${N(a)} · ${b}<sup><i>x</i></sup>`],{cls:'eq',form:'expo'});
+  const xq2=x2+R(1,2);return num(`An exponential function of the form <i>y</i> = <i>a</i> · <i>b</i><sup><i>x</i></sup> passes through (${x1}, ${N(y1)}) and (${x2}, ${N(y2)}). What is <i>y</i> when <i>x</i> = ${xq2}?`,a*Math.pow(b,xq2),[`<i>b</i> = ${N(y2)} ÷ ${par(y1)} = ${b}, and <i>a</i> = ${N(a)}.`,`<i>y</i> = ${N(a)} · ${b}<sup>${xq2}</sup> = ${N(a*Math.pow(b,xq2))}`])};
+CHALLENGE['alg1:6.3']=()=>{const r=R(1,3);
+  if(r===1){const P=pick([500,800,1200,2500]),rt=pick([2,3,4,5,6]),t=R(3,8),A=Math.round(P*Math.pow(1+rt/100,t)*100)/100;
+    return num(`You deposit $${P} in an account that earns ${rt}% interest compounded annually. How much is in the account after ${t} years? Round to the nearest cent.`,A,[`Use <i>A</i> = <i>P</i>(1 + <i>r</i>)<sup><i>t</i></sup> with <i>r</i> = ${rt/100}.`,`<i>A</i> = ${P}(${r4(1+rt/100)})<sup>${t}</sup> ≈ ${A.toFixed(2)}`],{tol:.011,ansHTML:'$'+A.toFixed(2)})}
+  if(r===2){const P=pick([20000,24000,30000]),rt=pick([8,10,12,15]),t=R(3,6),A=Math.round(P*Math.pow(1-rt/100,t));
+    return num(`A car worth $${P.toLocaleString('en-US')} loses ${rt}% of its value each year. What is it worth after ${t} years? Round to the nearest dollar.`,A,[`Decay factor: 1 − ${rt/100} = ${r4(1-rt/100)}.`,`${P}(${r4(1-rt/100)})<sup>${t}</sup> ≈ ${A}`],{tol:1.01,ansHTML:'$'+A.toLocaleString('en-US')})}
+  const a=pick([150,240,500,1000]),f=pick([1.06,1.15,0.92,0.85,1.035,0.975]),pct=r4(Math.abs(f-1)*100);
+  return num(`The function <i>y</i> = ${a}(${f})<sup><i>t</i></sup> models a quantity over time. By what percent does it ${f>1?'grow':'decay'} each time period? Type the percent as a number.`,pct,[`The factor is ${f}. ${f>1?`It is greater than 1, so the quantity grows: ${f} − 1 = ${r4(f-1)}`:`It is less than 1, so the quantity decays: 1 − ${f} = ${r4(1-f)}`}.`,`As a percent: ${pct}%.`],{ansHTML:pct+'%',tol:1e-6})};
+
+/* ===== Topic 7: Polynomials and Factoring ===== */
+const czP2=(T)=>{/* typed polynomial in x and y from [[coef,'x^2y'],…] */let s='';for(const[c,m]of T){if(!c)continue;const a=Math.abs(c),t=(a===1&&m?'':String(a))+m;s+=s===''?(c<0?'-':'')+t:(c<0?'-':'+')+t}return s||'0'};
+const czH2=(T)=>ex(T.map(([c,m])=>[c,m.replace(/([xy])\^(\d+)/g,'<i>$1</i><sup>$2</sup>').replace(/([xy])(?![^<]*>)(?!<\/i>)/g,'<i>$1</i>')]));
+CHALLENGE['alg1:7.1']=()=>{/* add and subtract three polynomials in x and y */const ms=['x^2','xy','y^2','x','y',''];const A=ms.map(()=>R(-6,6)),B=ms.map(()=>R(-6,6)),Cc=ms.map(()=>R(-5,5));const S2=A.map((v,i)=>v-B[i]+Cc[i]);
+  if(S2.every(v=>!v))return CHALLENGE['alg1:7.1']();const T=(L)=>ms.map((m,i)=>[L[i],m]).filter(t=>t[0]);
+  return xq(`Simplify. Write your answer in standard form.`+eq(`(${czH2(T(A))}) − (${czH2(T(B))}) + (${czH2(T(Cc))})`),czP2(ms.map((m,i)=>[S2[i],m])),'expanded',[`Change the sign of every term in the second polynomial.`,`Combine like terms: ${ms.map((m,i)=>`${m||'constants'}: ${N(A[i])} − ${par(B[i])} + ${par(Cc[i])} = ${N(S2[i])}`).join('; ')}.`,`The answer is ${czH2(T(S2))}.`])};
+CHALLENGE['alg1:7.2']=()=>{const r=R(1,3);
+  if(r===1){/* binomial × trinomial */const a=RNZ(-3,3),b=RNZ(-6,6),c=RNZ(-3,3),d=RNZ(-6,6),e=RNZ(-6,6),P=[a*c,a*d+b*c,a*e+b*d,b*e];
+    return xq(`Multiply. Write your answer in standard form.`+eq(`(${lin(a,b)})(${poly([c,d,e])})`),pa(P),'expanded',[`Multiply each term of the binomial by each term of the trinomial.`,`${mono(a,1)} · (${poly([c,d,e])}) = ${poly([a*c,a*d,a*e,0])}`,`${N(b)} · (${poly([c,d,e])}) = ${poly([b*c,b*d,b*e])}`,`Add and combine like terms: ${poly(P)}`])}
+  if(r===2){/* (a x + b y)^2 */const a=RNZ(-5,5),b=RNZ(-5,5);
+    return xq(`Multiply. Write your answer in standard form.`+eq(`(${ex([[a,X],[b,Y]])})<sup>2</sup>`),czP2([[a*a,'x^2'],[2*a*b,'xy'],[b*b,'y^2']]),'expanded',[`(<i>p</i> + <i>q</i>)<sup>2</sup> = <i>p</i><sup>2</sup> + 2<i>pq</i> + <i>q</i><sup>2</sup>`,`(${mono(a,1)})<sup>2</sup> = ${a*a===1?'':a*a}${X}<sup>2</sup>; 2(${mono(a,1)})(${ex([[b,Y]])}) = ${ex([[2*a*b,X+Y]])}; (${ex([[b,Y]])})<sup>2</sup> = ${b*b===1?'':b*b}${Y}<sup>2</sup>`,`The answer is ${czH2([[a*a,'x^2'],[2*a*b,'xy'],[b*b,'y^2']])}.`])}
+  /* three binomials */const p=RNZ(-4,4),q=RNZ(-4,4),s=RNZ(-4,4);const P=[1,p+q+s,p*q+p*s+q*s,p*q*s];
+  return xq(`Multiply. Write your answer in standard form.`+eq(`(${lin(1,p)})(${lin(1,q)})(${lin(1,s)})`),pa(P),'expanded',[`Multiply the first two: ${poly([1,p+q,p*q])}`,`Multiply that by (${lin(1,s)}): ${poly(P)}`])};
+CHALLENGE['alg1:7.4']=()=>{if(Math.random()<.5){/* GCF with two variables */const g=pick([2,3,4,5,6]),xe=R(1,2),ye=R(1,2);let a,b,c;do{a=RNZ(-5,5);b=RNZ(-5,5);c=RNZ(-5,5)}while(gcd(gcd(a,b),c)!==1);
+    const T=[[g*a,`x^${xe+2}y^${ye}`],[g*b,`x^${xe+1}y^${ye+1}`],[g*c,`x^${xe}y^${ye+2}`]].map(([k,m])=>[k,m.replace(/\^1(?!\d)/g,'')]);
+    const gm=`${g}x${xe>1?'^'+xe:''}y${ye>1?'^'+ye:''}`;const ans=`${gm}(${czP2([[a,'x^2'],[b,'xy'],[c,'y^2']])})`;
+    return xq(`Factor completely.`+eq(czH2(T)),ans,'factored',[`Find the GCF of the coefficients (${g}) and the lowest power of each variable (${X}${xe>1?'<sup>'+xe+'</sup>':''}, ${Y}${ye>1?'<sup>'+ye+'</sup>':''}). GCF: ${czH2([[g,gm.slice(String(g).length)]])}.`,`Divide each term by the GCF.`,`The answer is ${xtHTML(ans)}.`])}
+  /* factor by grouping: (a x^2 + b)(c x + d) */const a=pick([1,2,3]),b=RNZ(-7,7),c=pick([1,2,3,4]),d=RNZ(-7,7);if(gcd(a,b)!==1||gcd(c,d)!==1)return CHALLENGE['alg1:7.4']();const P=[a*c,a*d,b*c,b*d];
+  return xq(`Factor by grouping.`+eq(poly(P)),`(${pa([a,0,b])})(${pa([c,d])})`,'factored',[`Group the first two terms and the last two: (${poly([a*c,a*d,0,0])}) + (${poly([b*c,b*d])})`,`Factor each group: ${mono(a,2)}(${lin(c,d)}) ${czSg(b)} ${N(Math.abs(b))}(${lin(c,d)})`,`Factor out the common binomial: (${poly([a,0,b])})(${lin(c,d)})`])};
+CHALLENGE['alg1:7.5']=()=>{const r=R(1,3),p=RNZ(-9,9),q=RNZ(-9,9);
+  if(r===1){const g=pick([2,3,4,5,-2,-3]);const P=[g,g*(p+q),g*p*q];
+    return xq(`Factor completely.`+eq(poly(P)),`${g}(x${p<0?'-':'+'}${Math.abs(p)})(x${q<0?'-':'+'}${Math.abs(q)})`,'factored',[`Factor out the GCF, ${N(g)}: ${N(g)}(${poly([1,p+q,p*q])})`,`Find two numbers that multiply to ${N(p*q)} and add to ${N(p+q)}: ${N(p)} and ${N(q)}.`,`${N(g)}(${lin(1,p)})(${lin(1,q)})`])}
+  if(r===2){const P=czP2([[1,'x^2'],[p+q,'xy'],[p*q,'y^2']]);
+    return xq(`Factor completely.`+eq(czH2([[1,'x^2'],[p+q,'xy'],[p*q,'y^2']])),`(x${p<0?'-':'+'}${Math.abs(p)===1?'':Math.abs(p)}y)(x${q<0?'-':'+'}${Math.abs(q)===1?'':Math.abs(q)}y)`,'factored',[`Look for (${X} + <i>m</i>${Y})(${X} + <i>n</i>${Y}) with <i>mn</i> = ${N(p*q)} and <i>m</i> + <i>n</i> = ${N(p+q)}.`,`<i>m</i> = ${N(p)}, <i>n</i> = ${N(q)}.`,`(${X} ${czSg(p)} ${Math.abs(p)===1?'':Math.abs(p)}${Y})(${X} ${czSg(q)} ${Math.abs(q)===1?'':Math.abs(q)}${Y})`])}
+  const P=[1,p+q,p*q];if(Math.abs(p*q)<20)return CHALLENGE['alg1:7.5']();
+  return xq(`Factor.`+eq(poly(P)),`(x${p<0?'-':'+'}${Math.abs(p)})(x${q<0?'-':'+'}${Math.abs(q)})`,'factored',[`Find two numbers that multiply to ${N(p*q)} and add to ${N(p+q)}.`,`List factor pairs of ${N(p*q)} until the sum is ${N(p+q)}: ${N(p)} and ${N(q)}.`,`(${lin(1,p)})(${lin(1,q)})`])};
+CHALLENGE['alg1:7.6']=()=>{let a,b,c,d;do{a=pick([2,3,4,5,6]);b=RNZ(-7,7);c=pick([1,2,3,5]);d=RNZ(-7,7)}while(gcd(a,b)!==1||gcd(c,d)!==1||a*c<6);
+  const neg=Math.random()<.4,s=neg?-1:1,P=[s*a*c,s*(a*d+b*c),s*b*d];const f1=`(${pa([a,b])})`,f2=`(${pa([c,d])})`;
+  return xq(`Factor completely.`+eq(poly(P)),(neg?'-':'')+f1+f2,'factored',[neg?`Factor out −1 first so the leading coefficient is positive: −(${poly([a*c,a*d+b*c,b*d])})`:`Use the <i>ac</i> method: <i>ac</i> = ${a*c} · ${N(b*d)} = ${N(a*c*b*d)}.`,`Find two numbers that multiply to ${N(a*c*b*d)} and add to ${N(a*d+b*c)}: ${N(a*d)} and ${N(b*c)}. Split the middle term and factor by grouping.`,`${neg?'−':''}(${lin(a,b)})(${lin(c,d)})`])};
+CHALLENGE['alg1:7.7']=()=>{const r=R(1,3);
+  if(r===1){/* GCF then difference of squares, sometimes twice */const g=pick([2,3,5]),k=pick([1,2,3]);const four=Math.random()<.4;
+    if(four){const kk=k*k;return xq(`Factor completely.`+eq(`${g}${X}<sup>4</sup> − ${g*kk*kk}`),`${g}(x^2+${kk})(x+${k})(x-${k})`,'factored',[`Factor out ${g}: ${g}(${X}<sup>4</sup> − ${kk*kk})`,`Difference of squares: ${X}<sup>4</sup> − ${kk*kk} = (${X}<sup>2</sup> + ${kk})(${X}<sup>2</sup> − ${kk})`,`${X}<sup>2</sup> − ${kk} is also a difference of squares: (${X} + ${k})(${X} − ${k})`,`${g}(${X}<sup>2</sup> + ${kk})(${X} + ${k})(${X} − ${k})`])}
+    let m;do{m=pick([2,3,5,7])}while(gcd(m,k)!==1);return xq(`Factor completely.`+eq(`${g*m*m}${X}<sup>2</sup> − ${g*k*k}`),`${g}(${m}x+${k})(${m}x-${k})`,'factored',[`Factor out the GCF, ${g}: ${g}(${m*m}${X}<sup>2</sup> − ${k*k})`,`${m*m}${X}<sup>2</sup> − ${k*k} = (${m}${X})<sup>2</sup> − ${k}<sup>2</sup>, a difference of squares.`,`${g}(${m}${X} + ${k})(${m}${X} − ${k})`])}
+  if(r===2){/* perfect square trinomial in x and y */const a=pick([2,3,4,5]),b=pick([1,2,3,5,7]);if(gcd(a,b)!==1)return CHALLENGE['alg1:7.7']();const s=pick([1,-1]);
+    return xq(`Factor completely.`+eq(czH2([[a*a,'x^2'],[2*a*b*s,'xy'],[b*b,'y^2']])),`(${a}x${s<0?'-':'+'}${b===1?'':b}y)^2`,'factored',[`The first and last terms are perfect squares: (${a}${X})<sup>2</sup> and (${b===1?'':b}${Y})<sup>2</sup>.`,`The middle term is 2(${a}${X})(${b===1?'':b}${Y}) = ${2*a*b}${X}${Y}${s<0?', with a minus sign':''}, so this is a perfect square trinomial.`,`(${a}${X} ${s<0?'−':'+'} ${b===1?'':b}${Y})<sup>2</sup>`])}
+  const a=pick([1,2,3,4]),b=pick([3,5,6,7,9]);if(gcd(a,b)!==1)return CHALLENGE['alg1:7.7']();
+  return xq(`Factor completely.`+eq(czH2([[a*a,'x^2'],[-b*b,'y^2']])),`(${a===1?'':a}x+${b}y)(${a===1?'':a}x-${b}y)`,'factored',[`Both terms are perfect squares: (${a===1?'':a}${X})<sup>2</sup> − (${b}${Y})<sup>2</sup>.`,`<i>p</i><sup>2</sup> − <i>q</i><sup>2</sup> = (<i>p</i> + <i>q</i>)(<i>p</i> − <i>q</i>)`,`(${a===1?'':a}${X} + ${b}${Y})(${a===1?'':a}${X} − ${b}${Y})`])};
+
+/* ===== Topic 8: Quadratic Functions ===== */
+CHALLENGE['alg1:8.1']=()=>{const a=pick([1,2,3,-1,-2,-3]),h=RNZ(-5,5),k=RNZ(-8,8),r=R(1,3);const f=`<i>f</i>(${X}) = ${a===1?'':a===-1?'−':N(a)}(${lin(1,-h)})<sup>2</sup>${pm(k)}`;
+  if(r===1)return xtq(`What is the range of the function? Write it as an inequality in <i>y</i>.`+eq(f),`y ${a>0?'≥':'≤'} ${k}`,[`In vertex form <i>f</i>(${X}) = <i>a</i>(${X} − <i>h</i>)<sup>2</sup> + <i>k</i>, the vertex is (${N(h)}, ${N(k)}).`,a>0?`<i>a</i> = ${N(a)} is positive, so the parabola opens up and ${N(k)} is the minimum.`:`<i>a</i> = ${N(a)} is negative, so the parabola opens down and ${N(k)} is the maximum.`,`Range: ${Y} ${a>0?'≥':'≤'} ${N(k)}`],{solveFor:'y'});
+  if(r===2)return xtq(`On what interval is the function increasing? Write it as an inequality in <i>x</i>.`+eq(f),`x ${a>0?'>':'<'} ${h}`,[`The axis of symmetry is ${X} = ${N(h)}.`,a>0?`The parabola opens up, so it decreases to the left of the vertex and increases to the right.`:`The parabola opens down, so it increases to the left of the vertex and decreases to the right.`,`Increasing: ${X} ${a>0?'>':'<'} ${N(h)}`]);
+  /* zeros from vertex form with perfect-square numbers */const m=pick([1,2,3,4]),A=pick([1,-1]),K=-A*m*m;
+  return xtq(`What are the zeros of the function? Type both, separated by a comma.`+eq(`<i>f</i>(${X}) = ${A<0?'−':''}(${lin(1,-h)})<sup>2</sup>${pm(K)}`),`x = ${h+m}, ${h-m}`,[`Set <i>f</i>(${X}) = 0: ${A<0?'−':''}(${lin(1,-h)})<sup>2</sup> = ${N(-K)}`,`(${lin(1,-h)})<sup>2</sup> = ${m*m}, so ${lin(1,-h)} = ±${m}.`,`${X} = ${N(h)} ± ${m}: ${X} = ${N(h+m)} and ${X} = ${N(h-m)}`],{cls:'set'})};
+CHALLENGE['alg1:8.3']=()=>{const r=R(1,3);
+  if(r===1){/* vertex with fractional x */const a=pick([2,4,-2,-4,1,-1]),h2=RNZ(-7,7),b=-a*h2,c=RNZ(-9,9);/* h = h2/2 */const h=h2/2,k=a*h*h+b*h+c;
+    return pair(`What is the vertex of the parabola? Use decimals if needed.`+eq(`${Y} = ${poly([a,b,c])}`),[h,k],[`The <i>x</i>-coordinate of the vertex is −<i>b</i>/(2<i>a</i>) = −(${N(b)})/(2 · ${par(a)}) = ${N(h)}.`,`Substitute: ${Y} = ${N(a)}(${N(h)})<sup>2</sup> ${czSg(b)} ${N(Math.abs(b))}(${N(h)}) ${czSg(c)} ${N(Math.abs(c))} = ${N(k)}.`,`The vertex is (${N(h)}, ${N(k)}).`])}
+  if(r===2){/* max or min value */const a=pick([-3,-2,-1,1,2,3]),h=RNZ(-4,4),k=RNZ(-12,12),b=-2*a*h,c=a*h*h+k;
+    return num(`What is the ${a<0?'maximum':'minimum'} value of the function?`+eq(`<i>f</i>(${X}) = ${poly([a,b,c])}`),k,[`<i>x</i> = −<i>b</i>/(2<i>a</i>) = ${N(h)}.`,`<i>f</i>(${N(h)}) = ${N(k)}.`,`${a<0?'The parabola opens down, so this is the maximum.':'The parabola opens up, so this is the minimum.'}`])}
+  /* zeros by factoring standard form with leading coefficient */let p,q;do{p=RNZ(-6,6);q=RNZ(-6,6)}while(p===q);const g=pick([1,2,3,-1,-2]),P=[g,-g*(p+q),g*p*q];
+  return xtq(`What are the zeros of the function? Type both, separated by a comma.`+eq(`${Y} = ${poly(P)}`),`x = ${p}, ${q}`,[g!==1?`Factor out ${N(g)}: ${Y} = ${N(g)}(${poly([1,-(p+q),p*q])})`:`Factor the trinomial.`,`${Y} = ${g!==1?N(g):''}(${lin(1,-p)})(${lin(1,-q)})`,`Set each factor equal to 0: ${X} = ${N(p)} and ${X} = ${N(q)}.`],{cls:'set'})};
+CHALLENGE['alg1:8.4']=()=>{/* projectile: h(t) = −16t² + v t + h0 */const v=pick([32,48,64,80,96]),h0=pick([0,6,16,48,80]),tm=v/32,hm=-16*tm*tm+v*tm+h0,r=R(1,3);
+  const fh=`<i>h</i>(<i>t</i>) = −16<i>t</i><sup>2</sup> + ${v}<i>t</i>${h0?' + '+h0:''}`;
+  if(r===1)return num(`A ball is thrown upward. Its height in feet after <i>t</i> seconds is modeled below. What is the maximum height of the ball, in feet?`+eq(fh),hm,[`The maximum is at the vertex: <i>t</i> = −<i>b</i>/(2<i>a</i>) = −${v}/(2 · (−16)) = ${N(tm)} seconds.`,`<i>h</i>(${N(tm)}) = −16(${N(tm)})<sup>2</sup> + ${v}(${N(tm)})${h0?' + '+h0:''} = ${N(hm)} feet.`]);
+  if(r===2)return num(`A ball is thrown upward. Its height in feet after <i>t</i> seconds is modeled below. After how many seconds does it reach its maximum height?`+eq(fh),tm,[`The maximum is at the vertex: <i>t</i> = −<i>b</i>/(2<i>a</i>) = −${v}/(2 · (−16)) = ${N(tm)} seconds.`]);
+  /* time to hit the ground, rounded */const disc=v*v+64*h0,tg=r4((v+Math.sqrt(disc))/32),tg1=Math.round(tg*10)/10;
+  return num(`A ball is thrown upward. Its height in feet after <i>t</i> seconds is modeled below. After how many seconds does it hit the ground? Round to the nearest tenth.`+eq(fh),tg1,[`The ball hits the ground when <i>h</i>(<i>t</i>) = 0.`,`Use the quadratic formula: <i>t</i> = (−${v} ± √(${v}<sup>2</sup> − 4(−16)(${h0}))) ÷ (2 · (−16)).`,`Keep the positive solution: <i>t</i> ≈ ${N(tg1)} seconds.`],{tol:.051})};
+CHALLENGE['alg1:8.5']=()=>{const t=pick(['lin','exp','quad']),xs=[0,1,2,3];let ys,ans,ex2;
+  if(t==='lin'){const m=RNZ(-6,6),b=RNZ(-9,9);ys=xs.map(x=>m*x+b);ans=`y = ${czLin(m,b)}`;ex2=[`The <i>y</i>-values change by the same amount (${N(m)}) each time: the model is linear.`,`Slope ${N(m)}, <i>y</i>-intercept ${N(b)}: ${Y} = ${lin(m,b)}`]}
+  else if(t==='exp'){const a=pick([2,3,4,5]),b=pick([2,3]);ys=xs.map(x=>a*Math.pow(b,x));ans=`y = ${a}(${b})^x`;ex2=[`Each <i>y</i>-value is ${b} times the one before: a constant ratio, so the model is exponential.`,`Starting value ${a} (at <i>x</i> = 0), factor ${b}: ${Y} = ${a} · ${b}<sup><i>x</i></sup>`]}
+  else{const a=pick([1,2,3,-1,-2]),c=RNZ(-6,6);ys=xs.map(x=>a*x*x+c);ans=`y = ${a===1?'':a===-1?'-':a}x^2${c?(c<0?'-':'+')+Math.abs(c):''}`;ex2=[`First differences: ${ys.slice(1).map((y,i)=>N(y-ys[i])).join(', ')}. Second differences are all ${N(2*a)}: constant, so the model is quadratic.`,`With the vertex on the <i>y</i>-axis at (0, ${N(c)}): ${Y} = ${a===1?'':a===-1?'−':N(a)}${X}<sup>2</sup>${pm(c)}`]}
+  const tb=`<table class="vt"><tr><th><i>x</i></th>${xs.map(x=>`<td>${x}</td>`).join('')}</tr><tr><th><i>y</i></th>${ys.map(y=>`<td>${N(y)}</td>`).join('')}</tr></table>`;
+  return xtq(`Decide whether the data are linear, exponential, or quadratic, then write the function.`+tb,ans,[...ex2],{cls:'eq',form:t==='lin'?'slope':t==='exp'?'expo':'yexp'})};
 
 /* ---------- students: spaced review ----------
    Once a lesson reaches 80, it comes back for a quick review after 3 days, then 7, 14, 30, and 60.
@@ -9773,7 +10354,7 @@ function rvDue(p){return!!(p&&p.rv&&p.rv.d<=Date.now())}
 function rvInit(p){if(p&&!p.rv&&p.score>=80)p.rv={d:(p.t||Date.now())+RV_DAYS[0]*DAY,i:0}}
 function rvAfter(p,ok,wasDue){if(!p)return;if(!p.rv){rvInit(p);return}
   if(wasDue&&ok){p.rv.i=Math.min(RV_DAYS.length-1,p.rv.i+1);p.rv.d=Date.now()+RV_DAYS[p.rv.i]*DAY}
-  else if(!ok&&(wasDue||p.score<70)){p.rv.i=0;p.rv.d=Date.now()+RV_DAYS[0]*DAY}}
+  else if(!ok&&(wasDue||p.score<80)){p.rv.i=0;p.rv.d=Date.now()+RV_DAYS[0]*DAY}}
 /* lessons due now, most overdue first (existing high scores get a schedule the first time this runs) */
 function rvList(){let changed=false;for(const k in prog){const p=prog[k];if(k.includes(':')&&p&&typeof p==='object'&&!p.rv&&p.score>=80){rvInit(p);changed=true}}if(changed)save();
   return Object.keys(prog).filter(k=>REG[k]&&rvDue(prog[k])&&!isSat(REG[k])).sort((a,b)=>prog[a].rv.d-prog[b].rv.d)}
