@@ -581,7 +581,7 @@ function invitesFor_(email) {
         if (!want[t][String(c.id)] || !(c.students || []).some(function (x) { return low_(x.email) === email; })) return;
         var o = { t: t, n: tn, c: String(c.id), cn: String(c.name || 'Class') + (c.period ? ', Period ' + c.period : ''), co: String(c.course || ''), e: Number(c.ed) || 0 };
         if (c.mx && c.mx.i) o.mx = c.mx;
-        if (c.sw === 'r') o.sw = 'r';
+        if (c.sw === 'r') { o.sw = 'r'; if (Array.isArray(c.swt) && c.swt.length) o.swt = c.swt.slice(0, 60).map(String); }
         var aw = (c.assignments || []).filter(function (a) { return a && a.sw === 'r' && (!a.to || !a.to.length || a.to.map(low_).indexOf(email) >= 0); })
           .slice(0, 40).map(function (a) { return { s: (a.s || []).slice(0, 60), co: String(a.course || c.course || ''), st: String(a.st || ''), d: String(a.d || '') }; });
         if (aw.length) o.aw = aw;
