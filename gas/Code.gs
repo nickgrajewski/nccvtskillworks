@@ -655,7 +655,7 @@ function work_(who, q) {
   var teachers = [], row = find_(sheet_(STU, STU_HEAD), who.email, STU_HEAD.length);
   if (row) String(sheet_(STU, STU_HEAD).getRange(row, 4).getValue() || '').split(',').forEach(function (t) { t = low_(t); if (t && teachers.indexOf(t) < 0) teachers.push(t); });
   (Array.isArray(q.t) ? q.t : []).slice(0, 20).forEach(function (t) { t = low_(t); if (t && isStaff_(t) && teachers.indexOf(t) < 0) teachers.push(t); });
-  var meta = JSON.stringify({ q: txt_(e.q, 900), a: txt_(e.a, 300), c: txt_(e.c, 300), r: e.r ? 1 : 0, w: Number(e.w) || 0, h: Number(e.h) || 0 }).slice(0, WK_META);
+  var meta = JSON.stringify({ q: txt_(e.q, 900), a: txt_(e.a, 300), c: txt_(e.c, 300), r: e.r ? 1 : 0, w: Number(e.w) || 0, h: Number(e.h) || 0, ai: txt_(e.ai, 24) }).slice(0, WK_META);
   var cells = [id, who.email, Number(e.at) || Date.now(), txt_(e.sid, 80), teachers.join(','), e.ok ? 'Yes' : 'No', typed, draw, '', '', '', '', meta]
     .map(function (v, k) { return k > 0 && typeof v === 'string' && v ? "'" + v : v; });
   sheet_(WK, WK_HEAD).appendRow(cells);
@@ -671,7 +671,7 @@ function workRows_() {
   return out;
 }
 function canSeeWork_(who, r) { return who.admin || (',' + r.te + ',').indexOf(',' + who.email + ',') >= 0; }
-function workOut_(r) { var m = {}; try { m = JSON.parse(r.m); } catch (e) {} return { id: r.id, st: r.st, at: r.at, sid: r.sid, ok: r.ok, t: r.t, rv: r.rv, cm: r.cm, cb: r.cb, ca: r.ca, q: m.q || '', a: m.a || '', c: m.c || '', r: m.r || 0, w: m.w || 0, h: m.h || 0 }; }
+function workOut_(r) { var m = {}; try { m = JSON.parse(r.m); } catch (e) {} return { id: r.id, st: r.st, at: r.at, sid: r.sid, ok: r.ok, t: r.t, rv: r.rv, cm: r.cm, cb: r.cb, ca: r.ca, q: m.q || '', a: m.a || '', c: m.c || '', r: m.r || 0, w: m.w || 0, h: m.h || 0, ai: m.ai || '' }; }
 /** a teacher's students' work, newest first; filters: students, lessons, since */
 function workList_(who, q) {
   if (!who.staff) throw new Error('staff');
