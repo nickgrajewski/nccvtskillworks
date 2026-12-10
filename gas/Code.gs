@@ -88,6 +88,10 @@ function doPost(e) {
       case 'pull':    return out_(pull_(who, q));
       case 'admin':   return out_(admin_(who, q));
       case 'ping':    return out_({ ok: true, email: who.email, staff: who.staff, admin: who.admin });
+      case 'work':    return out_(work_(who, q));
+      case 'worklist': return out_(workList_(who, q));
+      case 'workget': return out_(workGet_(who, q));
+      case 'workrev': return out_(workRev_(who, q));
     }
     throw new Error('op');
   } catch (err) {
@@ -529,7 +533,7 @@ function edit_(who, q) {
 /** a student's own edits; admins can ask for everyone's (the history) */
 function edits_(who, q) {
   if (q && q.all) { if (!who.admin) throw new Error('admin'); return { ok: true, ed: allEdits_() }; }
-  return { ok: true, ed: editsFor_(who.email), inv: invitesFor_(who.email), gone: goneFor_(who.email, q && q.mine), has: !!find_(sheet_(STU, STU_HEAD), who.email, STU_HEAD.length) };
+  return { ok: true, ed: editsFor_(who.email), inv: invitesFor_(who.email), gone: goneFor_(who.email, q && q.mine), has: !!find_(sheet_(STU, STU_HEAD), who.email, STU_HEAD.length), wc: workCmtFor_(who.email) };
 }
 
 /** of the classes this student's device lists ({t, c, j: when they joined}), the ones a teacher removed them from
@@ -577,9 +581,105 @@ function invitesFor_(email) {
         if (!want[t][String(c.id)] || !(c.students || []).some(function (x) { return low_(x.email) === email; })) return;
         var o = { t: t, n: tn, c: String(c.id), cn: String(c.name || 'Class') + (c.period ? ', Period ' + c.period : ''), co: String(c.course || ''), e: Number(c.ed) || 0 };
         if (c.mx && c.mx.i) o.mx = c.mx;
+        if (c.sw === 'r') o.sw = 'r';
+        var aw = (c.assignments || []).filter(function (a) { return a && a.sw === 'r' && (!a.to || !a.to.length || a.to.map(low_).indexOf(email) >= 0); })
+          .slice(0, 40).map(function (a) { return { s: (a.s || []).slice(0, 60), co: String(a.course || c.course || ''), st: String(a.st || ''), d: String(a.d || '') }; });
+        if (aw.length) o.aw = aw;
         out.push(o);
       });
     });
+    return out;
+  } catch (e) { return []; }
+}
+
+/* ---------- shown work: students' typed steps and drawings, one row each ----------
+   A student saves each piece of work as they submit a math question. Drawings arrive as pen strokes (a short text
+   code, not a picture), so a row's cells hold everything and no Drive permission is needed. Teachers see the work of
+   students in their classes, mark it reviewed, and leave a comment the student sees. */
+var WK = 'Student Work', WK_HEAD = ['Id', 'Student', 'When', 'Lesson', 'Teachers', 'Correct', 'Typed', 'Drawing', 'Reviewed', 'Comment', 'Comment by', 'Comment when', 'Details'];
+var WK_TYPED = 2000, WK_DRAW = 45000, WK_META = 3000;
+function txt_(v, n) { return String(v == null ? '' : v).slice(0, n); }
+function work_(who, q) {
+  var e = q.e || {}, id = txt_(e.id, 40);
+  if (!/^w[a-z0-9]{6,39}$/.test(id) || !/^[a-z0-9]+:[A-Za-z0-9._-]+$/.test(txt_(e.sid, 80))) throw new Error('bad');
+  var typed = txt_(e.t, WK_TYPED), draw = String(e.d || '');
+  if (draw.length > WK_DRAW) throw new Error('big');
+  if (draw && !/^[0-9a-z,;.|:-]+$/i.test(draw)) throw new Error('bad');
+  if (!typed.trim() && !draw) throw new Error('bad');
+  var cache = cache_();
+  if (cache.get('wk:' + id)) return { ok: true, id: id, dup: true };
+  // the student's teachers: from their saved progress, plus the staff on the classes they list now
+  var teachers = [], row = find_(sheet_(STU, STU_HEAD), who.email, STU_HEAD.length);
+  if (row) String(sheet_(STU, STU_HEAD).getRange(row, 4).getValue() || '').split(',').forEach(function (t) { t = low_(t); if (t && teachers.indexOf(t) < 0) teachers.push(t); });
+  (Array.isArray(q.t) ? q.t : []).slice(0, 20).forEach(function (t) { t = low_(t); if (t && isStaff_(t) && teachers.indexOf(t) < 0) teachers.push(t); });
+  var meta = JSON.stringify({ q: txt_(e.q, 900), a: txt_(e.a, 300), c: txt_(e.c, 300), r: e.r ? 1 : 0, w: Number(e.w) || 0, h: Number(e.h) || 0 }).slice(0, WK_META);
+  var cells = [id, who.email, Number(e.at) || Date.now(), txt_(e.sid, 80), teachers.join(','), e.ok ? 'Yes' : 'No', typed, draw, '', '', '', '', meta]
+    .map(function (v, k) { return k > 0 && typeof v === 'string' && v ? "'" + v : v; });
+  sheet_(WK, WK_HEAD).appendRow(cells);
+  cache.put('wk:' + id, '1', 21600);
+  return { ok: true, id: id };
+}
+/* every row, without the drawings (they can be long) */
+function workRows_() {
+  var sh = sheet_(WK, WK_HEAD), n = sh.getLastRow() - 1;
+  if (n < 1) return [];
+  var a = sh.getRange(2, 1, n, 7).getValues(), b = sh.getRange(2, 9, n, 5).getValues(), out = [];
+  for (var i = 0; i < n; i++) if (a[i][0]) out.push({ row: i + 2, id: String(a[i][0]), st: low_(a[i][1]), at: Number(a[i][2]) || 0, sid: String(a[i][3]), te: String(a[i][4] || ''), ok: a[i][5] === 'Yes', t: String(a[i][6] || ''), rv: Number(b[i][0]) || 0, cm: String(b[i][1] || ''), cb: String(b[i][2] || ''), ca: Number(b[i][3]) || 0, m: String(b[i][4] || '') });
+  return out;
+}
+function canSeeWork_(who, r) { return who.admin || (',' + r.te + ',').indexOf(',' + who.email + ',') >= 0; }
+function workOut_(r) { var m = {}; try { m = JSON.parse(r.m); } catch (e) {} return { id: r.id, st: r.st, at: r.at, sid: r.sid, ok: r.ok, t: r.t, rv: r.rv, cm: r.cm, cb: r.cb, ca: r.ca, q: m.q || '', a: m.a || '', c: m.c || '', r: m.r || 0, w: m.w || 0, h: m.h || 0 }; }
+/** a teacher's students' work, newest first; filters: students, lessons, since */
+function workList_(who, q) {
+  if (!who.staff) throw new Error('staff');
+  var sts = Array.isArray(q.st) ? q.st.map(low_) : null, sids = Array.isArray(q.sid) ? q.sid.map(String) : null, since = Number(q.since) || 0;
+  var rows = workRows_().filter(function (r) { return canSeeWork_(who, r) && r.at >= since && (!sts || sts.indexOf(r.st) >= 0) && (!sids || sids.indexOf(r.sid) >= 0); });
+  rows.sort(function (x, y) { return y.at - x.at; });
+  var more = rows.length > 400;
+  return { ok: true, more: more, w: rows.slice(0, 400).map(workOut_) };
+}
+/** the drawings for some work: a teacher's students', or a student's own */
+function workGet_(who, q) {
+  var ids = (Array.isArray(q.ids) ? q.ids : []).slice(0, 60).map(String);
+  if (!ids.length) return { ok: true, d: {} };
+  var sh = sheet_(WK, WK_HEAD), n = sh.getLastRow() - 1, out = {};
+  if (n < 1) return { ok: true, d: out };
+  var col = sh.getRange(2, 1, n, 5).getValues();
+  for (var i = 0; i < n; i++) {
+    var id = String(col[i][0]);
+    if (ids.indexOf(id) < 0) continue;
+    var r = { st: low_(col[i][1]), te: String(col[i][4] || '') };
+    if (r.st !== who.email && !(who.staff && canSeeWork_(who, r))) continue;
+    out[id] = String(sh.getRange(i + 2, 8).getValue() || '');
+  }
+  return { ok: true, d: out };
+}
+/** mark work reviewed (or not) and set or clear the comment the student sees */
+function workRev_(who, q) {
+  if (!who.staff) throw new Error('staff');
+  var id = txt_(q.id, 40), r = workRows_().filter(function (x) { return x.id === id; })[0];
+  if (!r || !canSeeWork_(who, r)) throw new Error('bad');
+  var sh = sheet_(WK, WK_HEAD), now = Date.now();
+  if (q.rv != null) sh.getRange(r.row, 9).setValue(q.rv ? now : '');
+  if (q.cm != null) {
+    var cm = txt_(q.cm, 600).replace(/[<>]/g, '');
+    sh.getRange(r.row, 10, 1, 3).setValues([[cm ? "'" + cm : '', cm ? "'" + who.email : '', cm ? now : '']]);
+  }
+  cache_().remove('wc:' + r.st);
+  var o = workOut_(workRows_().filter(function (x) { return x.id === id; })[0]);
+  return { ok: true, w: o };
+}
+/** a student's work that has a teacher comment, newest first (cached; a new comment clears it) */
+function workCmtFor_(email) {
+  try {
+    var c = cache_(), k = 'wc:' + email, hit = c.get(k);
+    if (hit) return JSON.parse(hit);
+    var sh = ss_().getSheetByName(WK);
+    if (!sh) { c.put(k, '[]', 21600); return []; }
+    var out = workRows_().filter(function (r) { return r.st === email && r.cm; }).sort(function (x, y) { return y.ca - x.ca; }).slice(0, 30)
+      .map(function (r) { var o = workOut_(r); return { id: o.id, at: o.at, sid: o.sid, ok: o.ok, t: o.t, cm: o.cm, cb: o.cb, ca: o.ca, q: o.q, a: o.a }; });
+    var t = JSON.stringify(out);
+    if (t.length < 90000) c.put(k, t, 21600);
     return out;
   } catch (e) { return []; }
 }
