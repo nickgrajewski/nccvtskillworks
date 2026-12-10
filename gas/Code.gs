@@ -534,7 +534,24 @@ function edit_(who, q) {
 /** a student's own edits; admins can ask for everyone's (the history) */
 function edits_(who, q) {
   if (q && q.all) { if (!who.admin) throw new Error('admin'); return { ok: true, ed: allEdits_() }; }
-  return { ok: true, ed: editsFor_(who.email), inv: invitesFor_(who.email), gone: goneFor_(who.email, q && q.mine), has: !!find_(sheet_(STU, STU_HEAD), who.email, STU_HEAD.length), wc: workCmtFor_(who.email) };
+  return { ok: true, ed: editsFor_(who.email), inv: invitesFor_(who.email), gone: goneFor_(who.email, q && q.mine), has: !!find_(sheet_(STU, STU_HEAD), who.email, STU_HEAD.length), wc: workCmtFor_(who.email), ad: adFor_(q && q.mine) };
+}
+/* assignments deleted in any class of this student's teachers, so the student's lists drop them even when the roster isn't matched */
+function adFor_(mine) {
+  try {
+    if (!Array.isArray(mine) || !mine.length) return [];
+    var sh = sheet_(CLS, CLS_HEAD), out = {}, done = {};
+    mine.slice(0, 20).forEach(function (k) {
+      var t = low_(k && k.t);
+      if (!t || done[t]) return;
+      done[t] = 1;
+      var row = find_(sh, t, CLS_HEAD.length), r = null;
+      if (!row) return;
+      try { r = JSON.parse(readParts_(sh, [row], CLS_HEAD.length)[0]); } catch (e) { return; }
+      (r && r.data && Array.isArray(r.data.classes) ? r.data.classes : []).forEach(function (c) { if (c && c.adel && typeof c.adel === 'object') Object.keys(c.adel).forEach(function (id) { out[id] = 1; }); });
+    });
+    return Object.keys(out).slice(-300);
+  } catch (e) { return []; }
 }
 
 /** of the classes this student's device lists ({t, c, j: when they joined}), the ones a teacher removed them from
