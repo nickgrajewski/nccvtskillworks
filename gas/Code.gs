@@ -92,6 +92,7 @@ function doPost(e) {
       case 'worklist': return out_(workList_(who, q));
       case 'workget': return out_(workGet_(who, q));
       case 'workrev': return out_(workRev_(who, q));
+      case 'aset':    return out_(aset_(who, q));
     }
     throw new Error('op');
   } catch (err) {
@@ -590,6 +591,28 @@ function invitesFor_(email) {
     });
     return out;
   } catch (e) { return []; }
+}
+
+/* ---------- question-set assignments: every student gets the same questions ----------
+   The set lives with the assignment in the teacher's classes; a student starting it asks for it here. Allowed for
+   students on that class's list, students whose saved progress lists the teacher, and the teacher's staff. */
+function aset_(who, q) {
+  var t = low_(q.t), cid = String(q.c || ''), aid = String(q.i || '');
+  if (!t || !cid || !aid || !isStaff_(t)) throw new Error('bad');
+  var sh = sheet_(CLS, CLS_HEAD), row = find_(sh, t, CLS_HEAD.length);
+  if (!row) throw new Error('gone');
+  var rec = null;
+  try { rec = JSON.parse(readParts_(sh, [row], CLS_HEAD.length)[0]); } catch (e) {}
+  var c = rec && rec.data && Array.isArray(rec.data.classes) ? rec.data.classes.filter(function (x) { return String(x.id) === cid; })[0] : null;
+  var a = c ? (c.assignments || []).filter(function (x) { return x && String(x.id) === aid; })[0] : null;
+  if (!a || a.ty !== 'q' || !Array.isArray(a.qs)) throw new Error('gone');
+  var ok = who.email === t || who.admin || (c.students || []).some(function (x) { return low_(x.email) === who.email; });
+  if (!ok) {
+    var sr = find_(sheet_(STU, STU_HEAD), who.email, STU_HEAD.length);
+    if (sr) ok = (',' + String(sheet_(STU, STU_HEAD).getRange(sr, 4).getValue() || '') + ',').indexOf(',' + t + ',') >= 0;
+  }
+  if (!ok) throw new Error('bad');
+  return { ok: true, qs: a.qs.slice(0, 60), fb: a.fb === 'end' ? 'end' : 'each', ms: a.ms ? 1 : 0, v: Number(a.qv) || 0 };
 }
 
 /* ---------- shown work: students' typed steps and drawings, one row each ----------
