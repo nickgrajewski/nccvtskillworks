@@ -604,6 +604,10 @@ function invitesFor_(email) {
         var aw = (c.assignments || []).filter(function (a) { return a && a.sw === 'r' && (!a.to || !a.to.length || a.to.map(low_).indexOf(email) >= 0); })
           .slice(0, 40).map(function (a) { return { s: (a.s || []).slice(0, 60), co: String(a.course || c.course || ''), st: String(a.st || ''), d: String(a.d || '') }; });
         if (aw.length) o.aw = aw;
+        // retakes the teacher asked this student for (SAT tests)
+        var rt = (c.assignments || []).filter(function (a) { return a && a.rt && typeof a.rt === 'object' && Number(a.rt[email]) > 0; })
+          .slice(0, 40).map(function (a) { return { i: String(a.id).slice(0, 24), t: Number(a.rt[email]) }; });
+        if (rt.length) o.rt = rt;
         // assignments the teacher deleted, so a student who added one by code or link sees it go away too
         var ad = c.adel && typeof c.adel === 'object' ? Object.keys(c.adel).slice(-100) : [];
         if (ad.length) o.ad = ad;
