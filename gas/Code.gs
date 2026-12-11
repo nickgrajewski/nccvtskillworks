@@ -93,6 +93,7 @@ function doPost(e) {
       case 'workget': return out_(workGet_(who, q));
       case 'workrev': return out_(workRev_(who, q));
       case 'aset':    return out_(aset_(who, q));
+      case 'cot':     return out_(cot_(who, q));
     }
     throw new Error('op');
   } catch (err) {
@@ -641,6 +642,45 @@ function aset_(who, q) {
    students in their classes, mark it reviewed, and leave a comment the student sees. */
 var WK = 'Student Work', WK_HEAD = ['Id', 'Student', 'When', 'Lesson', 'Teachers', 'Correct', 'Typed', 'Drawing', 'Reviewed', 'Comment', 'Comment by', 'Comment when', 'Details'];
 var WK_TYPED = 2000, WK_DRAW = 45000, WK_META = 3000;
+/* ---------- co-teachers: classes another teacher (or an admin, for them) listed this staff member on ----------
+   The Class List tab says which teachers to look at; each class is checked against the teacher's own saved copy.
+   With q.cls (and q.t, the teacher), also the latest saved work of that class's students, so the view is current. */
+function coOf_(c) { return (c.co || []).map(function (x) { return low_(typeof x === 'string' ? x : (x && x.email) || ''); }); }
+function cot_(who, q) {
+  if (!who.staff) throw new Error('staff');
+  var me = who.email, want = q && q.cls ? String(q.cls) : '', wantT = low_(q && q.t), teachers = [];
+  rows_(view_(CL, CL_HEAD), CL_HEAD.length).forEach(function (r) {
+    var t = low_(r[1]);
+    if (!t || t === me || teachers.indexOf(t) >= 0) return;
+    if (want && t !== wantT) return;
+    if (String(r[6] || '').toLowerCase().split(/[\s,;]+/).indexOf(me) >= 0) teachers.push(t);
+  });
+  var sh = sheet_(CLS, CLS_HEAD), out = [], recs = [];
+  teachers.forEach(function (t) {
+    var row = find_(sh, t, CLS_HEAD.length);
+    if (!row) return;
+    var rec = null;
+    try { rec = JSON.parse(readParts_(sh, [row], CLS_HEAD.length)[0]); } catch (e) {}
+    var d = rec && rec.data;
+    if (!d || !Array.isArray(d.classes)) return;
+    var at = Number(sh.getRange(row, 3).getValue()) || 0, reports = d.reports || {};
+    d.classes.forEach(function (c) {
+      if (!c || coOf_(c).indexOf(me) < 0) return;
+      if (want && String(c.id) !== want) return;
+      var studs = Array.isArray(c.students) ? c.students : [], rep = {};
+      studs.forEach(function (s) { var e = low_(s && s.email), r = reports[e]; if (r) rep[e] = r; });
+      out.push({ t: t, n: String(rec.name || (d.settings && d.settings.teacher) || t).slice(0, 80), at: at, co: coOf_(c), c: c, reports: rep, sets: d.sets || [], rsets: d.rsets || {}, cer: d.cer || {}, alias: d.alias || {} });
+      if (want) {
+        var st = sheet_(STU, STU_HEAD), byEmail = {};
+        meta_(st, STU_HEAD.length).forEach(function (m) { byEmail[low_(m.v[0])] = m; });
+        var ms = studs.map(function (s) { return byEmail[low_(s && s.email)]; }).filter(function (m) { return m; });
+        var texts = readParts_(st, ms.map(function (m) { return m.row; }), STU_HEAD.length);
+        ms.forEach(function (m, i) { try { recs.push({ email: low_(m.v[0]), t: Number(m.v[2]), rec: JSON.parse(texts[i]), ed: editsFor_(low_(m.v[0])) }); } catch (e) {} });
+      }
+    });
+  });
+  return { ok: true, list: out, recs: recs };
+}
 function txt_(v, n) { return String(v == null ? '' : v).slice(0, n); }
 function work_(who, q) {
   var e = q.e || {}, id = txt_(e.id, 40);
