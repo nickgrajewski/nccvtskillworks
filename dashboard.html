@@ -2355,12 +2355,91 @@ fieldset [hidden],fieldset[hidden],.assignto .tolist[hidden]{display:none!import
 @media (prefers-reduced-motion:reduce){.fc-spin{animation:none;border-top-color:var(--line)}}
 @media (max-width:600px){.fc .btn.fc-go{width:100%}}
 
+/* Dec 17: students, Next up card, lesson-to-assignment note, Turned in, built-in calculator */
+.nextup{padding-block:16px 0}
+.nu-card{display:flex;align-items:center;justify-content:space-between;gap:16px 24px;flex-wrap:wrap;padding:16px 20px;border:2px solid var(--blue);border-radius:var(--r-lg,16px);background:var(--card);box-shadow:0 2px 0 var(--blue-tint)}
+.nu-card.nu-done{border-color:var(--ok);box-shadow:none}
+.nu-txt{min-width:0;flex:1 1 320px}
+.nu-k{margin:0;font-weight:800;font-size:.875rem;color:var(--blue)}
+.nu-done .nu-k{color:var(--ok)}
+.nu-more{font-weight:600;color:var(--ink2);margin-left:6px}
+.nextup h2{margin:2px 0 2px;font-size:clamp(1.375rem,2.4vw,1.75rem);line-height:1.15;color:var(--ink)}
+.nu-sub{margin:0;color:var(--ink2)}
+.nu-sub.lt{color:var(--bad);font-weight:600}
+.btn.nu-go{min-height:52px;font-size:1.125rem;padding:0 28px}
+.nu-ck{color:var(--ok);font-weight:900}
+.nu-tin{margin:0 0 10px;padding:10px 14px;border-radius:var(--r-md,10px);background:var(--ok-bg);color:var(--ink);font-size:1rem}
+.nu-tin .nu-ck{margin-right:8px}
+.sfnudge{border-color:var(--blue)}
+.tin{display:flex;align-items:center;gap:14px 18px;flex-wrap:wrap;margin:0 0 16px;padding:16px 20px;border:2px solid var(--ok);border-radius:var(--r-lg,16px);background:var(--ok-bg)}
+.tin>div{flex:1 1 240px;min-width:0}
+.tin p{margin:0}
+.tin-h{font-size:1.5rem;font-weight:800;color:var(--ink)}
+.tin-ck{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--ok);color:#fff;font-size:1.6rem;font-weight:900}
+@media (max-width:600px){.btn.nu-go{width:100%}}
+.sccalc{padding:12px;display:flex;flex-direction:column;gap:8px}
+.scnote{margin:0;font-size:.8125rem;color:var(--ink2)}
+.scin{width:100%;box-sizing:border-box;font:inherit;font-size:1.25rem;padding:10px 12px;border:1.5px solid var(--field-line);border-radius:var(--r-sm,8px);background:var(--card);color:var(--ink)}
+.scout{margin:0;min-height:1.6em;font-size:1.375rem;font-weight:800;text-align:right;color:var(--ink)}
+.scout.scerr{font-size:1rem;color:var(--bad)}
+.sckeys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.scfn{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.sck{min-height:40px;border:1.5px solid var(--line);border-radius:var(--r-sm,8px);background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.sck:hover{border-color:var(--blue)}
+.sck:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.sck.sceq{background:var(--blue);border-color:var(--blue);color:#fff}
+.sck.scf{font-size:.8125rem;min-height:34px}
+.schist{margin:0;padding-left:18px;font-size:.875rem;color:var(--ink2);max-height:96px;overflow:auto}
+.scdes{margin:0;font-size:.875rem;display:flex;flex-wrap:wrap;gap:4px 14px}
+
+/* Dec 17: teachers, join status, Start Class screen, Session Summary, copy assignment */
+.jstrip{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:12px 0 4px;padding:10px 14px;border:1.5px solid var(--line);border-radius:var(--r-md,10px);background:var(--card)}
+.js-n{margin:0;font-size:1rem}
+.js-ok{color:var(--ok);font-weight:900}
+.js-out{flex:1 1 260px;min-width:0}
+.js-out summary{cursor:pointer;font-weight:700;color:var(--blue)}
+.js-out p{margin:6px 0 0}
+.js-acts{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+.jpill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.8125rem;font-weight:700;background:var(--note-bg);color:var(--note-ink);border:1px solid var(--note-line);white-space:nowrap}
+.jpill.on{background:var(--ok-bg);color:var(--ink);border-color:var(--ok)}
+.scs{position:fixed;inset:0;z-index:1000;overflow:auto;background:var(--card);color:var(--ink)}
+.scs-in{max-width:1240px;margin:0 auto;padding:max(24px,env(safe-area-inset-top,0px)) max(5vw,24px) 32px;min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:clamp(16px,3vh,32px)}
+.scs-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.scs-k{margin:0;font-weight:800;color:var(--blue);font-size:1.125rem}
+.scs h1{margin:0;font-size:clamp(2.25rem,5vw,4rem);line-height:1.02;letter-spacing:-.02em}
+.scs-main{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(20px,4vw,56px);align-items:center}
+.scs-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:clamp(14px,2.4vh,26px);font-size:clamp(1.375rem,2.6vw,2.25rem);line-height:1.2}
+.scs-steps li{display:flex;gap:18px;align-items:flex-start}
+.scs-steps li>span{flex:none;display:grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;font-size:.85em}
+.scs-url{color:var(--blue);word-break:break-all}
+.scs-fig{margin:0;text-align:center}
+.scs-qr{width:clamp(180px,24vw,300px);height:auto;display:block;border:8px solid #fff;border-radius:12px;box-shadow:0 0 0 1.5px var(--line)}
+.scs-fig figcaption{margin-top:8px;font-weight:700;color:var(--ink2)}
+.scs-nums{display:flex;flex-wrap:wrap;gap:12px clamp(24px,5vw,72px);border-top:2px solid var(--line);padding-top:clamp(12px,2vh,24px)}
+.scs-nums p{margin:0;display:flex;flex-direction:column}
+.scs-nums b{font-size:clamp(2.5rem,6vw,4.5rem);line-height:1;font-weight:800;color:var(--ink)}
+.scs-nums b small{font-size:.45em;color:var(--ink2);font-weight:700}
+.scs-nums span{font-size:1.125rem;color:var(--ink2);font-weight:600}
+.scs-names p{margin:6px 0 0;font-size:1.125rem}
+.scs-upd{margin:auto 0 0;color:var(--ink2)}
+@media (max-width:760px){.scs-main{grid-template-columns:1fr}.scs-fig{justify-self:start}}
+.ses-bar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px}
+.ses-bar .fld{margin:0}
+.sestbl{border-collapse:collapse;width:100%;font-size:.875rem}
+.sestbl th,.sestbl td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.sestbl thead th{background:var(--blue-tint);font-weight:700}
+.sestbl tr.nj td{color:var(--ink2)}
+.sesout ul{margin:6px 0 0;padding-left:20px}
+.ses-tyhint{margin:6px 0 0;padding:8px 12px;border-radius:var(--r-sm,8px);background:var(--note-bg);color:var(--note-ink);border:1px solid var(--note-line)}
+.sescp{margin:0 0 12px}
+@media print{body.ses-printing>*:not(dialog){display:none!important}body.ses-printing dialog{position:static;display:block;border:0;box-shadow:none;max-width:none;width:100%;margin:0;padding:0}body.ses-printing dialog .ses-bar,body.ses-printing dialog .x,body.ses-printing dialog [data-act="close"]{display:none!important}body.ses-printing .hwrap{overflow:visible}}
+
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>(function(){var P="swb:",I="beta-",S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;if(P){S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)}}try{if(I){var o=indexedDB.open;indexedDB.open=function(n,v){return o.call(indexedDB,I+n,v)}}}catch(e){}})();</script>
-<script>window.SW_SITE={"dash": "dashboard.html", "app": "./", "google": {"clientId": "905436248578-cnjlntkdh9gdsd53kib5sq7q6gn5rhqs.apps.googleusercontent.com", "hd": ""}, "studentDomains": ["students.nccvt.k12.de.us"], "staffDomains": ["nccvt.k12.de.us"], "admins": ["nick.grajewski@nccvt.k12.de.us", "skillworks@nccvotech.com", "david.king@nccvt.k12.de.us"], "gas": "https://script.google.com/macros/s/AKfycbzH7qUezQK_IuNNe6sKHDCtR62XeCR4DFDEyEgXxIH_ZU6Mde4juGLifK9zpcDlsaOaCg/exec", "staffEmails": ["skillworks@nccvotech.com"], "store": "swb:", "idb": "beta-", "drive": {"key": "swb", "name": "Beta - "}, "work": true, "asg2": true, "cv2": true, "guard": true, "build": "1797464817"};</script>
+<script>window.SW_SITE={"dash": "dashboard.html", "app": "./", "google": {"clientId": "905436248578-cnjlntkdh9gdsd53kib5sq7q6gn5rhqs.apps.googleusercontent.com", "hd": ""}, "studentDomains": ["students.nccvt.k12.de.us"], "staffDomains": ["nccvt.k12.de.us"], "admins": ["nick.grajewski@nccvt.k12.de.us", "skillworks@nccvotech.com", "david.king@nccvt.k12.de.us"], "gas": "https://script.google.com/macros/s/AKfycbzH7qUezQK_IuNNe6sKHDCtR62XeCR4DFDEyEgXxIH_ZU6Mde4juGLifK9zpcDlsaOaCg/exec", "staffEmails": ["skillworks@nccvotech.com"], "store": "swb:", "idb": "beta-", "drive": {"key": "swb", "name": "Beta - "}, "work": true, "asg2": true, "cv2": true, "guard": true, "build": "1797527826"};</script>
 <script>
 const SEAL="data:image/png;base64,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";
 const CAT=[{"id":"alg1","name":"Algebra 1","subject":"math","topics":[{"id":"1","short":"Topic 1","name":"Topic 1: Solving Equations and Inequalities","s1":["2026-09-01","2026-09-18"],"s2":["2027-01-27","2027-02-16"],"skills":[["alg1:1.0","1.0","Grade 8 Prerequisite Solving Skills",""],["alg1:1.2","1.2","Solving Linear Equations",""],["alg1:1.3","1.3","Solving Equations with a Variable on Both Sides",""],["alg1:1.5","1.5","Solving Inequalities in One Variable",""]]},{"id":"2","short":"Topic 2","name":"Topic 2: Linear Equations","s1":["2026-09-21","2026-10-06"],"s2":["2027-02-17","2027-03-03"],"skills":[["alg1:2.1","2.1","Slope-Intercept Form",""],["alg1:2.3","2.3","Standard Form",""],["alg1:2.4","2.4","Parallel and Perpendicular Lines",""],["alg1:2.2","2.2","Point-Slope Form","If time permits"]]},{"id":"3","short":"Topic 3","name":"Topic 3: Linear Functions","s1":["2026-10-07","2026-10-21"],"s2":["2027-03-04","2027-03-16"],"skills":[["alg1:3.1","3.1","Relations and Functions",""],["alg1:3.2","3.2","Linear Functions",""],["alg1:3.5","3.5","Scatter Plots and Lines of Fit",""],["alg1:3.6","3.6","Analyzing Lines of Fit",""]]},{"id":"4","short":"Topic 4","name":"Topic 4: Systems of Linear Equations and Inequalities","s1":["2026-10-22","2026-11-10"],"s2":["2027-03-17","2027-04-13"],"skills":[["alg1:4.1","4.1","Solving Systems of Equations by Graphing",""],["alg1:4.2","4.2","Solving Systems of Equations by Substitution",""],["alg1:4.3","4.3","Solving Systems of Equations by Elimination",""],["alg1:4.4","4.4","Linear Inequalities in Two Variables",""],["alg1:4.5","4.5","Systems of Linear Inequalities",""]]},{"id":"6","short":"Topic 6","name":"Topic 6: Exponents and Exponential Functions","s1":["2026-11-12","2026-12-04"],"s2":["2027-04-14","2027-04-28"],"skills":[["alg1:6.0","6.0","Grade 8 Properties and Laws of Exponents",""],["alg1:6.2","6.2","Exponential Functions",""],["alg1:6.3","6.3","Exponential Growth and Decay",""]]},{"id":"7","short":"Topic 7","name":"Topic 7: Polynomials and Factoring","s1":["2026-12-07","2026-12-18"],"s2":["2027-04-29","2027-05-18"],"skills":[["alg1:7.1","7.1","Adding and Subtracting Polynomials",""],["alg1:7.2","7.2 & 7.3","Multiplying Polynomials",""],["alg1:7.4","7.4","Factoring Polynomials (GCF)",""],["alg1:7.5","7.5","Factoring x² + bx + c",""],["alg1:7.6","7.6","Factoring ax² + bx + c","If time permits"],["alg1:7.7","7.7","Factoring Special Cases","If time permits"]]},{"id":"8","short":"Topic 8","name":"Topic 8: Quadratic Functions","s1":["2027-01-04","2027-01-14"],"s2":["2027-05-19","2027-06-02"],"skills":[["alg1:8.1","8.1","Key Features of Graphs of Quadratic Functions",""],["alg1:8.3","8.3","Quadratic Functions in Standard Form",""],["alg1:8.4","8.4","Modeling with Quadratic Functions",""],["alg1:8.5","8.5","Comparing Linear, Exponential, and Quadratic Models",""]]}]},{"id":"geometry","name":"Geometry","subject":"math","topics":[{"id":"g1","short":"Parallel and Perpendicular Lines","name":"Parallel and Perpendicular Lines","s1":["2026-09-01","2026-09-18"],"s2":["2027-01-27","2027-02-16"],"skills":[["geometry:2.0","2.0","Foundations: Segments, Angles, and Vocabulary",""],["geometry:2.1","2.1","Properties of Parallel Lines",""],["geometry:2.2","2.2","Proving Lines Parallel",""],["geometry:2.3","2.3","Parallel Lines and Triangles",""]]},{"id":"g2","short":"Circles","name":"Circles","s1":["2026-09-21","2026-10-02"],"s2":["2027-02-17","2027-03-03"],"skills":[["geometry:1.3","1.3","Midpoint and Distance",""],["geometry:9-3","9-3","Circles in the Coordinate Plane",""],["geometry:10.1","10.1","Arcs in Circles",""]]},{"id":"g3","short":"Trigonometry","name":"Trigonometry","s1":["2026-10-05","2026-10-21"],"s2":["2027-03-04","2027-03-23"],"skills":[["geometry:8.0","8.0","Radical Expressions",""],["geometry:8.1","8.1","Special Right Triangles",""],["geometry:8.2","8.2","Trigonometric Ratios",""]]},{"id":"g4","short":"Transformations","name":"Transformations","s1":["2026-10-22","2026-11-02"],"s2":["2027-03-24","2027-04-14"],"skills":[["geometry:3.1","3.1","Reflections",""],["geometry:3.2","3.2","Translations",""],["geometry:3.3","3.3","Rotations",""],["geometry:3.4","3.4","Classification of Rigid Motions",""]]},{"id":"g5","short":"Congruence","name":"Congruence","s1":["2026-11-04","2026-11-20"],"s2":["2027-04-15","2027-04-30"],"skills":[["geometry:4.1","4.1","Congruence",""],["geometry:4.2","4.2","Isosceles and Equilateral Triangles",""],["geometry:4.3","4.3","Proving and Applying SAS and SSS",""],["geometry:4.4","4.4","Proving and Applying ASA and AAS",""],["geometry:4.5","4.5","Congruence in Right Triangles",""]]},{"id":"g6","short":"Similarity","name":"Similarity","s1":["2026-11-30","2026-12-16"],"s2":["2027-05-03","2027-05-19"],"skills":[["geometry:7.1","7.1","Dilations",""],["geometry:7.2","7.2","Similarity Transformations",""],["geometry:7.3","7.3","Proving Triangles Similar",""],["geometry:7.5","7.5","Proportions in Triangles",""]]},{"id":"g7","short":"Volume","name":"Volume","s1":["2026-12-17","2027-01-12"],"s2":["2027-05-20","2027-06-04"],"skills":[["geometry:11.2","11.2","Volumes of Prisms and Cylinders",""],["geometry:11.3","11.3","Pyramids and Cones",""],["geometry:11.4","11.4","Spheres",""]]}]},{"id":"alg2","name":"Algebra 2","subject":"math","topics":[{"id":"1","short":"Topic 1","name":"Topic 1: Linear Functions and Systems","s1":["2026-09-01","2026-09-15"],"s2":["2027-01-27","2027-02-05"],"skills":[["alg2:1.1","1.1","Key Features of Functions",""],["alg2:1.2","1.2","Transformations of Functions",""]]},{"id":"2","short":"Topic 2","name":"Topic 2: Quadratic Functions and Equations","s1":["2026-09-16","2026-10-23"],"s2":["2027-02-09","2027-03-19"],"skills":[["alg2:2.1","2.1","Vertex Form of a Quadratic Function",""],["alg2:2.2","2.2","Standard Form of a Quadratic Function",""],["alg2:2.3","2.3","Factored Form of a Quadratic Function",""],["alg2:2.4","2.4","Complex Numbers and Operations",""],["alg2:2.6","2.6","Quadratic Formula",""],["alg2:2.7","2.7","Linear-Quadratic Systems",""],["alg2:2.5","2.5","Completing the Square","If time permits"]]},{"id":"3","short":"Topic 3","name":"Topic 3: Polynomial Functions","s1":["2026-10-26","2026-11-13"],"s2":["2027-03-22","2027-04-16"],"skills":[["alg2:3.1","3.1","Graphing Polynomial Functions",""],["alg2:3.2","3.2","Adding, Subtracting, and Multiplying Polynomials",""],["alg2:3.4","3.4","Dividing Polynomials",""],["alg2:3.5","3.5","Zeros of Polynomial Functions",""]]},{"id":"4","short":"Topic 4","name":"Topic 4: Rational Functions","s1":["2026-11-16","2026-12-11"],"s2":["2027-04-19","2027-05-11"],"skills":[["alg2:4.1","4.1","Inverse Variation and the Reciprocal Function",""],["alg2:4.2","4.2","Graphing Rational Functions",""],["alg2:4.3","4.3","Multiplying and Dividing Rational Expressions",""],["alg2:4.4","4.4","Adding and Subtracting Rational Expressions",""],["alg2:4.5","4.5","Solving Rational Equations",""]]},{"id":"5","short":"Topic 5","name":"Topic 5: Rational Exponents and Radical Functions","s1":["2026-12-14","2027-01-12"],"s2":["2027-05-12","2027-06-02"],"skills":[["alg2:5.1","5.1","nth Roots, Radicals, and Rational Exponents",""],["alg2:5.5","5.5","Function Operations",""],["alg2:5.3","5.3","Graphing Radical Functions","If time permits"],["alg2:5.4","5.4","Solving Radical Equations","If time permits"]]}]},{"id":"stats","name":"Statistics","subject":"math","topics":[{"id":"1","short":"Unit 1","name":"Unit 1: Analyzing One-Variable Data","s1":["2026-09-01","2026-09-30"],"s2":["2027-01-27","2027-02-25"],"skills":[["stats:1-1","1-1","Statistics: The Science and Art of Data",""],["stats:1-2","1-2","Displaying Categorical Data",""],["stats:1-3","1-3","Displaying Quantitative Data: Dot Plots",""],["stats:1-5","1-5","Displaying Quantitative Data: Histograms",""],["stats:1-6","1-6","Measuring Center",""],["stats:1-7","1-7","Measuring Variability",""],["stats:1-8","1-8","Boxplots and Outliers",""]]},{"id":"2","short":"Unit 2","name":"Unit 2: Modeling One-Variable Quantitative Data","s1":["2026-10-01","2026-10-27"],"s2":["2027-02-26","2027-03-25"],"skills":[["stats:2-1","2-1","Describing Location in a Distribution",""],["stats:2-2","2-2","Transforming Data",""],["stats:2-3","2-3","Density Curves and the Normal Distribution",""],["stats:2-4","2-4","The Empirical Rule and Assessing Normality",""],["stats:2-5","2-5","Normal Distributions: Finding Areas from Values",""],["stats:2-6","2-6","Normal Distributions: Finding Values from Areas",""]]},{"id":"3","short":"Unit 3","name":"Unit 3: Analyzing Two-Variable Data","s1":["2026-10-28","2026-11-18"],"s2":["2027-04-06","2027-04-23"],"skills":[["stats:3-2","3-2","Relationships between Two Quantitative Variables",""],["stats:3-3","3-3 & 3-4","Correlation",""],["stats:3-5","3-5","Regression Lines",""],["stats:3-6","3-6","The Least-Squares Regression Line",""]]},{"id":"4","short":"Unit 4","name":"Unit 4: Probability","s1":["2026-11-19","2027-01-06"],"s2":["2027-04-26","2027-05-21"],"skills":[["stats:5-1","5-1","Randomness, Probability, and Simulation",""],["stats:5-2","5-2","Basic Probability Rules",""],["stats:5-3","5-3","Two-Way Tables and Venn Diagrams",""],["stats:5-4","5-4","Conditional Probability and Independence",""],["stats:5-5","5-5","The General Multiplication Rule and Tree Diagrams",""],["stats:5-7","5-7","The Multiplication Counting Principle and Permutations",""],["stats:5-8","5-8","Combinations and Probability",""]]},{"id":"5","short":"Unit 5","name":"Unit 5: Collecting Data","s1":["2027-01-07","2027-01-15"],"s2":["2027-05-24","2027-06-04"],"skills":[["stats:4-1","4-1","Introduction to Data Collection",""],["stats:4-2","4-2","Sampling: Good and Bad",""],["stats:4-3","4-3","Sampling and Surveys",""],["stats:4-4","4-4","Inference for Sampling",""]]}]},{"id":"precalc","name":"Pre-Calculus","subject":"math","topics":[{"id":"1","short":"Unit 1","name":"Unit 1: Families of Functions","s1":["2026-09-01","2026-09-30"],"s2":["2027-01-27","2027-02-26"],"skills":[["precalc:1-1","1-1","Functions: Notation, Graphs, Evaluating",""],["precalc:1-2","1-2","Function Operations and Compositions",""],["precalc:1-3","1-3","Parent Functions and Function Transformations",""],["precalc:1-4","1-4","Piecewise Functions",""]]},{"id":"2","short":"Unit 2","name":"Unit 2: Inverse Functions","s1":["2026-10-01","2026-10-30"],"s2":["2027-03-01","2027-03-25"],"skills":[["precalc:2-1","2-1","Inverse Functions",""],["precalc:2-2","2-2","Logarithmic Properties",""],["precalc:2-3","2-3","Exponential and Logarithmic Equations",""],["precalc:2-4","2-4","Compound Interest",""]]},{"id":"3","short":"Unit 3","name":"Unit 3: Periodic Functions","s1":["2026-11-02","2026-12-04"],"s2":["2027-04-06","2027-04-30"],"skills":[["precalc:3-1","3-1","Triangles: Radicals, Special Right Triangles, Law of Cosines, Law of Sines",""],["precalc:3-2","3-2","Angles",""],["precalc:3-3","3-3","Unit Circle",""],["precalc:3-4","3-4","Exact Values",""],["precalc:3-5","3-5","Sine and Cosine Transformations",""]]},{"id":"4","short":"Unit 4","name":"Unit 4: Trigonometric Equations and Identities","s1":["2026-12-07","2027-01-13"],"s2":["2027-05-03","2027-05-28"],"skills":[["precalc:4-1","4-1","Exact Values: Reciprocal Functions",""],["precalc:4-2","4-2","Solving Trig Equations",""],["precalc:4-3","4-3","Proving Trig Identities",""],["precalc:4-4","4-4","Solving Using Trig Identities",""]]}]},{"id":"calc","name":"Honors Calculus","subject":"math","topics":[{"id":"1","short":"Unit 1","name":"Unit 1: Introduction to Calculus","s1":["2026-09-01","2026-09-18"],"s2":["2027-01-27","2027-02-16"],"skills":[["calc:1-1","1-1","Factoring and Expanding",""],["calc:1-2","1-2","Rational Functions: Properties and Operations",""],["calc:1-3","1-3","Radical Functions and Exponent Rules",""],["calc:1-4","1-4","Trig Functions and the Unit Circle",""],["calc:1-5","1-5","Point-Slope Form",""]]},{"id":"2","short":"Unit 2","name":"Unit 2: Limits","s1":["2026-09-21","2026-10-20"],"s2":["2027-02-17","2027-03-19"],"skills":[["calc:2-1","2-1","Limits from Tables and Graphs",""],["calc:2-2","2-2","Limits: Algebraic Methods",""],["calc:2-3","2-3","Limits of Trig Functions",""],["calc:2-4","2-4","Continuity",""],["calc:2-5","2-5","Infinite Limits",""],["calc:2-6","2-6","Limits at Infinity",""]]},{"id":"3","short":"Unit 3","name":"Unit 3: Derivatives","s1":["2026-10-21","2026-12-15"],"s2":["2027-03-22","2027-05-14"],"skills":[["calc:3-1","3-1","Average Rate of Change",""],["calc:3-2","3-2","Limit Definition of the Derivative",""],["calc:3-3","3-3","Power Rule",""],["calc:3-4","3-4","Product and Quotient Rules",""],["calc:3-5","3-5","Higher-Order Derivatives",""],["calc:3-6","3-6","Chain Rule",""]]},{"id":"4","short":"Unit 4","name":"Unit 4: Implicit Differentiation and Related Rates","s1":["2026-12-16","2027-01-12"],"s2":["2027-05-17","2027-06-02"],"skills":[["calc:4-1","4-1","Implicit Differentiation",""],["calc:4-2","4-2","Related Rates",""],["calc:4-3","4-3","Integrals","If time permits"]]}]},{"id":"sat","name":"SAT Math","subject":"sat","topics":[{"id":"alg","short":"Algebra","name":"Algebra","skills":[["sat:S1","S1","Linear Equations in One Variable",""],["sat:S2","S2","Linear Functions",""],["sat:A3","A3","Linear Equations in Two Variables",""],["sat:S3","S3","Systems of Two Linear Equations",""],["sat:A5","A5","Linear Inequalities",""]]},{"id":"adv","short":"Advanced Math","name":"Advanced Math","skills":[["sat:M1","M1","Nonlinear Functions",""],["sat:S5","S5","Nonlinear Equations and Systems",""],["sat:M3","M3","Equivalent Expressions",""]]},{"id":"psda","short":"Problem-Solving and Data Analysis","name":"Problem-Solving and Data Analysis","skills":[["sat:P1","P1","Ratios, Rates, and Units",""],["sat:S4","S4","Percentages",""],["sat:P3","P3","One-Variable Data",""],["sat:P4","P4","Two-Variable Data",""],["sat:P5","P5","Probability and Conditional Probability",""],["sat:P6","P6","Inference from Samples and Margin of Error",""],["sat:P7","P7","Evaluating Statistical Claims",""]]},{"id":"geo","short":"Geometry and Trigonometry","name":"Geometry and Trigonometry","skills":[["sat:G1","G1","Area and Volume",""],["sat:G2","G2","Lines, Angles, and Triangles",""],["sat:G3","G3","Right Triangles and Trigonometry",""],["sat:G4","G4","Circles",""]]}]},{"id":"satrw","name":"SAT Reading and Writing","subject":"sat","topics":[{"id":"cs","short":"Craft and Structure","name":"Craft and Structure","skills":[["satrw:R1","R1","Words in Context",""],["satrw:R2","R2","Text Structure and Purpose",""],["satrw:R3","R3","Cross-Text Connections",""]]},{"id":"ii","short":"Information and Ideas","name":"Information and Ideas","skills":[["satrw:R4","R4","Central Ideas and Details",""],["satrw:R5","R5","Command of Evidence: Textual",""],["satrw:R6","R6","Command of Evidence: Quantitative",""],["satrw:R7","R7","Inferences",""]]},{"id":"sec","short":"Standard English Conventions","name":"Standard English Conventions","skills":[["satrw:R8","R8","Boundaries",""],["satrw:R9","R9","Form, Structure, and Sense",""]]},{"id":"eoi","short":"Expression of Ideas","name":"Expression of Ideas","skills":[["satrw:R10","R10","Transitions",""],["satrw:R11","R11","Rhetorical Synthesis",""]]}]},{"id":"ela1","name":"ELA 1","subject":"ela","topics":[{"id":"u1","short":"Unit 1","name":"Unit 1: Foundations of Reading and Writing","skills":[["ela:R1","R1","Cite the Strongest Evidence",""],["ela:R2","R2","Determine Theme",""],["ela:R3","R3","Choose an Objective Summary",""],["ela:I1","I1","Central Idea and Supporting Details",""],["ela:I2","I2","Text Structure and Development",""],["ela:R9","R9","Tone and Word Choice",""],["ela:R8","R8","Figurative Language",""],["ela:D1","D1","Poetic Devices",""],["ela:A4","A4","Choose the Best Evidence",""],["ela:A5","A5","Explain How Evidence Supports a Claim",""],["ela:A3","A3","Arguable Thesis Statements",""],["ela:W2","W2","Essay Organization",""],["ela:V1","V1","Context Clues",""],["ela:V2","V2","Word Parts: Prefixes, Suffixes, and Roots",""],["ela:V3","V3","Multiple-Meaning Words",""],["ela:V4","V4","Connotation and Denotation",""],["ela:C1","C1","Parallel Structure",""],["ela:C2","C2","Phrases and Clauses",""],["ela:C7","C7","Formal Style and Objective Tone",""],["ela:T1","T1","Unit Vocabulary: Reading, Writing, and Identity Words",""]]},{"id":"u2","short":"Unit 2","name":"Unit 2: Telling Stories: Exploring Narrative Writing","skills":[["ela:R4","R4","Plot Structure and Conflict",""],["ela:R5","R5","Characterization and Motivation",""],["ela:R2","R2","Determine Theme",""],["ela:R7","R7","Motif and Symbol",""],["ela:R6","R6","Point of View",""],["ela:R10","R10","Irony and Suspense",""],["ela:R11","R11","Compare Texts",""],["ela:R1","R1","Cite the Strongest Evidence",""],["ela:A5","A5","Explain How Evidence Supports a Claim",""],["ela:V1","V1","Context Clues",""],["ela:C2","C2","Phrases and Clauses",""],["ela:S1","S1","Socratic Seminar: Questions and Discussion",""],["ela:T2","T2","Unit Vocabulary: Narrative Terms",""]]},{"id":"u3","short":"Unit 3","name":"Unit 3: Making a Case: Reading, Researching, and Writing Arguments","skills":[["ela:A1","A1","Parts of an Argument",""],["ela:A2","A2","Fact or Opinion",""],["ela:A3","A3","Arguable Thesis Statements",""],["ela:A4","A4","Choose the Best Evidence",""],["ela:A5","A5","Explain How Evidence Supports a Claim",""],["ela:A6","A6","Ethos, Pathos, and Logos",""],["ela:A7","A7","Counterclaims and Rebuttals",""],["ela:A8","A8","Transitions in Arguments",""],["ela:A9","A9","Evaluate Sources",""],["ela:A10","A10","Citations and Plagiarism",""],["ela:I2","I2","Text Structure and Development",""],["ela:I3","I3","Author’s Purpose, Point of View, and Audience",""],["ela:C1","C1","Parallel Structure",""],["ela:C4","C4","Commas",""],["ela:C7","C7","Formal Style and Objective Tone",""],["ela:T3","T3","Unit Vocabulary: Argument Terms",""]]},{"id":"u4","short":"Unit 4","name":"Unit 4: Literature in Context: Reading Through a Historical Lens","skills":[["ela:R12","R12","Historical and Cultural Context",""],["ela:I1","I1","Central Idea and Supporting Details",""],["ela:I3","I3","Author’s Purpose, Point of View, and Audience",""],["ela:I4","I4","Synthesize Two Sources",""],["ela:R5","R5","Characterization and Motivation",""],["ela:R2","R2","Determine Theme",""],["ela:R9","R9","Tone and Word Choice",""],["ela:R8","R8","Figurative Language",""],["ela:R1","R1","Cite the Strongest Evidence",""],["ela:C5","C5","Semicolons and Colons",""],["ela:C6","C6","Apostrophes and Commonly Confused Words",""],["ela:S1","S1","Socratic Seminar: Questions and Discussion",""],["ela:T4","T4","Unit Vocabulary: Literature in Context",""]]}]},{"id":"ela1h","name":"Honors ELA 1","subject":"ela","topics":[{"id":"h1","short":"Unit 1","name":"Unit 1: Narrative","skills":[["ela:R3","R3","Choose an Objective Summary",""],["ela:R4","R4","Plot Structure and Conflict",""],["ela:R5","R5","Characterization and Motivation",""],["ela:R6","R6","Point of View",""],["ela:R7","R7","Motif and Symbol",""],["ela:R8","R8","Figurative Language",""],["ela:R9","R9","Tone and Word Choice",""],["ela:R10","R10","Irony and Suspense",""],["ela:R2","R2","Determine Theme",""],["ela:R1","R1","Cite the Strongest Evidence",""],["ela:R11","R11","Compare Texts",""],["ela:W1","W1","Narrative Techniques",""],["ela:C3","C3","Fragments and Run-Ons",""],["ela:V4","V4","Connotation and Denotation",""],["ela:T2","T2","Unit Vocabulary: Narrative Terms",""]]},{"id":"h2","short":"Unit 2","name":"Unit 2: Argument","skills":[["ela:I2","I2","Text Structure and Development",""],["ela:A1","A1","Parts of an Argument",""],["ela:A2","A2","Fact or Opinion",""],["ela:A3","A3","Arguable Thesis Statements",""],["ela:A4","A4","Choose the Best Evidence",""],["ela:A5","A5","Explain How Evidence Supports a Claim",""],["ela:A6","A6","Ethos, Pathos, and Logos",""],["ela:A7","A7","Counterclaims and Rebuttals",""],["ela:A8","A8","Transitions in Arguments",""],["ela:A9","A9","Evaluate Sources",""],["ela:A10","A10","Citations and Plagiarism",""],["ela:I3","I3","Author’s Purpose, Point of View, and Audience",""],["ela:C1","C1","Parallel Structure",""],["ela:C8","C8","Active and Passive Voice",""],["ela:T3","T3","Unit Vocabulary: Argument Terms",""]]},{"id":"h3","short":"Unit 3","name":"Unit 3: Novel","skills":[["ela:R12","R12","Historical and Cultural Context",""],["ela:I1","I1","Central Idea and Supporting Details",""],["ela:I3","I3","Author’s Purpose, Point of View, and Audience",""],["ela:I4","I4","Synthesize Two Sources",""],["ela:R5","R5","Characterization and Motivation",""],["ela:R2","R2","Determine Theme",""],["ela:R7","R7","Motif and Symbol",""],["ela:R1","R1","Cite the Strongest Evidence",""],["ela:C6","C6","Apostrophes and Commonly Confused Words",""],["ela:W2","W2","Essay Organization",""],["ela:T4","T4","Unit Vocabulary: Literature in Context",""]]},{"id":"h4","short":"Unit 4","name":"Unit 4: Drama and Poetry","skills":[["ela:D1","D1","Poetic Devices",""],["ela:D2","D2","Meter and Sonnet Form",""],["ela:D3","D3","Elements of Drama",""],["ela:D4","D4","Shakespearean Language",""],["ela:R10","R10","Irony and Suspense",""],["ela:R5","R5","Characterization and Motivation",""],["ela:R2","R2","Determine Theme",""],["ela:R1","R1","Cite the Strongest Evidence",""],["ela:C4","C4","Commas",""],["ela:C5","C5","Semicolons and Colons",""],["ela:S1","S1","Socratic Seminar: Questions and Discussion",""],["ela:T5","T5","Unit Vocabulary: Drama and Poetry Terms",""]]}]},{"id":"ela2","name":"ELA 2","subject":"ela","topics":[{"id":"e1","short":"Unit 1","name":"Unit 1: Narrative","skills":[["ela2:B5","B5","Cultural Perspective in World Literature",""],["ela2:B4","B4","Structure: Flashback, Pacing, and Parallel Plots",""],["ela2:B3","B3","Complex Characters",""],["ela2:B2","B2","Develop a Theme",""],["ela2:B6","B6","Tone and Word Choice",""],["ela2:B7","B7","Figurative Language and Anaphora",""],["ela2:B1","B1","Cite Strong and Thorough Evidence",""],["ela2:B9","B9","Compare a Subject Across Mediums",""],["ela2:B10","B10","Narrative Point of View",""],["ela2:B24","B24","Narrative Techniques",""],["ela2:B25","B25","Dialogue Punctuation",""],["ela2:B26","B26","Pronoun Case",""],["ela2:B30","B30","Context Clues",""],["ela2:T6","T6","Unit Vocabulary: Culture and Narrative",""]]},{"id":"e2","short":"Unit 2","name":"Unit 2: Research-Based Argument","skills":[["ela2:B11","B11","Trace an Argument",""],["ela2:B12","B12","Strong and Weak Evidence",""],["ela2:B13","B13","Rhetorical Appeals",""],["ela2:B14","B14","Audience and Purpose",""],["ela2:B15","B15","Counterclaims and Rebuttals",""],["ela2:B16","B16","Evaluate Sources",""],["ela2:B17","B17","Citations and Plagiarism",""],["ela2:B28","B28","Parallel Structure",""],["ela2:B29","B29","Concise Writing",""],["ela2:T7","T7","Unit Vocabulary: Research and Argument",""]]},{"id":"e3","short":"Unit 3","name":"Unit 3: Novel","skills":[["ela2:B5","B5","Cultural Perspective in World Literature",""],["ela2:B2","B2","Develop a Theme",""],["ela2:B3","B3","Complex Characters",""],["ela2:B8","B8","Euphemism, Oxymoron, Paradox, and Allusion",""],["ela2:B18","B18","Literary Analysis Claims",""],["ela2:B19","B19","Organize Informative Writing",""],["ela2:B1","B1","Cite Strong and Thorough Evidence",""],["ela2:B31","B31","Fragments and Run-Ons",""],["ela2:B30","B30","Context Clues",""],["ela2:T8","T8","Unit Vocabulary: Reading the Novel",""]]},{"id":"e4","short":"Unit 4","name":"Unit 4: Drama","skills":[["ela2:B20","B20","Tragedy and the Tragic Hero",""],["ela2:B21","B21","Soliloquy, Aside, and Dramatic Irony",""],["ela2:B22","B22","Shakespeare’s Language",""],["ela2:B23","B23","Rhetoric in Drama",""],["ela2:B13","B13","Rhetorical Appeals",""],["ela2:B3","B3","Complex Characters",""],["ela2:B19","B19","Organize Informative Writing",""],["ela2:B27","B27","Correlative Conjunctions and Comparisons",""],["ela2:B32","B32","Semicolons and Conjunctive Adverbs",""],["ela2:T9","T9","Unit Vocabulary: Drama and Tragedy",""]]}]},{"id":"ela2h","name":"Honors ELA 2","subject":"ela","topics":[{"id":"f1","short":"Unit 1","name":"Unit 1: Narrative","skills":[["ela2:B5","B5","Cultural Perspective in World Literature",""],["ela2:B4","B4","Structure: Flashback, Pacing, and Parallel Plots",""],["ela2:B3","B3","Complex Characters",""],["ela2:B2","B2","Develop a Theme",""],["ela2:B6","B6","Tone and Word Choice",""],["ela2:B7","B7","Figurative Language and Anaphora",""],["ela2:B8","B8","Euphemism, Oxymoron, Paradox, and Allusion",""],["ela2:B1","B1","Cite Strong and Thorough Evidence",""],["ela2:B9","B9","Compare a Subject Across Mediums",""],["ela2:B10","B10","Narrative Point of View",""],["ela2:B24","B24","Narrative Techniques",""],["ela2:B25","B25","Dialogue Punctuation",""],["ela2:B26","B26","Pronoun Case",""],["ela2:T6","T6","Unit Vocabulary: Culture and Narrative",""]]},{"id":"f2","short":"Unit 2","name":"Unit 2: Research-Based Argument","skills":[["ela2:B11","B11","Trace an Argument",""],["ela2:B12","B12","Strong and Weak Evidence",""],["ela2:B13","B13","Rhetorical Appeals",""],["ela2:B14","B14","Audience and Purpose",""],["ela2:B15","B15","Counterclaims and Rebuttals",""],["ela2:B16","B16","Evaluate Sources",""],["ela2:B17","B17","Citations and Plagiarism",""],["ela2:B28","B28","Parallel Structure",""],["ela2:B29","B29","Concise Writing",""],["ela2:B32","B32","Semicolons and Conjunctive Adverbs",""],["ela2:T7","T7","Unit Vocabulary: Research and Argument",""]]},{"id":"f3","short":"Unit 3","name":"Unit 3: Novel","skills":[["ela2:B5","B5","Cultural Perspective in World Literature",""],["ela2:B2","B2","Develop a Theme",""],["ela2:B3","B3","Complex Characters",""],["ela2:B8","B8","Euphemism, Oxymoron, Paradox, and Allusion",""],["ela2:B18","B18","Literary Analysis Claims",""],["ela2:B19","B19","Organize Informative Writing",""],["ela2:B1","B1","Cite Strong and Thorough Evidence",""],["ela2:B31","B31","Fragments and Run-Ons",""],["ela2:T8","T8","Unit Vocabulary: Reading the Novel",""]]},{"id":"f4","short":"Unit 4","name":"Unit 4: Drama","skills":[["ela2:B20","B20","Tragedy and the Tragic Hero",""],["ela2:B21","B21","Soliloquy, Aside, and Dramatic Irony",""],["ela2:B22","B22","Shakespeare’s Language",""],["ela2:B23","B23","Rhetoric in Drama",""],["ela2:B13","B13","Rhetorical Appeals",""],["ela2:B3","B3","Complex Characters",""],["ela2:B19","B19","Organize Informative Writing",""],["ela2:B27","B27","Correlative Conjunctions and Comparisons",""],["ela2:T9","T9","Unit Vocabulary: Drama and Tragedy",""]]}]},{"id":"ela3","name":"ELA 3","subject":"ela","topics":[{"id":"g1","short":"Unit 1","name":"Unit 1: The American Dream","skills":[["ela3:K1","K1","The American Dream in Literature",""],["ela3:K9","K9","Character Development",""],["ela3:K17","K17","Cite Strong and Thorough Evidence",""],["ela3:K18","K18","Parts of an Argument",""],["ela3:K19","K19","Choose the Best Evidence",""],["ela3:K20","K20","Counterclaims and Rebuttals",""],["ela3:K24","K24","Fragments and Run-Ons",""],["ela3:K25","K25","Phrases and Clauses",""],["ela3:K37","K37","Discussion: Questions and Evidence",""],["ela3:T10","T10","Unit Vocabulary: The American Dream",""]]},{"id":"g2","short":"Unit 2","name":"Unit 2: Informational","skills":[["ela3:K2","K2","Rhetorical Devices in Speeches",""],["ela3:K3","K3","Analyze a Speech’s Argument",""],["ela3:K4","K4","Evaluate a Speaker’s Reasoning",""],["ela3:K21","K21","Rhetorical Appeals",""],["ela3:K22","K22","Connotation and Loaded Words",""],["ela3:K33","K33","Parallel Structure",""],["ela3:K23","K23","Context Clues",""],["ela3:K16","K16","Presentation Skills",""],["ela3:T11","T11","Unit Vocabulary: Rhetoric",""]]},{"id":"g3","short":"Unit 3","name":"Unit 3: Editorials and Satire","skills":[["ela3:K5","K5","Satire and Its Techniques",""],["ela3:K6","K6","Editorials: Persuasion and Bias",""],["ela3:K4","K4","Evaluate a Speaker’s Reasoning",""],["ela3:K15","K15","Irony",""],["ela3:K22","K22","Connotation and Loaded Words",""],["ela3:K10","K10","Analogies",""],["ela3:K32","K32","Concise Writing",""],["ela3:K25","K25","Phrases and Clauses",""],["ela3:T12","T12","Unit Vocabulary: Satire and Editorials",""]]},{"id":"g4","short":"Unit 4","name":"Unit 4: Novel","skills":[["ela3:K7","K7","Historical Context",""],["ela3:K8","K8","Two or More Themes",""],["ela3:K9","K9","Character Development",""],["ela3:K17","K17","Cite Strong and Thorough Evidence",""],["ela3:K36","K36","Literary Analysis Writing",""],["ela3:K34","K34","Evaluate Sources",""],["ela3:K35","K35","Citations and Plagiarism",""],["ela3:K23","K23","Context Clues",""],["ela3:K28","K28","Dashes, Hyphens, and Ellipses",""],["ela3:K29","K29","Apostrophes and Confused Words",""],["ela3:T13","T13","Unit Vocabulary: Literature in Context",""]]}]},{"id":"ela3h","name":"Honors ELA 3","subject":"ela","topics":[{"id":"h1","short":"Unit 1","name":"Unit 1: A New World","skills":[["ela3:K11","K11","Early American Literature",""],["ela3:K12","K12","Symbol and Allegory",""],["ela3:K17","K17","Cite Strong and Thorough Evidence",""],["ela3:K8","K8","Two or More Themes",""],["ela3:K24","K24","Fragments and Run-Ons",""],["ela3:K25","K25","Phrases and Clauses",""],["ela3:K32","K32","Concise Writing",""],["ela3:T14","T14","Unit Vocabulary: Early American Literature",""]]},{"id":"h2","short":"Unit 2","name":"Unit 2: A New Nation","skills":[["ela3:K3","K3","Analyze a Speech’s Argument",""],["ela3:K2","K2","Rhetorical Devices in Speeches",""],["ela3:K21","K21","Rhetorical Appeals",""],["ela3:K22","K22","Connotation and Loaded Words",""],["ela3:K4","K4","Evaluate a Speaker’s Reasoning",""],["ela3:K20","K20","Counterclaims and Rebuttals",""],["ela3:K26","K26","Commas",""],["ela3:K31","K31","Pronouns",""],["ela3:T11","T11","Unit Vocabulary: Rhetoric",""]]},{"id":"h3","short":"Unit 3","name":"Unit 3: A Troubled Young Nation","skills":[["ela3:K13","K13","Literary Movements: Romanticism to Naturalism",""],["ela3:K15","K15","Irony",""],["ela3:K5","K5","Satire and Its Techniques",""],["ela3:K7","K7","Historical Context",""],["ela3:K18","K18","Parts of an Argument",""],["ela3:K19","K19","Choose the Best Evidence",""],["ela3:K34","K34","Evaluate Sources",""],["ela3:K35","K35","Citations and Plagiarism",""],["ela3:K30","K30","Subject-Verb Agreement",""],["ela3:K27","K27","Semicolons and Colons",""],["ela3:T15","T15","Unit Vocabulary: American Literary Movements",""]]},{"id":"h4","short":"Unit 4","name":"Unit 4: Emerging Modernism","skills":[["ela3:K14","K14","Modernism",""],["ela3:K7","K7","Historical Context",""],["ela3:K1","K1","The American Dream in Literature",""],["ela3:K8","K8","Two or More Themes",""],["ela3:K16","K16","Presentation Skills",""],["ela3:K10","K10","Analogies",""],["ela3:K28","K28","Dashes, Hyphens, and Ellipses",""],["ela3:K29","K29","Apostrophes and Confused Words",""],["ela3:T15","T15","Unit Vocabulary: American Literary Movements",""]]}]},{"id":"ela4","name":"ELA 4","subject":"ela","topics":[{"id":"m1","short":"Unit 1","name":"Unit 1: The Things That Shape Us","skills":[["ela4:M1","M1","Memoir and Perspective",""],["ela4:M2","M2","Author’s Choices and Structure",""],["ela4:M3","M3","Denotation and Connotation",""],["ela4:M13","M13","Cite Strong and Thorough Evidence",""],["ela4:M14","M14","Theme Development",""],["ela4:M15","M15","Rhetorical Appeals",""],["ela4:M16","M16","Fact and Opinion",""],["ela4:M17","M17","Thesis Statements",""],["ela4:M21","M21","Fragments and Run-Ons",""],["ela4:M20","M20","Context Clues",""],["ela4:T16","T16","Unit Vocabulary: The Things That Shape Us",""]]},{"id":"m2","short":"Unit 2","name":"Unit 2: Disruption","skills":[["ela4:M6","M6","Research Questions and Inquiry",""],["ela4:M7","M7","Evaluate and Integrate Sources",""],["ela4:M4","M4","Annotate and Summarize",""],["ela4:M5","M5","Structure of Informational Texts",""],["ela4:M8","M8","Audience and Purpose",""],["ela4:M18","M18","Developing and Supporting Arguments",""],["ela4:M19","M19","Citations and Plagiarism",""],["ela4:M22","M22","Commas",""],["ela4:M29","M29","Capitalization and Formal Style",""],["ela4:T17","T17","Unit Vocabulary: Disruption and Research",""]]},{"id":"m3","short":"Unit 3","name":"Unit 3: Black Joy","skills":[["ela4:M9","M9","Joy in Poetry: Imagery, Tone, and Speaker",""],["ela4:M3","M3","Denotation and Connotation",""],["ela4:M13","M13","Cite Strong and Thorough Evidence",""],["ela4:M14","M14","Theme Development",""],["ela4:M2","M2","Author’s Choices and Structure",""],["ela4:M28","M28","Concise Writing",""],["ela4:M25","M25","Apostrophes and Word Choice",""],["ela4:M23","M23","Semicolons and Colons",""],["ela4:M20","M20","Context Clues",""],["ela4:T18","T18","Unit Vocabulary: Joy",""]]},{"id":"m4","short":"Unit 4","name":"Unit 4: Becoming","skills":[["ela4:M10","M10","Storytelling Techniques",""],["ela4:M11","M11","Discussion and Active Listening",""],["ela4:M12","M12","Presentation Skills",""],["ela4:M4","M4","Annotate and Summarize",""],["ela4:M7","M7","Evaluate and Integrate Sources",""],["ela4:M26","M26","Pronouns",""],["ela4:M27","M27","Subject-Verb Agreement",""],["ela4:M24","M24","Dashes, Hyphens, and Ellipses",""],["ela4:M25","M25","Apostrophes and Word Choice",""],["ela4:T19","T19","Unit Vocabulary: Becoming",""]]}]},{"id":"ela4h","name":"Honors ELA 4","subject":"ela","topics":[{"id":"n1","short":"Unit 1","name":"Unit 1: Medieval Literature","skills":[["ela4:N1","N1","The Epic Hero and Medieval Literature",""],["ela4:N2","N2","The History of English",""],["ela4:M1","M1","Memoir and Perspective",""],["ela4:M10","M10","Storytelling Techniques",""],["ela4:M14","M14","Theme Development",""],["ela4:M4","M4","Annotate and Summarize",""],["ela4:M20","M20","Context Clues",""],["ela4:M26","M26","Pronouns",""],["ela4:T20","T20","Unit Vocabulary: Medieval and Renaissance",""]]},{"id":"n2","short":"Unit 2","name":"Unit 2: The Renaissance and Shakespeare","skills":[["ela4:N3","N3","Shakespearean Tragedy",""],["ela4:N4","N4","Sonnets and Renaissance Poetry",""],["ela4:N5","N5","Renaissance Ideas and Art",""],["ela4:N9","N9","Symbolism and Analysis",""],["ela4:M13","M13","Cite Strong and Thorough Evidence",""],["ela4:M4","M4","Annotate and Summarize",""],["ela4:M11","M11","Discussion and Active Listening",""],["ela4:M20","M20","Context Clues",""],["ela4:T20","T20","Unit Vocabulary: Medieval and Renaissance",""]]},{"id":"n3","short":"Unit 3","name":"Unit 3: The Romantic and Victorian Novel","skills":[["ela4:N6","N6","The Romantic and Victorian Novel",""],["ela4:M6","M6","Research Questions and Inquiry",""],["ela4:M7","M7","Evaluate and Integrate Sources",""],["ela4:M19","M19","Citations and Plagiarism",""],["ela4:M15","M15","Rhetorical Appeals",""],["ela4:M18","M18","Developing and Supporting Arguments",""],["ela4:M14","M14","Theme Development",""],["ela4:M22","M22","Commas",""],["ela4:T21","T21","Unit Vocabulary: Romantic Novels and Dystopia",""]]},{"id":"n4","short":"Unit 4","name":"Unit 4: Dystopia","skills":[["ela4:N7","N7","Dystopian Literature",""],["ela4:N8","N8","Satire, Irony, and Understatement",""],["ela4:M12","M12","Presentation Skills",""],["ela4:M11","M11","Discussion and Active Listening",""],["ela4:M15","M15","Rhetorical Appeals",""],["ela4:M24","M24","Dashes, Hyphens, and Ellipses",""],["ela4:M28","M28","Concise Writing",""],["ela4:T21","T21","Unit Vocabulary: Romantic Novels and Dystopia",""]]}]},{"id":"gs","name":"Global Studies","subject":"ss","topics":[{"id":"g1","short":"Unit 1","name":"Unit 1: Introduction to Geography","skills":[["gs:1.1","1.1","Map Skills: Map Elements, Latitude, and Longitude",""],["gs:1.2","1.2","Types of Maps and Map Projections",""],["gs:1.3","1.3","GIS and Geographic Problem Solving",""],["gs:1.4","1.4","The Four Geographic Principles",""],["gs:1.5","1.5","Types of Diffusion",""],["gs:1.6","1.6","Population: Density and Population Pyramids",""],["gs:1.7","1.7","Development, Urbanization, Migration, and Culture",""],["gs:1.8","1.8","Unit 1 Vocabulary and Mental Map",""],["gs:S1","S1","Reading Sources: Context Clues, Evidence, and Bias",""]]},{"id":"g2","short":"Unit 2","name":"Unit 2: Civics: Governments Around the World","skills":[["gs:2.1","2.1","Forms of Government",""],["gs:2.2","2.2","Unitary, Federal, and Confederal Systems",""],["gs:2.3","2.3","Presidential and Parliamentary Systems",""],["gs:2.4","2.4","What Shapes a Government: History, Culture, and Values",""],["gs:2.5","2.5","Unit 2 Vocabulary",""],["gs:S1","S1","Reading Sources: Context Clues, Evidence, and Bias",""]]},{"id":"g3","short":"Unit 3","name":"Unit 3: Development, Economic Systems, and Globalization","skills":[["gs:3.1","3.1","Measuring Development and Quality of Life",""],["gs:3.2","3.2","How Geography Affects Quality of Life",""],["gs:3.3","3.3","Factors of Production",""],["gs:3.4","3.4","Economic Systems: Traditional, Command, Market, and Mixed",""],["gs:3.5","3.5","Social Goals and Trade-offs",""],["gs:3.6","3.6","Globalization",""],["gs:3.7","3.7","Unit 3 Vocabulary",""],["gs:S1","S1","Reading Sources: Context Clues, Evidence, and Bias",""]]},{"id":"g4","short":"Unit 4","name":"Unit 4: Africa","skills":[["gs:4.1","4.1","Physical Geography and Human Settlement",""],["gs:4.2","4.2","West African Kingdoms and Great Zimbabwe",""],["gs:4.3","4.3","Imperialism in Africa",""],["gs:4.4","4.4","Independence and the Legacy of Colonialism",""],["gs:4.5","4.5","Unit 4 Vocabulary",""],["gs:S1","S1","Reading Sources: Context Clues, Evidence, and Bias",""]]},{"id":"g5","short":"Unit 5","name":"Unit 5: The Middle East and Regions","skills":[["gs:5.1","5.1","Types of Regions",""],["gs:5.2","5.2","Borders and Regional Change",""],["gs:5.3","5.3","Resources and Regional Conflict",""],["gs:5.4","5.4","Judaism, Christianity, and Islam",""],["gs:5.5","5.5","Connections to Delaware: Regions and Economy",""],["gs:5.6","5.6","Unit 5 Vocabulary",""],["gs:S1","S1","Reading Sources: Context Clues, Evidence, and Bias",""]]},{"id":"g6","short":"Unit 6","name":"Unit 6: The Environment","skills":[["gs:6.1","6.1","Physical Processes: Plate Tectonics and the Carbon Cycle",""],["gs:6.2","6.2","How People Modify and Adapt to the Environment",""],["gs:6.3","6.3","Environmental Issues",""],["gs:6.4","6.4","Sustainable Development",""],["gs:6.5","6.5","Unit 6 Vocabulary",""],["gs:S1","S1","Reading Sources: Context Clues, Evidence, and Bias",""]]}]},{"id":"ce","name":"Civics and Economics","subject":"ss","topics":[{"id":"e1","short":"Econ 1","name":"Econ 1: Microeconomics","skills":[["ce:E1.1","E1.1","Scarcity, Choice, and Opportunity Cost",""],["ce:E1.2","E1.2","Market Structures: From Perfect Competition to Monopoly",""],["ce:E1.3","E1.3","What Shifts Demand and Supply",""],["ce:E1.4","E1.4","Equilibrium, Shortages, and Surpluses",""],["ce:E1.5","E1.5","Price Ceilings and Price Floors",""],["ce:E1.6","E1.6","Government in Markets and Externalities",""],["ce:E1.7","E1.7","Microeconomics Vocabulary",""]]},{"id":"e2","short":"Econ 2","name":"Econ 2: Macroeconomics","skills":[["ce:E2.1","E2.1","The Circular Flow and GDP",""],["ce:E2.2","E2.2","The Business Cycle",""],["ce:E2.3","E2.3","Unemployment",""],["ce:E2.4","E2.4","Inflation",""],["ce:E2.5","E2.5","Fiscal and Monetary Policy",""],["ce:E2.6","E2.6","Macroeconomics Vocabulary",""]]},{"id":"e3","short":"Econ 3","name":"Econ 3: Economic Systems","skills":[["ce:E3.1","E3.1","Economic Systems and the Three Economic Questions",""],["ce:E3.2","E3.2","Broad Social Goals and Trade-offs",""],["ce:E3.3","E3.3","Measuring Quality of Life",""],["ce:E3.4","E3.4","Transitioning Economies",""],["ce:E3.5","E3.5","Economic Systems Vocabulary",""]]},{"id":"e4","short":"Econ 4","name":"Econ 4: International Trade","skills":[["ce:E4.1","E4.1","Why Nations Trade",""],["ce:E4.2","E4.2","Comparative and Absolute Advantage",""],["ce:E4.3","E4.3","Trade Barriers and Protectionism",""],["ce:E4.4","E4.4","Exchange Rates, Investment, and Trade Agreements",""],["ce:E4.5","E4.5","International Trade Vocabulary",""]]},{"id":"c2","short":"Civics 2","name":"Civics 2: Politics and the Dynamic Constitution","skills":[["ce:C2.1","C2.1","Political Parties: Origins and Functions",""],["ce:C2.2","C2.2","Political Ideology and the Political Spectrum",""],["ce:C2.3","C2.3","Elections, the Electoral College, and Third Parties",""],["ce:C2.4","C2.4","Amending the Constitution and Voting Rights",""],["ce:C2.5","C2.5","Judicial Review and Landmark Supreme Court Cases",""],["ce:C2.6","C2.6","How Government Changes: Executive Orders, Implied Powers, and Traditions",""],["ce:C2.7","C2.7","Civics Vocabulary",""]]}]},{"id":"ush","name":"U.S. History","subject":"ss","topics":[{"id":"h1","short":"Unit 1","name":"Unit 1: Industrial Nation, 1877–1900","skills":[["ush:1.1","1.1","Industrialization and Big Business",""],["ush:1.2","1.2","Immigration, Nativism, and the Growth of Cities",""],["ush:1.3","1.3","Westward Expansion and Native Nations",""],["ush:1.4","1.4","Labor Unions and Working Conditions",""],["ush:1.5","1.5","Progressives and Reformers",""],["ush:1.6","1.6","Causes and Effects, 1877–1900",""],["ush:1.7","1.7","Timeline: The Industrial Era",""],["ush:H1","H1","History Skill: Chronology, Continuity, and Change",""],["ush:H2","H2","History Skill: Research Questions and Sources",""],["ush:H3","H3","History Skill: Facts, Interpretations, and Sourcing",""],["ush:H4","H4","History Skill: Comparing Historical Interpretations",""]]},{"id":"h2","short":"Unit 2","name":"Unit 2: Emergence of Modern America, 1900–1929","skills":[["ush:2.1","2.1","American Imperialism",""],["ush:2.2","2.2","World War I: Causes, Combat, and the Home Front",""],["ush:2.3","2.3","The End of World War I and Its Aftermath",""],["ush:2.4","2.4","The Great Migration and the 1920s",""],["ush:2.5","2.5","Causes and Effects, 1900–1929",""],["ush:2.6","2.6","Timeline: 1898–1929",""],["ush:H1","H1","History Skill: Chronology, Continuity, and Change",""],["ush:H2","H2","History Skill: Research Questions and Sources",""],["ush:H3","H3","History Skill: Facts, Interpretations, and Sourcing",""],["ush:H4","H4","History Skill: Comparing Historical Interpretations",""]]},{"id":"h3","short":"Unit 3","name":"Unit 3: Great Depression and World War II, 1929–1945","skills":[["ush:3.1","3.1","Causes and Effects of the Great Depression",""],["ush:3.2","3.2","The New Deal: Relief, Recovery, and Reform",""],["ush:3.3","3.3","The Road to World War II",""],["ush:3.4","3.4","Fighting World War II",""],["ush:3.5","3.5","The Home Front and Minority Experiences",""],["ush:3.6","3.6","Timeline: 1929–1945",""],["ush:H1","H1","History Skill: Chronology, Continuity, and Change",""],["ush:H2","H2","History Skill: Research Questions and Sources",""],["ush:H3","H3","History Skill: Facts, Interpretations, and Sourcing",""],["ush:H4","H4","History Skill: Comparing Historical Interpretations",""]]},{"id":"h4","short":"Unit 4","name":"Unit 4: Postwar America, 1945–1974","skills":[["ush:4.1","4.1","The Cold War Begins",""],["ush:4.2","4.2","The Red Scare and the Atomic Age",""],["ush:4.3","4.3","The Civil Rights Movement",""],["ush:4.4","4.4","Kennedy, Johnson, and Vietnam",""],["ush:4.5","4.5","Expanding Rights, 1968, and Nixon",""],["ush:4.6","4.6","Causes and Effects, 1945–1974",""],["ush:4.7","4.7","Timeline: 1947–1974",""],["ush:H1","H1","History Skill: Chronology, Continuity, and Change",""],["ush:H2","H2","History Skill: Research Questions and Sources",""],["ush:H3","H3","History Skill: Facts, Interpretations, and Sourcing",""],["ush:H4","H4","History Skill: Comparing Historical Interpretations",""]]},{"id":"h5","short":"Unit 5","name":"Unit 5: Contemporary America, 1968–Present","skills":[["ush:5.1","5.1","The End of the Cold War",""],["ush:5.2","5.2","Economic Change: Stagflation to the Great Recession",""],["ush:5.3","5.3","Security, Terrorism, and Conflict",""],["ush:5.4","5.4","Civil Rights and Immigration since 1968",""],["ush:5.5","5.5","Causes and Effects since 1968",""],["ush:5.6","5.6","Timeline: 1972–2020",""],["ush:H1","H1","History Skill: Chronology, Continuity, and Change",""],["ush:H2","H2","History Skill: Research Questions and Sources",""],["ush:H3","H3","History Skill: Facts, Interpretations, and Sourcing",""],["ush:H4","H4","History Skill: Comparing Historical Interpretations",""]]}]}];
@@ -11883,6 +11962,2403 @@ document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList
  const f=render;render=function(){const s=snap();const r=f.apply(this,arguments);try{put(s)}catch(e){}return r}}
 /* leaving "SAT practice test" puts back the usual title if the teacher hadn't typed their own */
 document.addEventListener('change',e=>{if(e.target.name!=='as-ty'||e.target.value==='t')return;const ti=document.getElementById('as-t');if(ti&&!ti.dataset.edited&&/^SAT /.test(ti.value))ti.value=ti.defaultValue});
+//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(row * cellSize, col * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+// multibyte support
+!function() {
+
+  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
+    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i=0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 0x80) utf8.push(charcode);
+        else if (charcode < 0x800) {
+          utf8.push(0xc0 | (charcode >> 6),
+              0x80 | (charcode & 0x3f));
+        }
+        else if (charcode < 0xd800 || charcode >= 0xe000) {
+          utf8.push(0xe0 | (charcode >> 12),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+        // surrogate pair
+        else {
+          i++;
+          // UTF-16 encodes 0x10000-0x10FFFF by
+          // subtracting 0x10000 and splitting the
+          // 20 bits of 0x0-0xFFFFF into two halves
+          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
+            | (str.charCodeAt(i) & 0x3ff));
+          utf8.push(0xf0 | (charcode >>18),
+              0x80 | ((charcode>>12) & 0x3f),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+
+}();
+
+(function (factory) {
+  if (typeof define === 'function' && define.amd) {
+      define([], factory);
+  } else if (typeof exports === 'object') {
+      module.exports = factory();
+  }
+}(function () {
+    return qrcode;
+}));
+/* ---------- teachers: running a class session (Dec 17, after the first pilot session) ----------
+   1. Who has joined: "8 of 37 joined" on every class page, the names of students not in yet, and a Joined column on Students.
+   2. Start Class screen: a full-screen page to project, with the three steps, a QR code for the class link,
+      and live counts of joined, working now, and finished.
+   3. Session Summary: one table for any day (joined, active, each assignment, lessons practiced, times away), to copy or print.
+   4. Copy an assignment: New Assignment opens filled in from an earlier one (handy for weekly skill sets).
+   5. Assignment type guidance, and results that show practice on the lessons done outside a question set. */
+const SES={timer:0,names:false,date:''};
+const sesRows=c=>{const rev=aliasRev();return c.students.map(s=>({s,r:repFor(s.email,rev)}))};
+function sesCounts(c){const rows=sesRows(c),now=Date.now(),on=rows.filter(x=>x.r&&x.r.nw&&x.r.nw.t&&now-x.r.nw.t<(SW_GAS?18e4:12e4)).length;
+  return{rows,n:rows.length,joined:rows.filter(x=>x.r).length,on,out:rows.filter(x=>!x.r).map(x=>x.s).sort((a,b)=>a.name.localeCompare(b.name))}}
+const sesA2=a=>['q','n','m'].includes(a.ty);
+/* where one student stands on one assignment: none, started, or done, with a short label */
+function sesAsg(a,c,r){if(!r)return{st:'none',lab:'Not joined'};const ids=typeof asgIdsD==='function'?asgIdsD(a,viewCourse(c)):[];
+  if(sesA2(a)){const x=(r.ap||[]).find(y=>y[0]===a.id);if(!x)return{st:'none',lab:'Not started'};const n=x[2],k=x[3];return x[6]?{st:'done',lab:a.ty==='q'?`${k}/${n}`:'Done',c:k,n}:{st:'started',lab:a.ty==='q'?`Started (${(x[8]||[]).filter(y=>y&&y[0]>=0).length}/${n})`:'Started'}}
+  if(a.ty==='w'||a.ty==='t')return{st:'na',lab:'—'};
+  const g=a.g||80,sc=ids.map(id=>Number(((r.p||{})[id]||[])[0])||0),tried=ids.filter(id=>((r.p||{})[id]||[])[1]>0).length,done=sc.filter(v=>v>=g).length;
+  return done>=ids.length&&ids.length?{st:'done',lab:`Done (${ids.length}/${ids.length})`}:tried?{st:'started',lab:`${done}/${ids.length} at ${g}+`}:{st:'none',lab:'Not started'}}
+/* the assignment a session is about: the newest one that has started and isn't a warm-up */
+function sesCurAsg(c){const today=new Date(new Date().setHours(23,59,59,999));return(c.assignments||[]).filter(a=>a.ty!=='w'&&(!a.st||dt(a.st)<=today))[0]||null}
+function sesStrip(c){if(!c||!c.students.length)return'';const k=sesCounts(c);
+  return`<div class="jstrip" role="region" aria-label="Who has joined"><p class="js-n">${k.joined===k.n?`<span class="js-ok" aria-hidden="true">✓</span> <b>All ${k.n} students joined</b>`:`<b>${k.joined} of ${k.n} joined</b>`}${k.joined?` <span class="muted">·</span> ${k.on} working now`:''}</p>
+   ${k.out.length?`<details class="js-out"><summary>Not joined yet (${k.out.length})</summary><p>${k.out.map(s=>mpEsc(s.name)).join(', ')}</p><p class="small muted">They haven’t signed in and joined yet. On the student page, the Find My Class button puts them in this class in one step.</p></details>`:''}
+   <span class="js-acts"><button class="btn small" data-act="ses-start">Start Class Screen</button><button class="btn small ghost" data-act="ses-sum">Session Summary</button></span></div>`}
+{const f=classView;classView=function(c){let h=f.apply(this,arguments);if(!c||typeof CV2_ON!=='function'||!CV2_ON())return h;
+  const t=document.createElement('template');t.innerHTML=h;const R=t.content,tabs=R.querySelector('.tabs.cv2-sub')||R.querySelector('.tabs.cv2-main');
+  if(tabs&&!(UI.tab==='assign'&&CV2.pane))tabs.insertAdjacentHTML('afterend',sesStrip(c));
+  if(UI.tab==='roster')sesRosterCol(R,c);
+  if(UI.tab==='assign'&&CV2.pane)sesAsgPane(R,c);
+  return t.innerHTML}}
+function sesRosterCol(R,c){const tb=R.querySelector('table.roster');if(!tb)return;const rev=aliasRev();const th=tb.querySelector('thead th');if(th)th.insertAdjacentHTML('afterend','<th scope="col">Joined</th>');
+  tb.querySelectorAll('tbody tr').forEach(tr=>{const sel=tr.querySelector('[data-email]'),em=sel&&sel.dataset.email,r=em&&repFor(em,rev),td=tr.querySelector('td');if(td)td.insertAdjacentHTML('afterend',r?'<td><span class="jpill on">✓ Joined</span></td>':'<td><span class="jpill">Not yet</span></td>')})}
+/* ---- Start Class screen ---- */
+function sesLink(c){try{const code=dsCode(c),url=appUrlOf();return url?url.replace(/#.*$/,'')+'#j='+code:''}catch(e){return''}}
+function sesQR(text){try{const q=qrcode(0,'L');q.addData(text);q.make();const n=q.getModuleCount();let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x+4} ${y+4}h1v1h-1z`;
+  return`<svg class="scs-qr" viewBox="0 0 ${n+8} ${n+8}" role="img" aria-label="QR code for the class link" shape-rendering="crispEdges"><rect width="${n+8}" height="${n+8}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`}catch(e){return''}}
+function sesShowHost(){const u=appUrlOf();try{const x=new URL(u);return(x.host+x.pathname).replace(/\/(index\.html)?$/,'')}catch(e){return u}}
+function sesScreen(){const c=cls();if(!c)return;let el=document.getElementById('scs');if(!el){document.body.insertAdjacentHTML('beforeend','<div id="scs" class="scs" role="dialog" aria-modal="true" aria-labelledby="scs-h"></div>');el=document.getElementById('scs')}
+  const k=sesCounts(c),a=sesCurAsg(c),fin=a?k.rows.filter(x=>sesAsg(a,c,x.r).st==='done').length:0,link=sesLink(c);
+  el.innerHTML=`<div class="scs-in"><header class="scs-top"><div><p class="scs-k">SkillWorks</p><h1 id="scs-h">${mpEsc(c.name)}</h1></div><button class="btn ghost" data-act="ses-close">Close</button></header>
+   <div class="scs-main"><ol class="scs-steps"><li><span>1</span><div>Go to <b class="scs-url">${mpEsc(sesShowHost())}</b></div></li><li><span>2</span><div>Select <b>Sign in with Google</b> and use your school account</div></li><li><span>3</span><div>Select <b>Find My Class</b>${a?`, then start <b>${mpEsc(a.title)}</b>`:''}</div></li></ol>
+    ${link?`<figure class="scs-fig">${sesQR(link)}<figcaption>Or scan to join</figcaption></figure>`:''}</div>
+   <div class="scs-nums" aria-live="polite"><p><b>${k.joined}<small>/${k.n}</small></b><span>joined</span></p><p><b>${k.on}</b><span>working now</span></p>${a?`<p><b>${fin}</b><span>finished ${mpEsc(a.title)}</span></p>`:''}</div>
+   ${k.out.length?`<div class="scs-names"><button class="linkbtn" data-act="ses-names" aria-expanded="${SES.names}">${SES.names?'Hide':'Show'} who hasn’t joined (${k.out.length})</button>${SES.names?`<p>${k.out.map(s=>mpEsc(s.name)).join(' · ')}</p>`:''}</div>`:''}
+   <p class="scs-upd small">Updates every 20 seconds.</p></div>`;
+  if(!SES.timer){SES.timer=setInterval(()=>{if(!document.getElementById('scs')){clearInterval(SES.timer);SES.timer=0;return}try{if(typeof dsSync==='function'&&dsReady())dsSync(false)}catch(e){}setTimeout(()=>{if(document.getElementById('scs'))sesScreen()},4000)},20000)}
+  const b=el.querySelector('[data-act="ses-close"]');if(b&&!el.contains(document.activeElement))try{b.focus({preventScroll:true})}catch(e){}}
+function sesClose(){const el=document.getElementById('scs');if(el)el.remove();clearInterval(SES.timer);SES.timer=0;SES.names=false;const b=document.querySelector('[data-act="ses-start"]');if(b)try{b.focus({preventScroll:true})}catch(e){}}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('scs')){e.preventDefault();sesClose()}});
+/* ---- Session Summary ---- */
+const sesDay=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function sesSumData(c,day){const a0=new Date(day+'T00:00:00').getTime(),a1=a0+864e5,asgs=(c.assignments||[]).filter(a=>a.ty!=='w'&&(a.created||0)<a1&&(!a.st||dt(a.st).getTime()<a1));
+  const rows=sesRows(c).sort((x,y)=>x.s.name.localeCompare(y.s.name)).map(({s,r})=>{const act=!!(r&&(r.dy||[]).includes(day));
+    const les=r?Object.entries(r.p||{}).filter(([id,v])=>REG[id]&&Number(v&&v[3])>=a0&&Number(v[3])<a1).map(([id,v])=>`${REG[id].label||REG[id].code}: ${v[0]}`):[];
+    const away=r?(r.lv||[]).filter(x=>x[5]==='l'&&x[0]>=a0&&x[0]<a1).length:0;
+    return{name:s.name,joined:!!r,act,asg:asgs.map(a=>sesAsg(a,c,r).lab),les,away}});
+  return{asgs,rows}}
+function sesSum(){const c=cls();if(!c)return;const day=SES.date||sesDay(new Date()),{asgs,rows}=sesSumData(c,day);
+  const j=rows.filter(r=>r.joined).length,act=rows.filter(r=>r.act).length;
+  openDialog(`<div id="sesbox"><h2>Session Summary: ${mpEsc(c.name)}</h2><p class="act ses-bar"><label class="fld">Day<input type="date" id="ses-d" value="${day}"></label><button class="btn small" data-act="ses-copy">Copy Table</button><button class="btn small ghost" data-act="ses-print">Print</button></p>
+   <p><b>${j} of ${rows.length}</b> joined the class. <b>${act}</b> practiced on ${mpEsc(new Date(day+'T12:00:00').toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'}))}.${asgs.map(a=>{const d=rows.filter((r,i)=>/^(\d+\/\d+|Done)/.test(r.asg[asgs.indexOf(a)])).length;return` <b>${d}</b> finished ${mpEsc(a.title)}.`}).join('')}</p>
+   <div class="hwrap"><table class="sestbl"><thead><tr><th scope="col">Student</th><th scope="col">Joined</th><th scope="col">Practiced that day</th>${asgs.map(a=>`<th scope="col">${mpEsc(a.title)}</th>`).join('')}<th scope="col">Lessons practiced (score)</th><th scope="col">Left the page</th></tr></thead>
+   <tbody>${rows.map(r=>`<tr class="${r.joined?'':'nj'}"><td>${mpEsc(r.name)}</td><td>${r.joined?'Yes':'No'}</td><td>${r.act?'Yes':'No'}</td>${r.asg.map(x=>`<td>${mpEsc(x)}</td>`).join('')}<td>${mpEsc(r.les.join(', ')||'—')}</td><td>${r.away||'—'}</td></tr>`).join('')}</tbody></table></div>
+   <p class="small muted">“Left the page” counts times a student switched away during questions, including to a calculator in another tab.</p></div>`,true);
+  SES.data={c,day,asgs,rows}}
+function sesTSV(){const x=SES.data;if(!x)return'';const head=['Student','Joined','Practiced that day',...x.asgs.map(a=>a.title),'Lessons practiced (score)','Left the page'];
+  return[head,...x.rows.map(r=>[r.name,r.joined?'Yes':'No',r.act?'Yes':'No',...r.asg,r.les.join(', '),String(r.away||0)])].map(l=>l.map(v=>String(v).replace(/[\t\n]/g,' ')).join('\t')).join('\n')}
+document.addEventListener('change',e=>{if(e.target.id==='ses-d'){SES.date=e.target.value;sesSum()}});
+/* ---- Copy an assignment ---- */
+const SESCP={a:null};
+function sesCopyFill(){const a=SESCP.a;SESCP.a=null;if(!a)return;const c=cls();if(!c)return;const set=(id,v)=>{const el=document.getElementById(id);if(!el||v===undefined||v===null||v==='')return;if(el.type==='checkbox')el.checked=!!Number(v)||v===true;else el.value=String(v);el.dispatchEvent(new Event('change',{bubbles:true}))};
+  const r=document.querySelector(`input[name="as-ty"][value="${a.ty||''}"]`);if(r){r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}))}
+  set('as-t',a.title);const ti=document.getElementById('as-t');if(ti){ti.dataset.edited='1';try{ti.focus();ti.select()}catch(e){}}
+  set('as-g',a.g);set('as-n',a.n);set('as-qc',a.qc);set('as-mn',a.mn);set('as-fb',a.fb);set('as-x',a.x);set('as-e',a.e);const ms=document.getElementById('as-ms');if(ms&&a.ms!==undefined){ms.checked=!!a.ms;ms.dispatchEvent(new Event('change',{bubbles:true}))}
+  /* the same lessons when they're still in this class's course; otherwise this week's whole set */
+  const course=viewCourse(c),want=new Set((a.s||[]).map(x=>skId(a.course||course.id,x))),boxes=[...document.querySelectorAll('.lessons:not(.astype):not(.assignto) input[type=checkbox][data-t]')];
+  const hit=boxes.filter(b=>want.has(skId(course.id,mxCode(b.value,course.id)))||want.has(b.value));boxes.forEach(b=>b.checked=false);(hit.length?hit:boxes).forEach(b=>b.checked=true);
+  const note=document.getElementById('as-w');const p=document.querySelector('.cv2-asg h3, .cv2-asg h2');
+  const msg=document.createElement('p');msg.className='flash sescp';msg.setAttribute('role','status');msg.textContent=hit.length?`Copied from “${a.title}”. Check the title and dates, then select Create Assignment.`:`Copied the settings from “${a.title}”. Its lessons aren’t in this class’s current lessons, so all of them are selected. Check them, the title, and dates.`;
+  const form=document.getElementById('as-t');const pan=form&&form.closest('.panel');if(pan)pan.insertAdjacentElement('afterbegin',msg)}
+function sesAsgPane(R,c){const card=R.querySelector('section.asgp');if(!card)return;const del=card.querySelector('[data-act="as-del"]'),id=del&&del.dataset.id,a=(c.assignments||[]).find(x=>x.id===id);if(!a)return;
+  if(del)del.insertAdjacentHTML('beforebegin',`<button class="btn small ghost" data-act="ses-copy-asg" data-id="${mpEsc(a.id)}">Copy to a New Assignment</button>`);
+  /* question sets only count their own questions: show practice on those lessons done outside it */
+  if(sesA2(a)){const ids=asgIdsD(a,viewCourse(c)),rev=aliasRev(),out=[];
+    for(const s of c.students){if(a.to&&a.to.length&&!a.to.includes(s.email))continue;const r=repFor(s.email,rev);if(!r||(r.ap||[]).some(y=>y[0]===a.id))continue;
+      const hits=ids.filter(id=>{const v=(r.p||{})[id];return v&&Number(v[3])>=(a.created||0)&&Number(v[1])>0}).map(id=>{const v=r.p[id];return`${REG[id]?REG[id].label||REG[id].code:id}: score ${v[0]}, ${v[1]} question${v[1]===1?'':'s'}`});
+      if(hits.length)out.push(`<li><b>${mpEsc(s.name)}</b> ${mpEsc(hits.join('; '))}</li>`)}
+    if(out.length)card.insertAdjacentHTML('beforeend',`<div class="panel sesout"><h3>Practiced These Lessons Outside the Assignment</h3><p class="small muted">These students haven’t opened this ${a.ty==='q'?'question set':'assignment'}, but practiced its lessons on their own since you assigned it. That practice doesn’t count here.</p><ul>${out.join('')}</ul></div>`)}}
+/* ---- assignment type guidance on New Assignment ---- */
+document.addEventListener('change',e=>{if(e.target.name!=='as-ty')return;const fs=e.target.closest('fieldset');if(!fs)return;let n=document.getElementById('ses-tyhint');
+  if(!n){fs.insertAdjacentHTML('afterend','<p class="small ses-tyhint" id="ses-tyhint" hidden></p>');n=document.getElementById('ses-tyhint')}
+  const v=e.target.value;n.hidden=!['q','n','m'].includes(v);n.textContent='Only work inside this assignment counts. If students may practice these lessons on their own, choose Practice to a goal so that practice counts too.'});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^="ses-"]');if(!b)return;const k=b.dataset.act;
+  if(k==='ses-start'){e.preventDefault();sesScreen();if(typeof dsSync==='function'&&dsReady())try{dsSync(false)}catch(x){}}
+  else if(k==='ses-close')sesClose();
+  else if(k==='ses-names'){SES.names=!SES.names;sesScreen()}
+  else if(k==='ses-sum')sesSum();
+  else if(k==='ses-copy'){const t=sesTSV();try{await navigator.clipboard.writeText(t);b.textContent='Copied ✓'}catch(x){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');b.textContent='Copied ✓'}catch(y){b.textContent='Copy didn’t work'}ta.remove()}setTimeout(()=>{if(b.isConnected)b.textContent='Copy Table'},2500)}
+  else if(k==='ses-print'){document.body.classList.add('ses-printing');setTimeout(()=>{try{window.print()}finally{setTimeout(()=>document.body.classList.remove('ses-printing'),500)}},50)}
+  else if(k==='ses-copy-asg'){const c=cls(),a=c&&(c.assignments||[]).find(x=>x.id===b.dataset.id);if(!a)return;SESCP.a=JSON.parse(JSON.stringify(a));CV2.pane='new';CV2.n0=(c.assignments||[]).length;render();setTimeout(sesCopyFill,0);const m=document.querySelector('.cv2-main');if(m)m.scrollIntoView({block:'start'})}});
 /* ---------- admins (beta server): load test ----------
    Simulates a class period: each simulated student saves a student-sized record every so many seconds, at random
    offsets, through the real server (to its own "Load Test" tab, never the real data). Reports how long saves took

@@ -1889,12 +1889,91 @@ fieldset [hidden],fieldset[hidden],.assignto .tolist[hidden]{display:none!import
 @media (prefers-reduced-motion:reduce){.fc-spin{animation:none;border-top-color:var(--line)}}
 @media (max-width:600px){.fc .btn.fc-go{width:100%}}
 
+/* Dec 17: students, Next up card, lesson-to-assignment note, Turned in, built-in calculator */
+.nextup{padding-block:16px 0}
+.nu-card{display:flex;align-items:center;justify-content:space-between;gap:16px 24px;flex-wrap:wrap;padding:16px 20px;border:2px solid var(--blue);border-radius:var(--r-lg,16px);background:var(--card);box-shadow:0 2px 0 var(--blue-tint)}
+.nu-card.nu-done{border-color:var(--ok);box-shadow:none}
+.nu-txt{min-width:0;flex:1 1 320px}
+.nu-k{margin:0;font-weight:800;font-size:.875rem;color:var(--blue)}
+.nu-done .nu-k{color:var(--ok)}
+.nu-more{font-weight:600;color:var(--ink2);margin-left:6px}
+.nextup h2{margin:2px 0 2px;font-size:clamp(1.375rem,2.4vw,1.75rem);line-height:1.15;color:var(--ink)}
+.nu-sub{margin:0;color:var(--ink2)}
+.nu-sub.lt{color:var(--bad);font-weight:600}
+.btn.nu-go{min-height:52px;font-size:1.125rem;padding:0 28px}
+.nu-ck{color:var(--ok);font-weight:900}
+.nu-tin{margin:0 0 10px;padding:10px 14px;border-radius:var(--r-md,10px);background:var(--ok-bg);color:var(--ink);font-size:1rem}
+.nu-tin .nu-ck{margin-right:8px}
+.sfnudge{border-color:var(--blue)}
+.tin{display:flex;align-items:center;gap:14px 18px;flex-wrap:wrap;margin:0 0 16px;padding:16px 20px;border:2px solid var(--ok);border-radius:var(--r-lg,16px);background:var(--ok-bg)}
+.tin>div{flex:1 1 240px;min-width:0}
+.tin p{margin:0}
+.tin-h{font-size:1.5rem;font-weight:800;color:var(--ink)}
+.tin-ck{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--ok);color:#fff;font-size:1.6rem;font-weight:900}
+@media (max-width:600px){.btn.nu-go{width:100%}}
+.sccalc{padding:12px;display:flex;flex-direction:column;gap:8px}
+.scnote{margin:0;font-size:.8125rem;color:var(--ink2)}
+.scin{width:100%;box-sizing:border-box;font:inherit;font-size:1.25rem;padding:10px 12px;border:1.5px solid var(--field-line);border-radius:var(--r-sm,8px);background:var(--card);color:var(--ink)}
+.scout{margin:0;min-height:1.6em;font-size:1.375rem;font-weight:800;text-align:right;color:var(--ink)}
+.scout.scerr{font-size:1rem;color:var(--bad)}
+.sckeys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.scfn{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.sck{min-height:40px;border:1.5px solid var(--line);border-radius:var(--r-sm,8px);background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.sck:hover{border-color:var(--blue)}
+.sck:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.sck.sceq{background:var(--blue);border-color:var(--blue);color:#fff}
+.sck.scf{font-size:.8125rem;min-height:34px}
+.schist{margin:0;padding-left:18px;font-size:.875rem;color:var(--ink2);max-height:96px;overflow:auto}
+.scdes{margin:0;font-size:.875rem;display:flex;flex-wrap:wrap;gap:4px 14px}
+
+/* Dec 17: teachers, join status, Start Class screen, Session Summary, copy assignment */
+.jstrip{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:12px 0 4px;padding:10px 14px;border:1.5px solid var(--line);border-radius:var(--r-md,10px);background:var(--card)}
+.js-n{margin:0;font-size:1rem}
+.js-ok{color:var(--ok);font-weight:900}
+.js-out{flex:1 1 260px;min-width:0}
+.js-out summary{cursor:pointer;font-weight:700;color:var(--blue)}
+.js-out p{margin:6px 0 0}
+.js-acts{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+.jpill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.8125rem;font-weight:700;background:var(--note-bg);color:var(--note-ink);border:1px solid var(--note-line);white-space:nowrap}
+.jpill.on{background:var(--ok-bg);color:var(--ink);border-color:var(--ok)}
+.scs{position:fixed;inset:0;z-index:1000;overflow:auto;background:var(--card);color:var(--ink)}
+.scs-in{max-width:1240px;margin:0 auto;padding:max(24px,env(safe-area-inset-top,0px)) max(5vw,24px) 32px;min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:clamp(16px,3vh,32px)}
+.scs-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.scs-k{margin:0;font-weight:800;color:var(--blue);font-size:1.125rem}
+.scs h1{margin:0;font-size:clamp(2.25rem,5vw,4rem);line-height:1.02;letter-spacing:-.02em}
+.scs-main{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(20px,4vw,56px);align-items:center}
+.scs-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:clamp(14px,2.4vh,26px);font-size:clamp(1.375rem,2.6vw,2.25rem);line-height:1.2}
+.scs-steps li{display:flex;gap:18px;align-items:flex-start}
+.scs-steps li>span{flex:none;display:grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;font-size:.85em}
+.scs-url{color:var(--blue);word-break:break-all}
+.scs-fig{margin:0;text-align:center}
+.scs-qr{width:clamp(180px,24vw,300px);height:auto;display:block;border:8px solid #fff;border-radius:12px;box-shadow:0 0 0 1.5px var(--line)}
+.scs-fig figcaption{margin-top:8px;font-weight:700;color:var(--ink2)}
+.scs-nums{display:flex;flex-wrap:wrap;gap:12px clamp(24px,5vw,72px);border-top:2px solid var(--line);padding-top:clamp(12px,2vh,24px)}
+.scs-nums p{margin:0;display:flex;flex-direction:column}
+.scs-nums b{font-size:clamp(2.5rem,6vw,4.5rem);line-height:1;font-weight:800;color:var(--ink)}
+.scs-nums b small{font-size:.45em;color:var(--ink2);font-weight:700}
+.scs-nums span{font-size:1.125rem;color:var(--ink2);font-weight:600}
+.scs-names p{margin:6px 0 0;font-size:1.125rem}
+.scs-upd{margin:auto 0 0;color:var(--ink2)}
+@media (max-width:760px){.scs-main{grid-template-columns:1fr}.scs-fig{justify-self:start}}
+.ses-bar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px}
+.ses-bar .fld{margin:0}
+.sestbl{border-collapse:collapse;width:100%;font-size:.875rem}
+.sestbl th,.sestbl td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.sestbl thead th{background:var(--blue-tint);font-weight:700}
+.sestbl tr.nj td{color:var(--ink2)}
+.sesout ul{margin:6px 0 0;padding-left:20px}
+.ses-tyhint{margin:6px 0 0;padding:8px 12px;border-radius:var(--r-sm,8px);background:var(--note-bg);color:var(--note-ink);border:1px solid var(--note-line)}
+.sescp{margin:0 0 12px}
+@media print{body.ses-printing>*:not(dialog){display:none!important}body.ses-printing dialog{position:static;display:block;border:0;box-shadow:none;max-width:none;width:100%;margin:0;padding:0}body.ses-printing dialog .ses-bar,body.ses-printing dialog .x,body.ses-printing dialog [data-act="close"]{display:none!important}body.ses-printing .hwrap{overflow:visible}}
+
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>(function(){var P="swb:",I="beta-",S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;if(P){S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)}}try{if(I){var o=indexedDB.open;indexedDB.open=function(n,v){return o.call(indexedDB,I+n,v)}}}catch(e){}})();</script>
-<script>window.SW_SITE={"dash": "dashboard.html", "app": "./", "google": {"clientId": "905436248578-cnjlntkdh9gdsd53kib5sq7q6gn5rhqs.apps.googleusercontent.com", "hd": ""}, "studentDomains": ["students.nccvt.k12.de.us"], "staffDomains": ["nccvt.k12.de.us"], "admins": ["nick.grajewski@nccvt.k12.de.us", "skillworks@nccvotech.com", "david.king@nccvt.k12.de.us"], "gas": "https://script.google.com/macros/s/AKfycbzH7qUezQK_IuNNe6sKHDCtR62XeCR4DFDEyEgXxIH_ZU6Mde4juGLifK9zpcDlsaOaCg/exec", "staffEmails": ["skillworks@nccvotech.com"], "store": "swb:", "idb": "beta-", "drive": {"key": "swb", "name": "Beta - "}, "work": true, "asg2": true, "cv2": true, "guard": true, "build": "1797464817"};</script>
+<script>window.SW_SITE={"dash": "dashboard.html", "app": "./", "google": {"clientId": "905436248578-cnjlntkdh9gdsd53kib5sq7q6gn5rhqs.apps.googleusercontent.com", "hd": ""}, "studentDomains": ["students.nccvt.k12.de.us"], "staffDomains": ["nccvt.k12.de.us"], "admins": ["nick.grajewski@nccvt.k12.de.us", "skillworks@nccvotech.com", "david.king@nccvt.k12.de.us"], "gas": "https://script.google.com/macros/s/AKfycbzH7qUezQK_IuNNe6sKHDCtR62XeCR4DFDEyEgXxIH_ZU6Mde4juGLifK9zpcDlsaOaCg/exec", "staffEmails": ["skillworks@nccvotech.com"], "store": "swb:", "idb": "beta-", "drive": {"key": "swb", "name": "Beta - "}, "work": true, "asg2": true, "cv2": true, "guard": true, "build": "1797527826"};</script>
 <script>
 const SEAL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAMAAABlApw1AAABRGlDQ1BJQ0MgUHJvZmlsZQAAeJxjYGAyYYCC3LySoiB3J4WIyCgF9nsMbAwsDIIM2gwWicnFBQyYgBHB/HYNwrusi0UdIcCVklqczMDA8IeBgaEyKbughIGBsYKBgUGkvATM7gGxkwuKQOwFDAwMokURkVEMDIw7QOLpEPYZEDsJwn4AYheFBDkzMDB+YWBgcEhHYichsaH2goB8Mcjjnq7OZoaWZma6RrqGCkk5icnZCsXJiTmpKWT4igAAhTGExSzGwMBszMDAtAQhhgjPktSKEhDLpSi/ICm/QkfBMy9ZD0V//iIGBouvDAzMExBiSTMZGLa3MjBI3EKIqSxgYOBvYWDYdj65tKgM6gwpBgaGo4xnmJNYJ3Nkc38TcBANlDZR/Kg5wUjCepIba2BZ7NvsgirWzk2zatZk7q+7fPCl+f//AIFJXKl5l3kRAAAAkFBMVEUAAAAAV6m4nS8AVaW0ni63nC8AVKQAVKS3nTDGqTUAAP8BfX76+fT+/gCqqVR+fga5fDkAJX4APrvKslbf06T/fwC4ytgAe/jKoTH4qlNld2r/AAAA//+9pUL//3//f3/UwndhnGH9/fVekceqVVXApDKVuODz8K76+vcA/wDAozIAY8FeaKB/Hx8AP5c/fz8CIDJjAAAAMHRSTlMA9fIWHFteoZ39AQL+AQMCBAME/f4C/gILBAUBAfwCAv0EC/0Dnv0QrwFK/wUD/wRJisEUAAAmYklEQVR42s09B3vjNrIQARYDZpUZNa+93uRySe7ee///372pAChRWrfdhN+uiyyRM5heMDDmk65+cC390DlXlk1T4HVHF/3YNGXpXEdvad3Qm3/S1XYDfd+7siGwGeL8KvT1pnR7evPQtf8M6PuBlpVgRxBppd3l+xxRRt9Db+j+fkK0h1mAZ7j2h+994rAXLBiJ+fB30oFYmqAvCuWMbLnxapD3SyJKm/+5BCQEh879XYsfoReOUDFoluIrv7AgJ+bKP/o3kKFFsXUEgqgWEWGFlBY9XaXiRQIgWHRyAxTpn4tCf8AVzNc+iYG7wRGO6MMCIIqL6IB3Ofw8ge47WXyBXoBPsL8Mzh2P/dwH+CX0fd92x+PLMOu66/v38nEhQ9f/NOZB8JuSwVlIQX98OSZm8MZam3/2eDwKwy2Fp2wYhZ/BSMg8zd1dI4ufgdEfGXYE29iqBtCrzWZTmxFeqarKyx1O8zAk7ok34nsefjD4wjz81KHEpxL0z8fjI70BIDX1pjJ2w1829J1+AoRsXVnjk/ljOjArOaFC90NdBtOXCn5kXdOxU2AtQFcDoDWsOiEABKiRBJZIwRSxZmT2sqY76m2YhIhC2Zsf52LA2uDTEvj43JcjsjkCbxE6ALgCMD0hAL8YxGbCnxABfCFe8Puxg3ueVALgrnjTH0WE9omXCMif2Ojwgn/a0YLrom8IE1x5JgfATLxECCA5cP09/qEywfTOJ/ahFYIfntoftfzNAGI2CBu13YnF04RHhpdYZ1MxKQgB+LsN8Gpdbyzz1YR3C0QTeCkgHUJEYdZF+mwinDq6s4PVl0Uycz/iQm5I0RCsCDj+XtfEPrVyzAR/qaNkj8Q9lsQD5RtR6J3JyEv3706fCf9MYNPC6Ap1I4FWi6IR4CtDCAnw8OKOwAXoa3mTCfK52uDbSdDhRTKOJGDAPSU9Yv48+Acz0PLv6Tsoir5FwUXmqIljNgFXFGHxjFGNgDFWIOMTyYIg4MlUwFt2KjPwqg/BRuI6IgI89PPgxxv28l1U9VjRAirrCCnwl1q+b6wgQayjWknMGUINKzBthJVQMkB/Mn1b09OCDZ+l/Ms7YB9HdwXSDgG0jqwcLzIAIktJQNfyHf8HQYKosiGVikz1SPaBGIi1lwHLHeyLkTVyzLKfYRJ6YkmlKwhXj9wTmPUt8j0CYpWHKl5tEohIgToiUIVJjAC+Z/JKQC/3gSCDl2mPjyOZ/rD2BLYH9ulEsjpc/prUZU0aHXW9ZYgqw1CSireMBMKOL6N55qUWZwnfE82dp18t3NE7I6AjJiAI3SewP7IPouHYW6w28lhgIFaNHlw3fCGw6UVTXE/4utCJ31+TawdAklayaum8qVir8i2tPaIkMBt9WBAE/k4WZRALitrGkr4nkxsllv4DpAh4UG8OvoIR29X0drjGUanFmNmd0hEJhcR8iVz7UQzgHnd3fCOAfwZ+HJmfa2MvLID+BzXkq8o+ciRgxfvEyKCq5aM24roh7jNVpCkqZ3M8KOHl+R+Df6/rwT4MKxuSWlwykl6j/5E37BjvEDz5bCFGOAieFTdbPlFbNt+VEItcpIHY6IMYOAWc2V9AMhVrHhZDEeNagPcSf9kpAK4EvL7kp0mjs504QirnakPYEWEXCWQXlccBMSjfh0EOP/wWAWGQYbFY81mbwha4HgMy9aOV96KjQwTx7FN4MN6A2q5CYcY1rxPYzEVMidG/9PD8ZuiVmd4jvyRBoMyQ/X1khJ3dsRInANROoWfMKARcYnpzSH8hIRgTLxFOat9qsX9Gv1jCe6AVbBGDd0jywNzH8A8tus0Il0Qi9CRduYpCdy/COppKPH0rFhj+LsqLXVGzm+wuwL9ArDNFCbbKRRQhKQ+0Aslb7Rd/yjVEv9FHT9iIe0kKXPQ8+pf4UG8yqCejrIGMVCc+CywHEkGTMohqiLxZS7Jc+3GBQfc2/4H1j8DvCQG8sUjyiL/6wGoeGTwwCkCARxXIEBGwRn9E2acYyAqPJXdow2StF8kAxkB00Ru8ivaZ+A7lF+EPlCfZqDOfNLdBSHwg56Am32K3AvXGZ8SAd1QM3Y6ZCQSljgwkvLkRFwQdC8WgcM/tGwSAIVf4AypDfO5ovWLAMIrgjqr/gk8ITEkGcgqo2yqBgXh29VIKiJWMZQyaAU1R83oxwA/l8Ftc7IlXB5zJXZCY0PoRxNGT4EZ5zqBOWkhftdGCk5CAYwiCA04puHE2MlAt9r0KKHSEQQTplbk3/Qh+3dGaiguGj7WybpYMM/2gkSUiyFDXnplN7UCQ0NGPGQKelU3yr8Uesi6lJABwmgKCy3l4XfzriO3wYxBQhCRSIrOWRMEzHqhBw5QoMC0SogE0iOYb2TpkLDSq4IAGnqxNoWiCn8ROWIHEcn5NAIbvbFvEom1pDSXBJndEQzMSPEFdF6ucb8V/EHXlYkaGdKwNKaFSsWpGmEMg88HYsKRpsLfBsBtCwgaVEEL0ihCNBXgvagifOKkvv5DFXHRR5zOK7DYEH1NJcPXmeWGADfkRIfJd1M6q66x6ufAV79S3CE33OkHuMo4bYPlruAc58+mupGxMslmcfyZ29sulKLcP9/f3X8+kz7PDsRBnkaed+OQR/ima1eZPBuo79qxHQnUq88w9gZa6YlkWWRSnIREEUfILV+fJlA/3v/z66+/3D2ePtRNqgikhAOrMP45gGBOJK6FsXAtY1rYDQvT9d0wwsNsJBICJNdo6ppX5cRgPA2HgkSGaWl6oEJay9G3Y3v+62fzvZnP/MPhLDRg/Po2RcEHivTP4vQgywdV/j4GAdQ4oxjNa1cqmxLjkSwxJKt1W1lBfWBqTU3n/+2bzK+Dw632zRnnGgBQ0pQG8F4teSTJbXS9QX0dSQgOB132HgUSMDxJ8VcyM6qSQ/UGHsya2yTjq8rpH2O9/ARJse7OiPh5ZcKI6YkeFs/AZ/BO+64hiAFx9m4lIX7VGGMhK9gqD8TpY9R2SWfWjSuVlJhbcwS0g8DsIMSDwtVxRH1ADRNn3KSlGEY/CP8UqAhr9wMxBTNTd8qEbtBjoOJFEyp2J0pQ0AJh9krQRtfv4yOZ76OeztUARuKcv2/WnDu2xM+20VEeWAx3LkjGZSVIBh5Z0aXPDs37uAPTEZ5jvsBEDtGAVegY2cy1FXh2UarRg3Pb9PPddD8vwcM/v+/2+4KzzAvgeP9G4nkPUTYp3xBmh0CGuloVkC60+3Ld7viXBM70tqGWyEqaSNCy1h5gzDN6wn8btXfeU7gYJwgL5H+Hfroa1WM7HoLuLQHqOmamegBSAGLSShEWNISbK5nU5btt9wRLs2t/GqCFZTnlNJrJCwdd5GE/gU0tQSU0ecmGPxBeQgF/Akj1A4n+h/kDOSteU1JSAIVcl3pE4iNZQnCHLX0mUcByQuWdTFPu2vS7BpEc511ezliM1NFY1BAO4PrA0eYALiDdU83bSlyJdKnfF9qGA/3DdAwvhUrf9LNgNs0OEHdYKGyTqSHY8+oGBrWLFANScQzC35bhvlcXcU2uzOi9/q0eyvclticoTEEeatghLQqBAEfgCGNzj9cDp2iUDSYUbSmMn0p9BmB+qHWRrsqeLE0xmlr60/ToBeuEwzpxw6QsVUE2pjlHMTBh9dDgBcAAFl7KBPo7YM+RQAgBu/IoXkkC6VqR7qGnoqXsDPNQT76t6pljC6vLLN1QhYgzWScAEmFEM2PvN8QcqUhLWJtdHY0sztyiJAL5rcVGBTdp5jyL8leF+IAS20BGVX03BDTlY32O33STvzsa4QaEQIfG8+qskiAQgLUu160wEyNHMHpCZ3hNCgDgAM0jIhNk0XnomAUjBAxZHsh4iwEBoQTz0bKRwlrRD8nWtgmKn5/YaCXoiDsACf/FctjaaPqC8h5XC1sKBZ9KBODbM1Q33/KAmY+ZHBLb3KMhFUZQLRQq/Cj8V4D2arOQpC2RHxUYiILaXSoIzp25QFQQEGNmFqBRzLcItSLxwoLBfhdaUQTw5Zh2Gm5noK4gx/v3k5nnuBlS9yH8Oxd2daDnVJxL1jI6dZFBZiCvg4y6RYOGbYAISXwcJmBH9qs55T0COQmbskngl9YWm5q0ecjkFqc+vEYF75CGHKPQn056ckq3HTwow5IvWqCTsqEtU5VxEcoz+Pkr+wrSj/yA24EAln5gcSflZrzZ+Cn6Be4nlIJBLqrdTIAwc9IDrf08tf9skxg6dDo7M96x1AQ+waAJMdNPFibMqhyldBrgzCZbuYQ/mrTVtUZz6oPW7iAKoz0cojJKqG5cdWGoGsImLA+6ZGlmQAKz+GyUBmoI9oEBEwGokdwECEmYPd/hNszA7VKice9S4npW6lHBAERWgrIuFaUc3tAT2RLQmTT1TKZuMMOWoKCuSEg56/QkWGKnptCXBsRWO2j/9QmUGQoGqp6BDG6QbtS9k7XJBuR4zgjV5MZx2pITRxLCquoypLOQp+nL0VDzH/rBJUIBVGYWTRhP8RRap2Qsv9QQgWWG1v03UqMhD2C/nmAgzd7wC3ZAgZVIqPqZojJZxuXowkpHG5yC3oMweliLMcUxUvxUlwsEbrMeQ5wsv05CltKT3wNfqBiXzazISALfMhvgIMDgZ7ecAI5oczCxVALGfZ37mZ1dUsCJ5NcRIbS7CTJXfrJS8NlrIRqcnZWz9GgKDyK5jy0QinBygnATz0CsR8OmtIQtwAipGFppyBNipJJ24Q0cM2emky53EGOSwGFCEgY4eExFSEd3UlWrkzYoNjgjsWxRgZm/qii6UAIRRZtWcSBy+8xQX8CRytAw3yNvVpUNFaoUSR+L1oYjWuD9HyVKpRZx+ygdmSf/LUizr/xIlUjjoqxKA3beIEZoCbo5lNmojCycE1NzU05gyF5UkLEmOjyzGTaGCE5kKX9DErDfSkWKDMTdkYMB40pEvWsZIJidAhhKKMbsPe8cY9FERgI02SQpq1CJ+2Ttrk1EdlguOHNQRFWYrCMtnRrTeNkpWtawyUjCjgQwC9teSYWIIkLl24s/tkVokyjMhUJZP57lHzN/FMpQRnt5kPNQpD7UZB0V3B7GoktHyF03E2orjZJcAAraXWPhBCNA6dHz6fXztC/HQX4wFEo22QJD4LHwzq75E4GKzQF9Tmq2yL4mH2hjLs4M3enbf6phM4fISFyLsZe4HQSHPmAmyx4juSyRAp1oykcBl2yPQiSAByuQhz2GTOU5CTSBUo4RxKbof2IqxbZZqXZWK/iOrUgj4zhUQReZoeHEle3Ikhnyxo2rvElnuynZ46mMrftmw4irdRdqxjqVATkCSZZXeZuYhF71AgJ2I4pj/2JITE1VZAfLCBLRsVDG9IKWTk1msdZeiPaHLFp75TEZPeo1JceHnl/FJXgoMVAvNJQEQILWDcHNFKfkWljoyoh9H/tVmPYOLuSwJSuB7r/qMRfjLImY6KAkIr15Dub0RVmrKs9zpeJbr4s7sOilz4SHqlE1K9BT5z4sbPnmbl7/OJICpT1k5Jh+GrJEA7ZwH3OJVFws3uKM1ICrsFxgsEbAZ8LX0MSSucSzNHEt61MDM95LeW1j280ReaQh+kmUAAPXZGgEyEnw9c4PbkgQZb9O3qyz0mLwjjU9UCPYF5qvbhEzQdixKaBtMZIzjDQq4hiFHb7KEsHDIOWWRNshIUOSlxh5jgYY2JSwrFwshNqk4VNViCUhzAuRtxk4vsaA6ciqLs2XXZABJ0HB0Qs4NwL8XEUYCHC6SHvSn7SKahXAO7zE7lOcFzbKOCm5DU98GUdn1lAJh9ZmMgjRA2EkbaUjzxGpuuDBj4Ldxi/Ns2DEo2We4IEBGAvjbPoFvWAWYnryJ9qIUGC2POJc1dT2y6pRlN1EjtRLBVeTKVbWy/VoBUlePSAC2lKVRV/lLLqkzK5hB/wjuhBo4w5kiYkNnmotSIDbf2ayTQWGfOLAceO0zmyAdSOxGW65gYJlgok6yy4J+WWJeEVHohz1iEBd5IZHwIMifKAm2yl7sVTuiAuYDztyJuHLikrJrj/oIG99faN2J+xdmzCSfKTYOUGPxWksC+9Elo0D5chbhnADdgVLQSxKQxmoF/o50WH/hD+WdCCQEIBMRuF0XpZgCA3Ur7JnB8ORJVZde3Nw6yod2pEPJk6NkRCTAKS9jFA2k1TH/JSQA/GZhf+QjIkGpgXKEX0t/PnBVMVW7gBitiu7A4lxKqs4m55t6mUYj3aHjRSADHhwRsFOP1IkV/pK6SvoeU9aY9mqw/ZRJ8EDsSp9BQWoxoqCPLzfy5Z0I8PN/FHSOEVsyAoYqPNEz9WMdUZRVD4/1mUWPeyJp61H5L9gK2vPvkg16wPw2KCEUgsNcUhkAk79QVXGcIkIe4nimY5glojBn7lAyxhZdUwZph2s8GjFfuPDiSGTWL0pAqsVvFkoI2LnBHefgSJNKaXlTdEEFmS+QtX2OmxYx77NnT6VXLbUtJC+tSyHKbHld9IKQ+EZv6Egw4+pTZryguh4p0Sq+z+aNhwur1OHCIge44l+c3J/Jj4NsIhcC/oKKH25XLWXDJWr5vj8xCVBIyAHR9HRJyckrnQjUjRPycinB5kR7ljHCd6PRqEHCZ+ypykrCCyeCahot3aHluK5nEZW9xLGOoRWBAgS+a5u7L/ye0mXVDjdAT8680olAWgg9ABVo9PCt9IyrHiVKIAKJhfB90l18XpRnWIH1cVGBFEbMEt5LV9eVLtuRHjGR0hl04Gy1mPYXF2nwvStFr8fYkcaGQIVDKi6IAPqgagaG3OuL3g8q47iBU67fkDN6ABE2Cs8NO2eq5b8Ukm9AO4HRpqy1Ziia4gtVDaRWQ7xFBeO1JpTwyJZYElNYLQDzzBwhcTFAv8hQWLQWLAPSfhWyPEHmmVFTIBo/rA+JI/2VVaSJKWhcW1BTIA9NIbFDSXTaFi6lxZp/FRiY7VdKv1abkFQl2Rhgdqo+IwId555TFTVtXDhLKEI8SAKEiydOJIkwE6B1HCrLDm1ADEsYTTIWW8KzBW8DF6LhIkGxVn3PvLDgpVrpBZx+gQDbMcsGQI1WyEoOZ2YYTBiqd1AeBafDZrgTAwZwzJEIxg3IR6UW9KgSyCQA5Qud2aU4xEChSwrEfqIxttRxagHXNDrUCwQyIdYsUGCTfG6HyQMiOwDzIp7mBBcKYxsTpVyKcY3q/RntDmGKPMvazOE0hFK1WQZ/ikTOnl6nsBgQuEsIZJYids1fKiFOaKEpKxopPTrWjw8aSJ4GIymXvUuLj6Qhcwy8Ru8cUJthYz2Qs7iwBFkzKsfF8cri+uYuQ+As+qcm3XqtrMe+JyxawRGtQ7vOBMi6qVyc60HQS3/GwCRAHuo7TEcM6I4iE7mzDo68jejcS1hHIGmg857tzVpXmaMeIa31Yj0bCxgtNM7GnoImOjmDi9lUx00I+F6yPxAWQwsKCNWZKcgoYF+DwEtmrUUIbtUFIKOJ7DKzN0NWeLvsJuAEqGZeMA/WZyTA/htw6guyBNCcUFw0pfmss5f3Xet1A4F6kdI1iYVWIhpeMHbkeFGbHHTXR0ZiPBjvru/o3cBD8546JshdarR5ZRnXR1/iqhAvWCiCjp2pIQsqrA+3ejVbYWttBlIiHYM9QkzkJPte6oCbEgUGtbhjC0BqtLncouEzBe7t8mojAilHR3tLeENAntyoq6t9lanI/EBcrbSZu7k9k3m1xCXXQAhfEh7RZquN6QF6nMf1Z7dRjSoCnVkD0yebdmO/HwP01PVtm2LJHRZa+Kpo9E3upG4f2KMjbUY+67DWGbuS06dSfjBLQ+au98MS6cL32t2/EgG6dTUIV/8iZYGotB7AaHBFBJRos7o1w2NfgL2yepkrUSxLlu8gARGgMc/mGgKoBFrVki2a3gKd6m9gAbGsMLu1vt6gzWbh2jYN8UZvIvB9IQC1iC1BxUU76s4mCggNIVJmNA6odqU/ql3fGZNV7HdXmnQZgabgyrG7dRe7xoqpyPxw2Zq725mMhRCds+aY/DNrTZTj1bR4VlptKSLjgt8qBWKe3vrrW+ag+PJQHBYIUG02T+VY8e7VHB+Iap2A3neHi70lWV5/vLLTikPKUgpkV4R4s9aklWVnB9LqSwJkdfKEAtZ7YhsTrh+ZgoGnMZj07WJ7QbVKgRTUx7TKOxCABFAH/dZIgFSPsecZyuhc2ZikBI8JSABoz1qrpQbGJRPG3QnXOFdSonnJ1VyjY7gk44mbhBxDcvge+LEDxkYSIA9hn5gMPzu3ZZRQvKZAUmIrphZXt2jxHpQ1ApxQ/0NU0xAB2I32Y+oIWL9IGMC4shRseb8gj6O7K96w3zNLLXZ5zXjtWg3JiAnvaOUIjmcYm9j+25j/3gSfhQHe9u9vjknAXe7FdrslDPLNGWHCev0VTyLasd/MqyzZap+QzPGDLIn6muN3wdcmNuRiEH7w/+4KbW4pFpXBcNOCZun123qUKyWXLkmCv8DdAZRr+/cf97+87rr/449vCAJsTYn9XNLi3me+9A0L6rICRywxXeO3YCZ7Cb+AX3BzKzPTG67sswL/YpuEBoPXHHlUQs9SYrqphtKOkNyjG6ilIBLg/Vdq0I89gmbRH1BfdQFSkc9lDvUaB13263YZ/NuHD8BPJFhDINyMxjMZdiYvdF8hwPmtcviLh48QgNFfYaEUje+ueZCR8Z102zTm6XztJTV8Zoz7HP6PEYDxXxPiFI2PamDOYhCprbq8Yy4XgjCeWXSlAGRGQevcfQoBZAEeLtWojk/j3WR+3Q6z8u9XWnnJfIyWGuasWTTFU1+BxrbN9iGi8l4SfMHdTtuvbMgWqSEt1KFjTdX3yZtFn6Xk406MTQwJPA38URfCZ6M6Lq7m67YsdUzzu647NsHqSszRg7FTtvWYI5IxmtQkAqdFy1lrtL+7ijWORx2WArt9g9buOrwwu/C1kfLee3AgD674WiRn7mnphk2pTg8TlogMvOO9W7SciVWO+dFU6FZPnHbXhXNzDIhvt27e5wNr3wY8Dkou4R5GknfJncS2JeV8aacXMqBmOS2b/rK2SzfqBCrdfWVTheC87xJqjhzHzDR56w04ZKOzlYp5QDMGaVvaCUvHLbWGhwkez4xvJz1bkK0EbP8jbUXSW+SnNJxyEd11PLill+nf/StxyIBHxHHffTF0QzbH3Oa7c4mplSVqGauTmha7zDGixtEjzWSt8gjE52o5q9h3NDjpkE0wb3UM7d1N4PciR21Uyksn4Gx37qJxt5ZJE5FlzHnrrmRUY9drLQN14pwXn6X2ztuaWifNlFcQkJUH4PuFTV22dy0RINpT87cuqxmkUzdZri7pobTXthJViiMYwqVl57sMV4bI38ZgHuZsH93+bLNxSFuIQxYZ68SAvOOvy4E5sS3zVvcN2MQ13lw4h5jRTW1NMr+fR6pfF4NMAA46J/tyJXZpE03WwMHNzzCRMdNBw+UWlMNODKBNYwyyuU0xNp6zII61UJrf/10plgnbIgc9ruVv6kJAGJm2MUn3os1HSa36PkPaBNTmvfo60MbEQQZjmMgWogvY4pY2WfrXAX9JCAilHYXmi57LnUaTVvOjKhZAh7ZVz2FY3YZFfbLREFv1pyRE1aZ46O3AzOY3nODB2vPuHWaY09NPWF9yUd3gVr4gxfWQYOF98bU/rm3Dko1w8GVuH9UPFMthZA+Exf3c0s2Jc5cKUiUDLf17HSElRMntvH60qd01uRQaUPFg1mOyWmcBQhm3o/MwUzR63DBkdepInFV8xCZJ0H3fzHZ795ELPr6FHAv7cdNyfBXqI2L7ICKAe/ueeSviueBznoimAvTiPNHGfBlXKQwUE8awLxFqeN/Mtz/uX5uIuJWi+IZ9I8OyyyyaT24W1d2pngdLLHaRXWzHFRJM0gFurTBRvh/XLjOPH7pwvbuzNjlK4IW835VQsMcr23ElRMDOSPNMTQow99GmiQzsyIXsAe3nInDmBfmsZSvuZ8OBsMdrG6KXMwEweOAZJ1WVLfk5j5plC8N7LxkjbKyMNYjWBl0ZBUFswNUt6flQANoSbSP6pIzIO/dpy3WADZbWfPblVctRPFPpUB1x8a313fWhALxbnUlwyBou9QbEllQxQx8vJi6h4vnhS9VDbWUvNG++MmmwiK5jNpbhcG0wRo/TP1rt1amqSMJMNwfd7j5+0srbNGkpjNolR0O1q7gpvabN0OiAXRmMkY8mOYS0aYLjmjH6KuO02y1373/4uqwm+dGmKbwyoQnhL9lhWB/205IOYn06o0KwKgW8tRgaKPxZV7D1n4LAYtpYpp9r6RC1DMNxdrg70Jx19y9HFIIOYg7zuzHbQWd5KGHUd7crZ28RW2jOyOe9Tcu4skoYWBoU5oxI6er1/AT7QwadbWAz8BHQVPD2Kdvo/TRO4QPMs7YLHaGvhfcVAx2s0oGebJ9vjqjatzSIi3fUWJ08KIkuIkTcEmJ2r+hEuLX+fH4ETimtU1eBTEC0aTQcx0wH2pR/a0SVyLEaavKkxrzcEGcUhjrO0SG96j8ivNzSFPs6aP8n7+bR2VLoBg9p0lx3a0wbEGhIbDb6BD8NK0yajyT7+50INwmQNp/7OPBnR/vX2IzKISSYl+PhL64tipuz/jhL51qejCkVQoGfG7An3mm9Y9ZdqCMfXksICOumkE8bGzEM80l602AO4qQKRv25xQCz25PmaDJmP5xyQleiCjTbzZnSvHZg17uTropu2K1tr0jRt2YVICgzf4oGus1AcdYfmTNNVo8K/4Sk9WHB8j4hsL7n+4rokh3PxqXpULydBgG8l1YZdOSlpxmi3xkWeTauU8ttFWdHNVWk6a0xDZWKg2Oidl+p+tsxL0DG+QV6P5pAA9l9yYTiREzy5SedU/iKcZ1x4vFBMn6yPxFGK1PbtRB1kg7xoGWEXV4KDJlqteN4hksYYxvXKO1UYtPQ6RXCyITHRwoCAg3RHV45+VhG1hIrnXpO9PFk9LR0C0eM/F/vM9vGry0thJeEg18UIMNi22TFS2H1PAbZtAFHmOFqtq8cWStDg/dINcg85bNW2LPFeB/nPmSd+WPuXShjmMDpJOoUSpNEl/3MYZpGORvLSuzn8247IHYY3jY0eDm2eWhHzUQQ/FWcvAuSN0ongs+izdjxzodTVNI8vJhMvdpRXunc7wk7JdURovHlaYr34W2DsxkP5Yh6I+eY2DSmJE2NzkqBmWtpz6HGuCLI3KbxrMlYB2fLTJgNlvlwaPObB2dfji7Xoh8qh52v9PCGysbzHUwaopcjcPmjjOTM9mfu4s4eK/OORxMdsQz+N4wuh6PHhnx4vLXxkAY9FQ3+jzL4YBfFlWZJ+nzZL4lBY7JTrlIauHZyMJBJQ/ZRd0yjjl4HsRzeckhZr4cWCA18HHsMHMBqqbK689hHK0QnVyjj23FMUNts8BS+Z0wOLB2xY2MCimdm1+RB0/oXw+HN4/vjAQqulwMIaLwSzacfZfruJDnLS/PLe8/OxmWZkG+SjypWioobHatcqaqgcJWH98/vOECBMSgUg671nKHEMFVGT2vMVPGe5ZCFlyHHpZIxD2Z3FjnYZS6u1mauOF4quPwQju6dh4jwIShtzxMy9Oy9WuZh2kpcvLDY9x2mKTdku9hHHvNhMrGFd77HeeXsIJG68P7YpWNQ3nUcEB9CQvuY6TApPIGGT9mLAqpzKuD1urJXgt4xnAUBjBydsMaHStl4BqQqZLDYv53wwYPjY1yG9x3EVOpBQHSQTpATaOJBQGB0eBKpzyIrb/01rxToNO70BEs5h8mnY6Qkh4a7583Y0/FVfBRQ+d7jmLKjmOhMJ7WsepADW90qa+qa8qUPdsdxAw7vmzT0x21elRxORhpfz5FanN4hC7//nMOY0mFSWumUqQ38dPZdao4KApd1/coexikOebG1HNKnk+QWpbwJp2TLCUYfg1+O05HjvBpDlMRsMp8rY+XhOqC38lGtgCPMQQtFOcgwFen6aOMo65qGgMqxSBIFdHKcV8c8PHzsLFyRIT5Q7dAGtp42Ojg2ynOeJIzRPjHLf2qbzooj02Ejy42JBB4tmZ6EFVn38NEj7VzDRyzqkXY4rZwVnxCAPdG6mjynBG1+jmAdz/oipiGfWY0Iy8wYD5WiJejlSLtW1qz7/EMFuX9BZBeVoo39eaM6SvGU3AyBqtbaoRlZbMjC+ThDCrIgQY/AdJ91qKAc60g7Bf9HjnWUaYCUYbRGT1dgHwxtUCWAL/+jAq4p7YzJGTJcPjtJgrL1fXas490nHesYD9YcIhFwMHWM6Gvmc9kDLgcfTmazggBZQaLPozCbdgTxp1o9WPNJyPBpR4P2clInqGUkBrQ6whSK4G082K3Kwhoc2or5lnqBRKyuyfmmXvJk2mBuPKbM86NNe9P/gMNlD3q4LO81FDZHr3ryktbPT6msVhAQBSYqTK/jDz1c9uJ4X2wNmR0dpWSzSIVEk0QAoQw5AlbdZRGCOE+Kwe9/8PG++QHLNIiHD1ju/0umqk4JoXissrJWhkCVomMceqGkkOkHDZ2Y3f6oA5YXR1zPjAKNPfq/RyMzra2c2qt+jY1lLkTAs66X6Fhme1tq9DI/54jra4eM90Pa4ZSdXCeHNsVzxvXE0+h4COc/8WnxP+OQcTYJ/7N2zPsQbJ5cqU0KhvWkd8RiYtWvtez2pf/Jx7zLPCc9IR3GsuEWKh4YwX18vHfU+OjTRZ+IE1cp7OEWQeqVKmTqsNChMz/2OtCj7vT8BgQgto/NrUZfdHRmhcdpWj0ULgaU7fEY+9SUd+I9D+aHX+0gVChlXB6CAXQgwvfH4zH8udwUn4bUhQAHgTiTQS+TnVQKhtb8jKsXRtITBaTluNHtZMAfzgEm/+1h/3A4wjn00BvYvXRimYb0frMQpq43P+vqD/rcOLNfeo4TFqshHg5lEeC7jBJ4l8PPA18ZSSRAQCHopPlSJpJkV8nD7mPbvWyGjVLwk5hngcLhgpV1gBtBehdbMePPTU6f/KOHnw8+w5BUYbFknWzIVqNbbp4WrFRE6Dtn/r6rPcxLAfiuGjwoozH089+1+Otd64xF6dYE2Ql3LRuPzT/ikg5qHN+hkooMn1/abpxEeOha80+6QPfL5v6ochaizNPN5awF93lL//+oAuYrfXbOJQAAAABJRU5ErkJggg==";
 /* ---------- if SkillWorks fails to start, say so instead of showing a blank page ----------
@@ -12943,21 +13022,24 @@ const FC={st:'',msg:'',busy:false};
 const fcEs=()=>typeof LANG!=='undefined'&&LANG==='es';
 const fcT=(en,es)=>fcEs()?es:en;
 const fcStudent=e=>!!e&&STUDENT_DOMAINS.some(d=>String(e).toLowerCase().endsWith('@'+d));
+function fcLink(){try{const c=sessionStorage.getItem('sw-join')||'';return c&&typeof sjParse==='function'?sjParse(c):null}catch(e){return null}}
 function fcNeed(){if(!SW_GAS||!gdOn())return false;const m=getMe();if(!m||!fcStudent(m.email))return false;
   if(sjList().length)return false;
-  try{if(sessionStorage.getItem('sw-join'))return false;/* a class link is already being joined */
+  try{if(fcLink())return true;/* opened from a class link: one Join button for that class */
     if(sessionStorage.getItem('sw-fc-skip')===m.email)return false}catch(e){}
   return true}
-function fcView(){const m=getMe(),first=String(m.name||'').split(' ')[0];
-  const body=FC.st==='busy'?`<p class="fc-lede fc-busy" role="status"><span class="fc-spin" aria-hidden="true"></span>${mpEsc(FC.msg||fcT('Finding your class…','Buscando tu clase…'))}</p>`
+function fcView(){const m=getMe(),first=String(m.name||'').split(' ')[0],lk=fcLink();
+  const body=lk?`<p class="fc-lede">${fcT(`Your teacher${lk.n?', '+mpEsc(lk.n)+',':''} invited you to <b>${mpEsc(lk.cn)}</b>. If Google asks, choose your school account and select <b>Allow</b>.`,`Tu maestro${lk.n?', '+mpEsc(lk.n)+',':''} te invitó a <b>${mpEsc(lk.cn)}</b>. Si Google pregunta, elige tu cuenta escolar y selecciona <b>Permitir</b>.`)}</p>
+      <div class="fc-acts"><button class="btn fc-go" data-act="sj-pend">${fcT('Join Class','Unirme a la clase')}</button></div>`
+   :FC.st==='busy'?`<p class="fc-lede fc-busy" role="status"><span class="fc-spin" aria-hidden="true"></span>${mpEsc(FC.msg||fcT('Finding your class…','Buscando tu clase…'))}</p>`
    :FC.st==='none'?`<p class="fc-lede">${fcT('No class has added you yet. Ask your teacher to add you, or enter the class code they gave you.','Ninguna clase te ha agregado todavía. Pídele a tu maestro que te agregue o escribe el código de la clase.')}</p>
       <div class="fc-acts"><button class="btn fc-go" data-act="asg-add">${fcT('Enter Class Code','Escribir código de clase')}</button><button class="btn ghost" data-act="fc-go">${fcT('Check Again','Buscar otra vez')}</button></div>`
    :`${FC.st==='err'?`<p class="fc-err" role="alert">${mpEsc(FC.msg)}</p>`:''}<p class="fc-lede">${fcT('Select the button below. If Google asks, choose your school account and select <b>Allow</b>. We’ll put you in your class.','Selecciona el botón de abajo. Si Google pregunta, elige tu cuenta escolar y selecciona <b>Permitir</b>. Te pondremos en tu clase.')}</p>
       <div class="fc-acts"><button class="btn fc-go" data-act="fc-go">${FC.st==='err'?fcT('Try Again','Intentar otra vez'):fcT('Find My Class','Buscar mi clase')}</button></div>
       <p class="fc-alt">${fcT('Have a class code?','¿Tienes un código de clase?')} <button class="linkbtn" data-act="asg-add">${fcT('Enter it','Escríbelo')}</button></p>`;
-  app.innerHTML=`<div class="wrap fcwrap">${brandMini()}<section class="fc" aria-labelledby="fc-h"><p class="fc-hi">${fcT('Hi','Hola')} ${mpEsc(first||m.name||'')}</p><h1 id="fc-h">${fcT('Find Your Class','Encuentra tu clase')}</h1>${body}</section>
+  app.innerHTML=`<div class="wrap fcwrap">${brandMini()}<section class="fc" aria-labelledby="fc-h"><p class="fc-hi">${fcT('Hi','Hola')} ${mpEsc(first||m.name||'')}</p><h1 id="fc-h">${lk?fcT('Join Your Class','Únete a tu clase'):fcT('Find Your Class','Encuentra tu clase')}</h1>${body}</section>
     <p class="fc-own"><button class="linkbtn" data-act="fc-skip">${fcT('Practice on my own for now','Practicar por mi cuenta por ahora')}</button></p></div>`;
-  const b=document.querySelector('.fc-go');if(b&&FC.st!=='busy')try{b.focus({preventScroll:true})}catch(e){}}
+  const b=document.querySelector('.fc-go');if(b&&(FC.st!=='busy'||lk))try{b.focus({preventScroll:true})}catch(e){}}
 {const f=home;home=function(){if((typeof S==='undefined'||!S||S.view==='home')&&fcNeed()){S={view:'home'};return fcView()}if(FC.st&&FC.st!=='busy')FC.st='';return f.apply(this,arguments)}}
 const fcWait=async(ok,ms)=>{const t0=Date.now();while(!ok()&&Date.now()-t0<ms)await new Promise(r=>setTimeout(r,250));return ok()};
 async function fcGo(){const m=getMe();if(!m||FC.busy)return;FC.busy=true;FC.st='busy';FC.msg='';fcView();
@@ -12975,10 +13057,86 @@ async function fcGo(){const m=getMe();if(!m||FC.busy)return;FC.busy=true;FC.st='
   }catch(e){FC.st='err';FC.msg=fcT('Something went wrong. Select Try Again.','Algo salió mal. Selecciona Intentar otra vez.')}
   finally{FC.busy=false;if(FC.st==='busy')FC.st='';S={view:'home'};home();try{scrollTo(0,0)}catch(e){}}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="fc-go"],[data-act="fc-skip"]');if(!b)return;e.stopImmediatePropagation();e.preventDefault();
-  if(b.dataset.act==='fc-skip'){try{sessionStorage.setItem('sw-fc-skip',getMe().email)}catch(x){}FC.st='';S={view:'home'};home();return}
+  if(b.dataset.act==='fc-skip'){try{sessionStorage.setItem('sw-fc-skip',getMe().email);sessionStorage.removeItem('sw-join')}catch(x){}FC.st='';S={view:'home'};home();return}
   fcGo()},true);
 /* signing in with a school Google account goes straight on: no extra Start Practicing step */
 {const f=gsiDone;gsiDone=function(r){const out=f.apply(this,arguments);try{const c=gsiJwt(r&&r.credential);if(SW_GAS&&window.__gsiUsed&&c&&fcStudent(c.email)&&document.getElementById('w-form'))setTimeout(()=>wSignIn(),0)}catch(e){}return out}}
+/* ---------- students: smoother class flow (Dec 17, after the first pilot session) ----------
+   1. "Next up" at the top of the page: one big Start button for the next thing due, so it's on the first screen.
+      When everything is done it says so, and points to the lesson that needs the most work.
+   2. Practicing a lesson that's part of an open assignment says so, with a button that opens the assignment.
+   3. Finishing an assignment shows a clear "Turned in" moment, here and on the next home page. */
+const sfEs=()=>typeof LANG!=='undefined'&&LANG==='es';
+const sfT=(en,es)=>sfEs()?es:en;
+/* assignments this student has finished, remembered so "Turned in" shows once on the home page */
+const SF_TIN='sw-tin';
+function sfSeen(){try{return JSON.parse(localStorage.getItem(SF_TIN)||'[]')}catch(e){return[]}}
+function sfMark(ids){try{const s=new Set(sfSeen());ids.forEach(i=>s.add(i));localStorage.setItem(SF_TIN,JSON.stringify([...s].slice(-200)))}catch(e){}}
+function sfFinished(a){try{if(a.ty==='w')return false;if(typeof A2_TY!=='undefined'&&A2_TY.includes(a.ty)){const r=a2Rec(a);return!!(r&&r.done)}
+  if(a.ty==='t')return false;const ids=asgIds(a);return ids.length>0&&asgDone(a).length>=ids.length}catch(e){return false}}
+/* the lesson that needs the most work among this student's assigned lessons */
+function sfWeakest(){const ids=new Set();try{asgList().filter(asgLive).forEach(a=>{if(a.ty!=='t')asgIds(a).forEach(i=>ids.add(i))})}catch(e){}
+  let best=null;for(const id of ids){const p=prog[id],s=REG[id];if(!s)continue;const sc=p&&p.n?Number(p.score)||0:-1;if(sc>=90)continue;if(!best||sc<best.sc)best={s,sc}}return best}
+function nextUpHTML(){if(!getMe()||typeof todayItems!=='function'||!sjList().length)return'';let items=[];try{items=todayItems()}catch(e){return''}
+  const live=asgList().filter(asgLive),fresh=live.filter(a=>sfFinished(a)&&!sfSeen().includes(a.i));
+  const tin=fresh.length?`<p class="nu-tin" role="status"><span class="nu-ck" aria-hidden="true">✓</span>${sfT('Turned in','Entregado')}: <b>${fresh.map(a=>mpEsc(a.t)).join(', ')}</b>. ${sfT('Your teacher sees it.','Tu maestro lo ve.')}</p>`:'';
+  if(fresh.length)setTimeout(()=>sfMark(fresh.map(a=>a.i)),0);
+  const due=items.filter(x=>x.k==='asg'||x.k==='wu');
+  if(due.length){const x=due[0];
+    return`<section class="wrap nextup" aria-labelledby="nu-h">${tin}<div class="nu-card"><div class="nu-txt"><p class="nu-k">${sfT('Next up','Lo siguiente')}${due.length>1?` <span class="nu-more">${sfT(`1 of ${due.length}`,`1 de ${due.length}`)}</span>`:''}</p><h2 id="nu-h">${mpEsc(x.t)}</h2><p class="nu-sub${x.late?' lt':''}">${mpEsc(x.sub)}</p></div><button class="btn nu-go" ${x.act}>${x.go}</button></div></section>`}
+  if(!live.length)return tin?`<section class="wrap nextup">${tin}</section>`:'';
+  const w=sfWeakest();
+  return`<section class="wrap nextup" aria-labelledby="nu-h">${tin}<div class="nu-card nu-done"><div class="nu-txt"><p class="nu-k">${sfT('All done','Todo listo')}</p><h2 id="nu-h"><span class="nu-ck" aria-hidden="true">✓</span> ${sfT('You’ve finished everything your teacher assigned.','Terminaste todo lo que asignó tu maestro.')}</h2>${w?`<p class="nu-sub">${sfT('Keep sharp: this lesson needs the most work.','Sigue practicando: esta lección necesita más trabajo.')}</p>`:''}</div>${w?`<button class="btn ghost nu-go" data-sk="${w.s.id}">${mpEsc(w.s.label||w.s.code)} ${mpEsc(w.s.name)}</button>`:''}</div></section>`}
+{const f=home;home=function(){const r=f.apply(this,arguments);try{if(S&&S.view==='home'&&!document.getElementById('fc-h')&&!document.querySelector('.nextup')){const h=nextUpHTML(),at=document.querySelector('#app .intro.hello');if(h&&at)at.insertAdjacentHTML('beforebegin',h)}}catch(e){}return r}}
+/* 2. practicing an assigned lesson on its own */
+function sfAsgFor(id){try{return asgList().filter(asgLive).filter(a=>a.ty!=='t'&&a.ty!=='w'&&!sfFinished(a)&&asgOpen(a)&&asgIds(a).includes(id))}catch(e){return[]}}
+{const f=asgBanner;asgBanner=function(){const h=f.apply(this,arguments);if(h||!S||!S.skill||S.a2)return h;const l=sfAsgFor(S.skill.id);if(!l.length)return h;const a=l[0],set=typeof A2_TY!=='undefined'&&A2_TY.includes(a.ty);
+  const go=set?`data-act="a2-go" data-i="${mpEsc(a.i)}"`:`data-act="asg-go" data-i="${mpEsc(a.i)}"`;
+  return`<div class="asgban sfnudge" id="asgban"><span>${set?sfT(`This lesson is part of <b>${mpEsc(a.t)}</b>. Practice here doesn’t count toward it. Open the assignment to do it.`,`Esta lección es parte de <b>${mpEsc(a.t)}</b>. Practicar aquí no cuenta. Abre la tarea para hacerla.`):sfT(`This lesson is part of <b>${mpEsc(a.t)}</b>. Your practice here counts toward it.`,`Esta lección es parte de <b>${mpEsc(a.t)}</b>. Tu práctica aquí cuenta.`)}</span><button class="btn small${set?'':' ghost'}" ${go}>${sfT('Open Assignment','Abrir tarea')}</button></div>`}}
+/* 3. the moment an assignment is finished */
+{const f=a2Results;a2Results=function(a){const r0=a2Rec(a);const out=f.apply(this,arguments);try{const r=a2Rec(a);if(r&&r.done&&S&&S.view==='aqr'){const ph=document.querySelector('#app .ph');
+  let nx=null;try{nx=(todayItems()||[]).find(x=>(x.k==='asg'||x.k==='wu')&&x.a&&x.a.i!==a.i)}catch(e){}
+  if(ph)ph.insertAdjacentHTML('afterbegin',`<div class="tin" role="status"><span class="tin-ck" aria-hidden="true">✓</span><div><p class="tin-h">${sfT('Turned in','Entregado')}</p><p>${sfT(`${r.c} of ${r.n} correct. Your teacher sees this result.`,`${r.c} de ${r.n} correctas. Tu maestro ve este resultado.`)}</p></div>${nx?`<button class="btn" ${nx.act}>${sfT('Next','Siguiente')}: ${mpEsc(nx.t)}</button>`:`<button class="btn ghost" data-act="home">${sfT('Back to Today','Volver a Hoy')}</button>`}</div>`);
+  sfMark([a.i]);if(typeof sjPush==='function')sjPush(true)}}catch(e){}return out}}
+/* 4. the calculator works even when Desmos can't load: a built-in scientific calculator in the same window.
+      Desmos in a new tab stays available, and time spent in that tab doesn't count as leaving SkillWorks. */
+const SC={hist:[],ans:0,deg:false};
+function scEval(src){const s=String(src).replace(/\s+/g,'').replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/π/g,'pi').replace(/√/g,'sqrt');if(!s)throw new Error('empty');
+  const T=[];let i=0;const F={sqrt:Math.sqrt,abs:Math.abs,ln:Math.log,log:x=>Math.log10(x),sin:x=>Math.sin(SC.deg?x*Math.PI/180:x),cos:x=>Math.cos(SC.deg?x*Math.PI/180:x),tan:x=>Math.tan(SC.deg?x*Math.PI/180:x)};
+  while(i<s.length){const c=s[i];const m=s.slice(i).match(/^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/i);
+    if(/[\d.]/.test(c)&&m){T.push({n:parseFloat(m[0])});i+=m[0].length;continue}
+    const w=s.slice(i).match(/^(sqrt|abs|ln|log|sin|cos|tan|pi|ans|e)/i);if(w){const k=w[1].toLowerCase();i+=k.length;if(k==='pi')T.push({n:Math.PI});else if(k==='e')T.push({n:Math.E});else if(k==='ans')T.push({n:SC.ans});else T.push({f:k});continue}
+    if('+-*/^()%,'.includes(c)){T.push({o:c});i++;continue}throw new Error('char')}
+  /* implicit multiplication: 2pi, 3(4), (2)(3), 2sqrt(9) */
+  const X=[];T.forEach((t,k)=>{const p=X[X.length-1];if(p&&(p.n!==undefined||p.o===')'||p.o==='%')&&(t.n!==undefined||t.f||t.o==='('))X.push({o:'*'});X.push(t)});
+  let p=0;const peek=()=>X[p],eat=o=>{if(X[p]&&X[p].o===o){p++;return true}return false};
+  const expr=()=>{let v=term();for(;;){if(eat('+'))v+=term();else if(eat('-'))v-=term();else return v}};
+  const term=()=>{let v=unary();for(;;){if(eat('*'))v*=unary();else if(eat('/'))v/=unary();else return v}};
+  const unary=()=>eat('-')?-unary():eat('+')?unary():power();
+  const power=()=>{const b=post();return eat('^')?Math.pow(b,unary()):b};
+  const post=()=>{let v=atom();while(eat('%'))v/=100;return v};
+  const atom=()=>{const t=peek();if(!t)throw new Error('end');if(t.n!==undefined){p++;return t.n}if(t.f){p++;const v=eat('(')?(()=>{const x=expr();if(!eat(')'))throw new Error(')');return x})():unary();return F[t.f](v)}if(eat('(')){const v=expr();if(!eat(')'))throw new Error(')');return v}throw new Error('tok')};
+  const v=expr();if(p!==X.length||!isFinite(v))throw new Error('bad');return v}
+const scFmt=v=>{if(Math.abs(v)>=1e12||(Math.abs(v)<1e-7&&v!==0))return v.toExponential(6).replace(/\.?0+e/,'e');return String(parseFloat(v.toPrecision(12)))};
+function scHTML(){const k=['7','8','9','÷','(',')','4','5','6','×','^','√','1','2','3','−','π','%','0','.','ans','+','C','='];
+  return`<div class="sccalc"><p class="scnote">${sfT('Desmos couldn’t load here, so this is the built-in calculator.','Desmos no pudo cargar aquí, así que esta es la calculadora integrada.')}</p>
+   <label class="sr" for="sc-in">${sfT('Expression','Expresión')}</label><input id="sc-in" class="scin" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="${sfT('Type, e.g. (3+5)^2/4','Escribe, p. ej. (3+5)^2/4')}">
+   <p class="scout" id="sc-out" aria-live="polite"></p>
+   <div class="sckeys">${k.map(x=>`<button type="button" class="sck${x==='='?' sceq':x==='C'?' scc':''}" data-sc="${x}">${x==='ans'?'Ans':x}</button>`).join('')}</div>
+   <div class="scfn">${['sin','cos','tan','log','ln','abs'].map(f=>`<button type="button" class="sck scf" data-sc="${f}(">${f}</button>`).join('')}<button type="button" class="sck scf" data-sc="deg" aria-pressed="${SC.deg}">${SC.deg?'DEG':'RAD'}</button></div>
+   <ol class="schist" id="sc-hist">${SC.hist.map(h=>`<li><span>${mpEsc(h[0])}</span> = <b>${mpEsc(h[1])}</b></li>`).join('')}</ol>
+   <p class="scdes"><a class="linkbtn" data-act="calc-tab" href="https://www.desmos.com/calculator" target="_blank" rel="noopener">${sfT('Open Desmos in a new tab','Abrir Desmos en otra pestaña')}</a> <button class="linkbtn" data-act="calc-retry">${sfT('Try loading Desmos again','Intentar cargar Desmos otra vez')}</button></p></div>`}
+calcFallback=function(){const b=document.getElementById('calcbody');if(!b)return;b.innerHTML=scHTML();const i=document.getElementById('sc-in');if(i)try{i.focus({preventScroll:true})}catch(e){}};
+function scRun(){const i=document.getElementById('sc-in'),o=document.getElementById('sc-out');if(!i||!o)return;try{const v=scEval(i.value);SC.ans=v;const r=scFmt(v);SC.hist.unshift([i.value,r]);SC.hist=SC.hist.slice(0,6);o.textContent='= '+r;o.classList.remove('scerr');
+  const h=document.getElementById('sc-hist');if(h)h.innerHTML=SC.hist.map(x=>`<li><span>${mpEsc(x[0])}</span> = <b>${mpEsc(x[1])}</b></li>`).join('');i.value=''}catch(e){o.textContent=sfT('Check the expression.','Revisa la expresión.');o.classList.add('scerr')}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sc]');if(!b)return;const i=document.getElementById('sc-in');if(!i)return;const k=b.dataset.sc;
+  if(k==='=')return scRun();if(k==='C'){i.value='';document.getElementById('sc-out').textContent='';return}
+  if(k==='deg'){SC.deg=!SC.deg;b.textContent=SC.deg?'DEG':'RAD';b.setAttribute('aria-pressed',String(SC.deg));return}
+  const ins=k==='√'?'√(':k;const s=i.selectionStart??i.value.length,en=i.selectionEnd??i.value.length;i.value=i.value.slice(0,s)+ins+i.value.slice(en);const at=s+ins.length;try{i.focus({preventScroll:true});i.setSelectionRange(at,at)}catch(x){}});
+document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='sc-in'&&e.key==='Enter'){e.preventDefault();scRun()}});
+/* Desmos in its own tab: switching to it and back isn't leaving SkillWorks */
+document.addEventListener('click',e=>{if(e.target.closest('[data-act="calc-tab"],#calcbody a[href*="desmos.com"]'))window.__calcTab=Date.now()},true);
+if(typeof guBack==='function'){const f=guBack;guBack=function(){if(window.__calcTab&&typeof GU!=='undefined'&&GU.away&&GU.away>=window.__calcTab-3000){GU.away=0;window.__calcTab=0;if(typeof NW!=='undefined'&&GU.prevW!==undefined)NW.w=GU.prevW;return}return f.apply(this,arguments)}}
 
 /* ---------- website: tell an open tab when a newer SkillWorks is out ----------
    A tab left open (or a cached copy) keeps running the old version. Every few minutes, and whenever the tab
